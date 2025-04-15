@@ -1,0 +1,4 @@
+fastapi[all]==0.115.12
+sqlalchemy==2.0.40
+pydantic-settings==2.8.1
+python-jose==3.4.0
