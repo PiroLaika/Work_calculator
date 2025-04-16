@@ -17,3 +17,5 @@ app.mount('/static', StaticFiles(directory='src/static'), 'static')
 
 app.include_router(router_users)
 app.include_router(router_pages)
+
+#uvicorn src.main:app --reload
