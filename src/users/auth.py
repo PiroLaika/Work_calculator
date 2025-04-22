@@ -28,10 +28,14 @@ def verify_password(plain_password: str, hashed_password: str) -> bool:
 
 
 async def authenticate_user(username: str, password: str):
-    '''fake db
+    '''
     user = await UsersDAO.find_one_or_none(email=email)
     if not user or verify_password(plain_password=password, hashed_password=user.password) is False:
         return None
     '''
-    user = [u for u in fake_db['users'] if u['username'] == username][0]
-    return user
+    #fake db
+    data = [u for u in fake_db['users'] if u['username'] == username]
+    if len(data) == 1: 
+        return data
+    else:
+        return None

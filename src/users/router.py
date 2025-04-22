@@ -16,21 +16,12 @@ async def register_user(user_data: SUserRegister) -> dict:
         raise UserAlreadyExistsException
     user_dict = user_data.model_dump()
     user_dict['password'] = get_password_hash(user_data.password)
-    await UsersDAO.add(**user_dict)
+    #await UsersDAO.add(**user_dict)
     return {'message': f'Вы успешно зарегистрированы!'}
 
 
 @router.post("/login/")
-
 async def auth_user(response: Response, user_data: SUserAuth):
-    ''' fake_db
-    check = await authenticate_user(username=user_data.username, password=user_data.password)
-    if check is None:
-        raise IncorrectEmailOrPasswordException
-    access_token = create_access_token({"sub": str(check.id)})
-    response.set_cookie(key="users_access_token", value=access_token, httponly=True)
-    return {'ok': True, 'access_token': access_token, 'refresh_token': None, 'message': 'Авторизация успешна!'}
-    '''
     check = await authenticate_user(username=user_data.username, password=user_data.password)
     if check is None:
         raise IncorrectEmailOrPasswordException
@@ -48,6 +39,7 @@ async def logout_user(response: Response):
 @router.get("/me/")
 async def get_me(user_data: User = Depends(get_current_user)):
     return user_data
+
 
 
 @router.get("/all_users/")
