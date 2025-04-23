@@ -19,3 +19,4 @@ app.include_router(router_users)
 app.include_router(router_pages)
 
 #uvicorn src.main:app --reload
+#ssh dsse@192.168.1.52
