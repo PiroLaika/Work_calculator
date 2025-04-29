@@ -7,7 +7,7 @@ class User(Base):
     id: Mapped[int_pk]
     username: Mapped[str_uniq]
     first_name: Mapped[str]
-    last_name: Mapped[str]    
+    last_name: Mapped[str]
     password: Mapped[str]
     role: Mapped[str]
 

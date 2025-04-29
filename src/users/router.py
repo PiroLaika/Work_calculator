@@ -16,7 +16,7 @@ async def register_user(user_data: SUserRegister) -> dict:
         raise UserAlreadyExistsException
     user_dict = user_data.model_dump()
     user_dict['password'] = get_password_hash(user_data.password)
-    #await UsersDAO.add(**user_dict)
+    await UsersDAO.add(**user_dict)
     return {'message': f'Вы успешно зарегистрированы!'}
 
 
