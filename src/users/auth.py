@@ -5,7 +5,7 @@ from datetime import datetime, timedelta, timezone
 from src.config import get_auth_data
 from src.users.dao import UsersDAO
 
-from src.fake_db import fake_db
+
 
 def create_access_token(data: dict) -> str:
     to_encode = data.copy()
@@ -28,14 +28,6 @@ def verify_password(plain_password: str, hashed_password: str) -> bool:
 
 
 async def authenticate_user(username: str, password: str):
-    '''
-    user = await UsersDAO.find_one_or_none(email=email)
+    user = await UsersDAO.find_one_or_none(username=username)
     if not user or verify_password(plain_password=password, hashed_password=user.password) is False:
-        return None
-    '''
-    #fake db
-    data = [u for u in fake_db['users'] if u['username'] == username]
-    if len(data) == 1: 
-        return data
-    else:
         return None

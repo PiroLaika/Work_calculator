@@ -2,50 +2,25 @@ from sqlalchemy.exc import SQLAlchemyError
 from sqlalchemy.future import select
 from sqlalchemy import update as sqlalchemy_update, delete as sqlalchemy_delete
 from src.database import async_session_maker
-from src.fake_db import fake_db
+
 
 class BaseDAO:
     model = None
 
     @classmethod
     async def find_one_or_none_by_id(cls, data_id: int):
-        '''        
         async with async_session_maker() as session:
             query = select(cls.model).filter_by(id=data_id)
             result = await session.execute(query)
             return result.scalar_one_or_none()
-        '''
-        #fake db
-        table_name = f'{cls.model.__name__.lower()}s'
-        data = [d for d in fake_db[table_name] if int(d['id']) == data_id]
-        if len(data) == 1: 
-            return data
-        else:
-            return None
-        
+
     @classmethod
     async def find_one_or_none(cls, **filter_by):
-        '''
         async with async_session_maker() as session:
             query = select(cls.model).filter_by(**filter_by)
             result = await session.execute(query)
             return result.scalar_one_or_none()
-        '''
-        #fake db
-        data = []
-        table_name = f'{cls.model.__name__.lower()}s'        
-        for d in fake_db[table_name]:
-            for key, val in filter_by.items():
-                if d[key] != val:
-                    break
-            else:
-                data.append(d)
-        print(data)        
-        if len(data) == 1: 
-            return data
-        else:
-            return None
-            
+
     @classmethod
     async def find_all(cls, **filter_by):
         async with async_session_maker() as session:
