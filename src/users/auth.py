@@ -27,7 +27,8 @@ def verify_password(plain_password: str, hashed_password: str) -> bool:
     return pwd_context.verify(plain_password, hashed_password)
 
 
-async def authenticate_user(username: str, password: str):
-    user = await UsersDAO.find_one_or_none(username=username)
+async def authenticate_user(login: str, password: str):
+    user = await UsersDAO.find_one_or_none(login=login)    
     if not user or verify_password(plain_password=password, hashed_password=user.password) is False:
         return None
+    return user

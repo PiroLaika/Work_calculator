@@ -37,6 +37,6 @@ async def get_current_user(token: str = Depends(get_token)):
 
 
 async def get_current_admin_user(current_user: User = Depends(get_current_user)):
-    if current_user.is_admin:
+    if current_user.role == 'admin':
         return current_user
     raise ForbiddenException

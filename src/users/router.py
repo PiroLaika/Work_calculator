@@ -11,7 +11,7 @@ router = APIRouter(prefix='/auth', tags=['Auth'])
 
 @router.post("/register/")
 async def register_user(user_data: SUserRegister) -> dict:
-    user = await UsersDAO.find_one_or_none(username=user_data.username)
+    user = await UsersDAO.find_one_or_none(login=user_data.login)
     if user:
         raise UserAlreadyExistsException
     user_dict = user_data.model_dump()
@@ -22,10 +22,11 @@ async def register_user(user_data: SUserRegister) -> dict:
 
 @router.post("/login/")
 async def auth_user(response: Response, user_data: SUserAuth):
-    check = await authenticate_user(username=user_data.username, password=user_data.password)
+    check = await authenticate_user(login=user_data.login, password=user_data.password)
+    print(check)
     if check is None:
         raise IncorrectEmailOrPasswordException
-    access_token = create_access_token({"sub": str(check['id'])})
+    access_token = create_access_token({"sub": str(check.id)})
     response.set_cookie(key="users_access_token", value=access_token, httponly=True)
     return {'ok': True, 'access_token': access_token, 'refresh_token': None, 'message': 'Авторизация успешна!'}
     
