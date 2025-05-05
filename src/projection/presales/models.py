@@ -13,7 +13,7 @@ class PreSale(Base):
     presale_name: Mapped[str]
     presale_description: Mapped[str_null_true]
     
-    cases: Mapped[list['Case']] = relationship("Case", back_populates="presale")
+    cases: Mapped[list['Case']] = relationship("Case", back_populates="presale") # type: ignore
 
 
 
