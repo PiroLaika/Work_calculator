@@ -10,6 +10,8 @@ from alembic import context
 
 from src.database import Base, DATABASE_URL
 from src.users.models import User
+from src.projection.presales.models import PreSale
+from src.projection.cases.models import Case
 
 config = context.config
 

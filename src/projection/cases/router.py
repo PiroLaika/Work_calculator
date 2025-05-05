@@ -1,28 +1,15 @@
-from fastapi import APIRouter
-from src.projection.presales.dao import MajorsDAO
-from src.projection.presales.schemas import SPreSaleAdd, SPreSaleUpdate
+from fastapi import APIRouter, Depends
+from src.projection.cases.dao import CasesDAO
+from src.projection.cases.schemas import SCase
 
-router = APIRouter(prefix='/presales', tags=['Работа с расчетами'])
+router = APIRouter(prefix='/cases', tags=['Работа с шкафами'])
 
-
-@router.post("/add/")
-async def add_presale(presale: SPreSaleAdd) -> dict:
-    check = await MajorsDAO.add(**presale.model_dump())
-    if check:
-        return {"message": "Расчет успешно добавлен!", "presale": presale}
-    else:
-        return {"message": "Ошибка при добавлении расчета!"}
-
-
-@router.put("/update/")
-async def update_presale(presale: SPreSaleUpdate) -> dict:
-    check = await MajorsDAO.update(filter_by={'id': presale.id},
-                                   values={'presale_name':presale.presale_name, 'presale_description':presale.presale_description})
-    if check:
-        return {"message": "Описание расчет успешно обновлен!", "presale": presale}
-    else:
-        return {"message": "Ошибка при обновлении описания расчета!"}
-
+@router.get("/by_filter", summary="Получить шкафы по фильтру")
+async def get_cases_by_filter(request_body: SCase = Depends()) -> list[SCase]:
+    rez = await CasesDAO.find_all(**request_body.model_dump())
+    if rez is None:
+        return {'message': f'Шкаф с указанными параметрами не найден!'}
+    return rez
 
 #@router.delete("/delete/{major_id}")
 #async def delete_major(major_id: int) -> dict:

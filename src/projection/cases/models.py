@@ -1,3 +1,5 @@
+from __future__ import annotations
+
 from sqlalchemy import text, ForeignKey
 from sqlalchemy.orm import Mapped, relationship, mapped_column
 from src.database import Base, int_pk
@@ -5,13 +7,15 @@ from src.database import Base, int_pk
 
 
 class Case(Base):
+    __table_args__ = {'extend_existing': True}
+
     id: Mapped[int_pk]
     short_name: Mapped[str]
     full_name: Mapped[str]
-    presale_id: Mapped[int] = mapped_column(ForeignKey("presale.id"), nullable=False)
+    presale_id: Mapped[int] = mapped_column(ForeignKey("presales.id"), nullable=False)
     
-    presale: Mapped["Base.PreSale"] = relationship("PreSale", back_populates="cases")
-    extend_existing = True
+    presale: Mapped['PreSale'] = relationship("PreSale", back_populates="cases")
+
 
 
     def __repr__(self):

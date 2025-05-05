@@ -1,3 +1,5 @@
+from __future__ import annotations
+
 from sqlalchemy import text
 from sqlalchemy.orm import Mapped, relationship
 from src.database import Base, int_pk, str_null_true
@@ -5,12 +7,14 @@ from src.database import Base, int_pk, str_null_true
 
 
 class PreSale(Base):
+    __table_args__ = {'extend_existing': True}
+
     id: Mapped[int_pk]
     presale_name: Mapped[str]
     presale_description: Mapped[str_null_true]
     
-    cases: Mapped[list["Base.Case"]] = relationship("Case", back_populates="PreSale")
-    extend_existing = True
+    cases: Mapped[list['Case']] = relationship("Case", back_populates="presale")
+
 
 
     def __repr__(self):

@@ -1,5 +1,5 @@
 from fastapi import APIRouter
-from src.projection.presales.dao import MajorsDAO
+from src.projection.presales.dao import PreSalesDAO
 from src.projection.presales.schemas import SPreSaleAdd, SPreSaleUpdate
 
 router = APIRouter(prefix='/presales', tags=['Работа с расчетами'])
@@ -7,7 +7,7 @@ router = APIRouter(prefix='/presales', tags=['Работа с расчетами
 
 @router.post("/add/")
 async def add_presale(presale: SPreSaleAdd) -> dict:
-    check = await MajorsDAO.add(**presale.model_dump())
+    check = await PreSalesDAO.add(**presale.model_dump())
     if check:
         return {"message": "Расчет успешно добавлен!", "presale": presale}
     else:
@@ -16,7 +16,7 @@ async def add_presale(presale: SPreSaleAdd) -> dict:
 
 @router.put("/update/")
 async def update_presale(presale: SPreSaleUpdate) -> dict:
-    check = await MajorsDAO.update(filter_by={'id': presale.id},
+    check = await PreSalesDAO.update(filter_by={'id': presale.id},
                                    values={'presale_name':presale.presale_name, 'presale_description':presale.presale_description})
     if check:
         return {"message": "Описание расчет успешно обновлен!", "presale": presale}
