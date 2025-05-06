@@ -1,9 +1,13 @@
-from fastapi import APIRouter
+from fastapi import APIRouter, Depends
 from src.projection.presales.dao import PreSalesDAO
-from src.projection.presales.schemas import SPreSaleAdd, SPreSaleUpdate
+from src.projection.presales.schemas import SPreSale, SPreSaleAdd, SPreSaleUpdate, SPreSaleByFilter
 
 router = APIRouter(prefix='/presales', tags=['Работа с расчетами'])
 
+@router.get("/by_filter", summary="Получить счета по фильтру")
+async def get_presales_by_filter(request_body: SPreSaleByFilter = Depends()) -> list[SPreSale]:
+    rez = await PreSalesDAO.find_all(**request_body.model_dump())
+    return rez
 
 @router.post("/add/")
 async def add_presale(presale: SPreSaleAdd) -> dict:

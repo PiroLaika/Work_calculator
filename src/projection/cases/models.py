@@ -12,8 +12,7 @@ class Case(Base):
     id: Mapped[int_pk]
     short_name: Mapped[str]
     full_name: Mapped[str]
-    presale_id: Mapped[int] = mapped_column(ForeignKey("presales.id"), nullable=False)
-    
+    presale_id: Mapped[int] = mapped_column(ForeignKey("presales.id"), nullable=False)    
     presale: Mapped['PreSale'] = relationship("PreSale", back_populates="cases") # type: ignore
 
 
