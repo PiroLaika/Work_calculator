@@ -6,6 +6,7 @@ router = APIRouter(prefix='/presales', tags=['Работа с расчетами
 
 @router.get("/by_filter", summary="Получить счета по фильтру")
 async def get_presales_by_filter(request_body: SPreSaleByFilter = Depends()) -> list[SPreSale]:
+    print(request_body)
     rez = await PreSalesDAO.find_all(**request_body.model_dump())
     return rez
 
