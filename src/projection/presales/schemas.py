@@ -1,22 +1,35 @@
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, Field, field_validator
 
-class SPreSale(BaseModel):
+
+class SPreSaleBase(BaseModel):
+    name: str = Field(..., description="Название расчета")
+    description: str | None = Field(None, description="Описание расчета")
+
+
+class SPreSaleResponse(SPreSaleBase):
     id: int = Field(..., description="ID расчета")
-    presale_name: str = Field(..., description="Название расчета")
-    presale_description: str = Field(..., description="Описание расчета")
-    cases: str = Field(..., description="Шкафы проекта")
+    cases: list[int] = Field(..., description="Шкафы проекта")
 
-class SPreSaleAdd(BaseModel):
-    presale_name: str = Field(..., description="Название расчета")
-    presale_description: str = Field(None, description="Описание расчета")
+    @field_validator('cases', mode='before')
+    @classmethod
+    def convert_cases_to_ids(cls, value):
+        if value is None:
+            return []
+        if len(value) > 0 and hasattr(value[0], 'id'):
+            return [case.id for case in value]
 
-class SPreSaleUpdate(BaseModel):
+class SPreSaleAdd(SPreSaleBase):
+    pass
+
+
+class SPreSaleUpdate(SPreSaleBase):
     id: int = Field(..., description="ID расчета")
-    presale_name: str = Field(..., description="Название расчета")
-    presale_description: str = Field(None, description="Описание расчета")
-    
-class SPreSaleByFilter(BaseModel):
-    id: int | None = Field(None, description="ID расчета")
-    presale_name: str | None = Field(None, description="Название расчета")
-    presale_description: str | None = Field(None, description="Описание расчета")
-    cases: str | None = Field(None, description="Шкафы проекта")
+
+
+class SPreSaleFilter(BaseModel):
+    id: int | None = Field(
+        None,        
+        description="ID расчета",
+        example=[1, 2, 3]
+    )
+    name: str | None = Field(None, description="Название расчета")

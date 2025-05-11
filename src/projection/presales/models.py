@@ -10,12 +10,11 @@ class PreSale(Base):
     __table_args__ = {'extend_existing': True}
 
     id: Mapped[int_pk]
-    presale_name: Mapped[str]
-    presale_description: Mapped[str_null_true]
-    
-    cases: Mapped[list['Case']] = relationship("Case", back_populates="presale") # type: ignore
+    name: Mapped[str]
+    description: Mapped[str_null_true]
+    cases: Mapped[list['Case']] = relationship("Case", lazy="raise", back_populates="presale") # type: ignore
 
 
 
     def __repr__(self):
-        return f"{self.__class__.__name__}(id={self.id}, presale_name={self.presale_name!r})"
+        return f"{self.__class__.__name__}(id={self.id}, name={self.name!r})"
