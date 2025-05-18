@@ -1,15 +1,20 @@
 from fastapi import APIRouter, Depends
 
 from src.projection.presales.dao import PreSalesDAO
-from src.projection.presales.schemas import SPreSaleAdd, SPreSaleUpdate, SPreSaleFilter, SPreSaleResponse
+from src.projection.presales.schemas import SPreSaleAdd, SPreSaleUpdate, SPreSaleFullResponse, SPreSaleBasicResponse
 
 
 router = APIRouter(prefix='/presales', tags=['Работа с расчетами'])
 
-@router.get("/basic/", summary="Получить все расчеты без связанных таблиц")
-async def get_all_presales() -> list[SPreSaleResponse]:
+@router.get("/list/", summary="Получить все расчеты без связанных таблиц")
+async def get_all_basic_presales() -> list[SPreSaleBasicResponse]:
     presales = await PreSalesDAO.find_basic_presales()
     return presales
+
+@router.get("/get/{presale_id}/", summary="Получить полный расчет по id")
+async def get_presale(presale_id:int) -> SPreSaleFullResponse:
+    presale = await PreSalesDAO.find_full_data(presale_id=presale_id)
+    return presale
 
 @router.post("/add/")
 async def add_presale(presale: SPreSaleAdd) -> dict:

@@ -1,23 +1,34 @@
 from sqlalchemy import select
-from sqlalchemy.orm import load_only
+from sqlalchemy.orm import load_only, selectinload
+
 from src.dao.base import BaseDAO
 from src.database import async_session_maker
 from src.projection.presales.models import PreSale
-
+from src.projection.presales.schemas import SPreSaleBasicResponse, SPreSaleFullResponse
 
 class PreSalesDAO(BaseDAO):
     model = PreSale
 
     @classmethod
-    async def find_basic_presales(cls) -> list[PreSale]:
+    async def find_basic_presales(cls) -> list[SPreSaleBasicResponse]:
         async with async_session_maker() as session:
-            result = await session.execute(
-                select(PreSale).options(
-                    load_only(
-                        PreSale.id,
-                        PreSale.name,
-                        PreSale.description
-                    )
-                )
+            query = select(cls.model).options(
+                load_only(cls.model.id, cls.model.name, cls.model.description)
             )
-            return result.scalars().all()
+            result = await session.execute(query)
+            result_dao = result.scalars().all()
+            result_s = [SPreSaleBasicResponse.model_validate(row, from_attributes=True) for row in result_dao]
+            return result_s
+
+    @classmethod
+    async def find_full_data(cls, presale_id: int) -> SPreSaleFullResponse | None:
+        async with async_session_maker() as session:
+            query = select(cls.model).options(selectinload(cls.model.cases)).where(PreSale.id == presale_id)
+            result = await session.execute(query)
+            result_dao = result.scalar_one_or_none()
+
+            #if not result_dao:
+            #    return None
+            return None
+            #result_s = SPreSaleFullResponse.model_validate(result_dao, from_attributes=True)
+            #return result_s
