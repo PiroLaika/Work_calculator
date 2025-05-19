@@ -5,6 +5,8 @@ from src.dao.base import BaseDAO
 from src.database import async_session_maker
 from src.projection.presales.models import PreSale
 from src.projection.presales.schemas import SPreSaleBasicResponse, SPreSaleFullResponse
+from src.projection.cases.models import Case
+
 
 class PreSalesDAO(BaseDAO):
     model = PreSale
@@ -23,12 +25,11 @@ class PreSalesDAO(BaseDAO):
     @classmethod
     async def find_full_data(cls, presale_id: int) -> SPreSaleFullResponse | None:
         async with async_session_maker() as session:
-            query = select(cls.model).options(selectinload(cls.model.cases)).where(PreSale.id == presale_id)
+            query = select(cls.model).options(selectinload(cls.model.cases)).where(cls.model.id == presale_id)
             result = await session.execute(query)
             result_dao = result.scalar_one_or_none()
 
-            #if not result_dao:
-            #    return None
-            return None
-            #result_s = SPreSaleFullResponse.model_validate(result_dao, from_attributes=True)
-            #return result_s
+            if not result_dao:
+                return None            
+            result_s = SPreSaleFullResponse.model_validate(result_dao, from_attributes=True)
+            return result_s

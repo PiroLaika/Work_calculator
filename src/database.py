@@ -56,11 +56,3 @@ class Base(AsyncAttrs, DeclarativeBase):
     def __repr__(self):
         return f"<{self.__class__.__name__}(id={getattr(self, 'id', None)})>"
 
-
-@event.listens_for(Session, "do_orm_execute")
-def block_lazy_loading(execute_state):
-    if execute_state.is_relationship_load:
-        from sqlalchemy.exc import InvalidRequestError
-        raise InvalidRequestError(
-            "Ленивая загрузка отношений запрещена."
-        )
