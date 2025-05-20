@@ -1,5 +1,6 @@
 from pydantic import BaseModel, Field
 
+from src.projection.tag1.schemas import STag1Return
 
 class SCaseBase(BaseModel):
     short_name: str = Field(..., description="Сокращенное название шкафа")
@@ -11,11 +12,4 @@ class SCaseAdd(SCaseBase):
 class SCaseReturn(SCaseBase):
     id: int = Field(..., description="ID шкафа")
     presale_id: int = Field(..., description="ID расчета, в который входит шкаф")
-    
-class SCase(BaseModel):
-    id: int | None = Field(None, description="ID шкафа")
-    short_name: str | None = Field(None, description="Сокращенное название шкафа")
-    full_name: str | None = Field(None, description="Полное название шкафа")
-
-
-
+    tag1s: list[STag1Return] = Field(..., description="Tag1 шкафа")

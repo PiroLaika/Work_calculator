@@ -4,9 +4,80 @@ document.addEventListener('DOMContentLoaded', function() {
     const calculationName = document.getElementById('calculationName');
     const calculationDescription = document.getElementById('calculationDescription');
     const casesTableBody = document.querySelector('#casesTable tbody');
+    const addPresaleBtn = document.getElementById('addPresaleBtn');
+    const addPresaleModal = document.getElementById('addPresaleModal');
+    const closeModal = document.querySelector('.close');
+    const cancelPresaleBtn = document.getElementById('cancelPresaleBtn');
+    const submitPresaleBtn = document.getElementById('submitPresaleBtn');
+    const presaleNameInput = document.getElementById('presaleName');
+    const presaleDescriptionInput = document.getElementById('presaleDescription');
     
     // Загружаем список расчетов при загрузке страницы
     loadPresalesList();
+    
+    // Обработчики для модального окна
+    addPresaleBtn.addEventListener('click', function() {
+        addPresaleModal.style.display = 'block';
+    });
+    
+    closeModal.addEventListener('click', function() {
+        addPresaleModal.style.display = 'none';
+    });
+    
+    cancelPresaleBtn.addEventListener('click', function() {
+        addPresaleModal.style.display = 'none';
+    });
+    
+    submitPresaleBtn.addEventListener('click', async function() {
+        const name = presaleNameInput.value.trim();
+        const description = presaleDescriptionInput.value.trim();
+        
+        if (!name) {
+            alert('Пожалуйста, введите название расчета');
+            return;
+        }
+        
+        try {
+            const response = await fetch('http://127.0.0.1:8000/presales/add/', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                },
+                body: JSON.stringify({
+                    name: name,
+                    description: description || null
+                })
+            });
+            
+            if (!response.ok) {
+                throw new Error(`Ошибка HTTP: ${response.status}`);
+            }
+            
+            const data = await response.json();
+            console.log('Новый расчет добавлен:', data);
+            
+            // Закрываем модальное окно
+            addPresaleModal.style.display = 'none';
+            
+            // Очищаем поля формы
+            presaleNameInput.value = '';
+            presaleDescriptionInput.value = '';
+            
+            // Обновляем список расчетов
+            loadPresalesList();
+            
+        } catch (error) {
+            console.error('Ошибка при добавлении расчета:', error);
+            alert('Произошла ошибка при добавлении расчета');
+        }
+    });
+    
+    // Закрытие модального окна при клике вне его
+    window.addEventListener('click', function(event) {
+        if (event.target === addPresaleModal) {
+            addPresaleModal.style.display = 'none';
+        }
+    });
     
     async function loadPresalesList() {
         try {

@@ -12,10 +12,11 @@ class Case(Base):
     id: Mapped[int_pk]
     short_name: Mapped[str]
     full_name: Mapped[str]
-    presale_id: Mapped[int] = mapped_column(ForeignKey("presales.id"), nullable=False)
 
+    presale_id: Mapped[int] = mapped_column(ForeignKey("presales.id"), nullable=False)
     presale: Mapped['PreSale'] = relationship("PreSale", lazy="raise", back_populates="cases") # type: ignore
 
+    tag1s: Mapped[list['Tag1']] = relationship("Tag1", lazy="raise", back_populates="case") # type: ignore
 
     def __repr__(self):
         return f"{self.__class__.__name__}(id={self.id}, short_name={self.short_name!r})"
