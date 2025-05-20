@@ -9,17 +9,23 @@ templates = Jinja2Templates(directory='src/templates')
 
 
 @router.get('/profile')
-async def get_my_profile(request: Request, profile=Depends(get_me)):
+async def get_profile_html(request: Request, profile=Depends(get_me)):
     return templates.TemplateResponse(name='profile.html', context={'request': request, 'profile': profile})
 
 
 @router.get('/register')
-async def get_students_html(request: Request):
+async def get_register_html(request: Request):
     return templates.TemplateResponse(name='register_form.html', context={'request': request})
 
 
 @router.get('/login')
-async def get_students_html(request: Request):
+async def get_login_html(request: Request):
     return templates.TemplateResponse(name='login_form.html', context={'request': request})
 
+@router.get('/main')
+async def get_main_html(request: Request):
+    return templates.TemplateResponse(name='main.html', context={'request': request})
 
+@router.get('/presales')
+async def get_presales_html(request: Request):
+    return templates.TemplateResponse(name='presales.html', context={'request': request})

@@ -6,11 +6,12 @@ class SCaseBase(BaseModel):
     full_name: str = Field(..., description="Полное название шкафа")
 
 class SCaseAdd(SCaseBase):
-    pass
+    presale_id: int = Field(..., description="ID расчета, в который входит шкаф")
 
 class SCaseReturn(SCaseBase):
     id: int = Field(..., description="ID шкафа")
-
+    presale_id: int = Field(..., description="ID расчета, в который входит шкаф")
+    
 class SCase(BaseModel):
     id: int | None = Field(None, description="ID шкафа")
     short_name: str | None = Field(None, description="Сокращенное название шкафа")

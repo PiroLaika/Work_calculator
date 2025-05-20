@@ -15,6 +15,5 @@ class PreSale(Base):
     cases: Mapped[list['Case']] = relationship("Case", lazy="raise", back_populates="presale") # type: ignore
 
 
-
     def __repr__(self):
-        return f"{self.__class__.__name__}(id={self.id}, name={self.name!r})"
+        return f"{self.__class__.__name__}(id={self.id}, name={self.name!r}, description={self.description!r})"

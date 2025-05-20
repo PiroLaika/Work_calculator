@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Детали предпродажного расчета</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            margin: 20px;
+            max-width: 1200px;
+        }
+        .dropdown-container {
+            margin-bottom: 20px;
+        }
+        select {
+            padding: 8px 12px;
+            font-size: 16px;
+            border-radius: 4px;
+            min-width: 300px;
+        }
+        .loading {
+            color: #666;
+            font-style: italic;
+        }
+        .error {
+            color: red;
+        }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 20px;
+        }
+        th, td {
+            border: 1px solid #ddd;
+            padding: 8px 12px;
+            text-align: left;
+        }
+        th {
+            background-color: #f2f2f2;
+            position: sticky;
+            top: 0;
+        }
+        .details-container {
+            margin-top: 30px;
+        }
+        .details-header {
+            margin-bottom: 15px;
+        }
+        .empty-row td {
+            text-align: center;
+            color: #666;
+            padding: 20px;
+        }
+    </style>
+</head>
+<body>
+    <div class="dropdown-container">
+        <select id="presalesDropdown">
+            <option value="" disabled selected>Выберите расчет</option>
+        </select>
+    </div>
+
+    <div id="detailsContainer" class="details-container" style="display: none;">
+        <div class="details-header">
+            <h2>Детали расчета: <span id="calculationName"></span></h2>
+            <p id="calculationDescription"></p>
+        </div>
+        
+        <h3>Шкафы:</h3>
+        <div style="overflow-x: auto;">
+            <table id="casesTable">
+                <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>Сокращенное название</th>
+                        <th>Полное название</th>
+                    </tr>
+                </thead>
+                <tbody></tbody>
+            </table>
+        </div>
+    </div>
+
+    <script src="/static/js/presales.js"></script>
+</body>
+</html>
