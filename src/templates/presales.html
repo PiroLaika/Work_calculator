@@ -148,6 +148,45 @@
         .btn-secondary:hover {
             background-color: #ddd;
         }
+        .case-buttons {
+            display: flex;
+            gap: 10px;
+            margin: 15px 0;
+            flex-wrap: wrap;
+            align-items: center;
+        }
+        .case-btn {
+            padding: 8px 16px;
+            background-color: #2196F3;
+            color: white;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+        }
+        .case-btn:hover {
+            background-color: #0b7dda;
+        }
+        .case-btn.active {
+            background-color: #0b7dda;
+            font-weight: bold;
+        }
+        .tag1-container {
+            margin-top: 20px;
+            border: 1px solid #ddd;
+            padding: 15px;
+            border-radius: 5px;
+            background-color: #f9f9f9;
+        }
+        .tag1-title {
+            margin-top: 0;
+            color: #333;
+        }
+        .add-case-btn {
+            background-color: #4CAF50;
+        }
+        .add-case-btn:hover {
+            background-color: #45a049;
+        }
     </style>
 </head>
 <body>
@@ -182,6 +221,30 @@
         </div>
     </div>
 
+    <!-- Модальное окно для добавления нового шкафа -->
+    <div id="addCaseModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2 class="modal-title">Добавить новый шкаф</h2>
+                <span class="close-case-modal">&times;</span>
+            </div>
+            <div class="modal-body">
+                <div class="form-group">
+                    <label for="caseShortName">Сокращенное название:</label>
+                    <input type="text" id="caseShortName" required>
+                </div>
+                <div class="form-group">
+                    <label for="caseFullName">Полное название:</label>
+                    <input type="text" id="caseFullName" required>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button id="cancelCaseBtn" class="btn btn-secondary">Отмена</button>
+                <button id="submitCaseBtn" class="btn btn-primary">Подтвердить</button>
+            </div>
+        </div>
+    </div>
+
     <div id="detailsContainer" class="details-container" style="display: none;">
         <div class="details-header">
             <h2>Детали расчета: <span id="calculationName"></span></h2>
@@ -189,20 +252,25 @@
         </div>
         
         <h3>Шкафы:</h3>
-        <div style="overflow-x: auto;">
-            <table id="casesTable">
-                <thead>
-                    <tr>
-                        <th>ID</th>
-                        <th>Сокращенное название</th>
-                        <th>Полное название</th>
-                    </tr>
-                </thead>
-                <tbody></tbody>
-            </table>
+        <div class="case-buttons" id="caseButtonsContainer">
+            <button id="addCaseBtn" class="add-btn add-case-btn">+</button>
+        </div>
+        
+        <div id="tag1Container" class="tag1-container" style="display: none;">
+            <h3 class="tag1-title">Tag1 шкафа: <span id="currentCaseName"></span></h3>
+            <div style="overflow-x: auto;">
+                <table id="tag1Table">
+                    <thead>
+                        <tr>
+                            <th>ID</th>
+                            <th>Позиционное обозначение</th>
+                            <th>Описание</th>
+                        </tr>
+                    </thead>
+                    <tbody></tbody>
+                </table>
+            </div>
         </div>
     </div>
 
     <script src="/static/js/presales.js"></script>
-</body>
-</html>

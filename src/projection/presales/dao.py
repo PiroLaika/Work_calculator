@@ -25,7 +25,7 @@ class PreSalesDAO(BaseDAO):
     @classmethod
     async def find_full_data(cls, presale_id: int) -> SPreSaleFullResponse | None:
         async with async_session_maker() as session:
-            query = select(cls.model).options(selectinload(cls.model.cases)).where(cls.model.id == presale_id)
+            query = select(cls.model).options(selectinload(cls.model.cases).selectinload(Case.tag1s)).filter(cls.model.id == presale_id)
             result = await session.execute(query)
             result_dao = result.scalar_one_or_none()
 

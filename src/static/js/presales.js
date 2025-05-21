@@ -1,9 +1,12 @@
-document.addEventListener('DOMContentLoaded', function() {
+document.addEventListener('DOMContentLoaded', function () {
     const dropdown = document.getElementById('presalesDropdown');
     const detailsContainer = document.getElementById('detailsContainer');
     const calculationName = document.getElementById('calculationName');
     const calculationDescription = document.getElementById('calculationDescription');
-    const casesTableBody = document.querySelector('#casesTable tbody');
+    const caseButtonsContainer = document.getElementById('caseButtonsContainer');
+    const tag1Container = document.getElementById('tag1Container');
+    const currentCaseName = document.getElementById('currentCaseName');
+    const tag1TableBody = document.querySelector('#tag1Table tbody');
     const addPresaleBtn = document.getElementById('addPresaleBtn');
     const addPresaleModal = document.getElementById('addPresaleModal');
     const closeModal = document.querySelector('.close');
@@ -11,32 +14,41 @@ document.addEventListener('DOMContentLoaded', function() {
     const submitPresaleBtn = document.getElementById('submitPresaleBtn');
     const presaleNameInput = document.getElementById('presaleName');
     const presaleDescriptionInput = document.getElementById('presaleDescription');
-    
+
+    // Элементы для модального окна добавления шкафа
+    const addCaseBtn = document.getElementById('addCaseBtn');
+    const addCaseModal = document.getElementById('addCaseModal');
+    const closeCaseModal = document.querySelector('.close-case-modal');
+    const cancelCaseBtn = document.getElementById('cancelCaseBtn');
+    const submitCaseBtn = document.getElementById('submitCaseBtn');
+    const caseShortNameInput = document.getElementById('caseShortName');
+    const caseFullNameInput = document.getElementById('caseFullName');
+
     // Загружаем список расчетов при загрузке страницы
     loadPresalesList();
-    
-    // Обработчики для модального окна
-    addPresaleBtn.addEventListener('click', function() {
+
+    // Обработчики для модального окна добавления расчета
+    addPresaleBtn.addEventListener('click', function () {
         addPresaleModal.style.display = 'block';
     });
-    
-    closeModal.addEventListener('click', function() {
+
+    closeModal.addEventListener('click', function () {
         addPresaleModal.style.display = 'none';
     });
-    
-    cancelPresaleBtn.addEventListener('click', function() {
+
+    cancelPresaleBtn.addEventListener('click', function () {
         addPresaleModal.style.display = 'none';
     });
-    
-    submitPresaleBtn.addEventListener('click', async function() {
+
+    submitPresaleBtn.addEventListener('click', async function () {
         const name = presaleNameInput.value.trim();
         const description = presaleDescriptionInput.value.trim();
-        
+
         if (!name) {
             alert('Пожалуйста, введите название расчета');
             return;
         }
-        
+
         try {
             const response = await fetch('http://127.0.0.1:8000/presales/add/', {
                 method: 'POST',
@@ -48,57 +60,127 @@ document.addEventListener('DOMContentLoaded', function() {
                     description: description || null
                 })
             });
-            
+
             if (!response.ok) {
                 throw new Error(`Ошибка HTTP: ${response.status}`);
             }
-            
+
             const data = await response.json();
             console.log('Новый расчет добавлен:', data);
-            
+
             // Закрываем модальное окно
             addPresaleModal.style.display = 'none';
-            
+
             // Очищаем поля формы
             presaleNameInput.value = '';
             presaleDescriptionInput.value = '';
-            
+
             // Обновляем список расчетов
             loadPresalesList();
-            
+
         } catch (error) {
             console.error('Ошибка при добавлении расчета:', error);
             alert('Произошла ошибка при добавлении расчета');
         }
     });
-    
-    // Закрытие модального окна при клике вне его
-    window.addEventListener('click', function(event) {
+
+    // Обработчики для модального окна добавления шкафа
+    addCaseBtn.addEventListener('click', function () {
+        const selectedPresaleId = dropdown.value;
+        if (!selectedPresaleId) {
+            alert('Пожалуйста, сначала выберите расчет');
+            return;
+        }
+        addCaseModal.style.display = 'block';
+    });
+
+    closeCaseModal.addEventListener('click', function () {
+        addCaseModal.style.display = 'none';
+    });
+
+    cancelCaseBtn.addEventListener('click', function () {
+        addCaseModal.style.display = 'none';
+    });
+
+    submitCaseBtn.addEventListener('click', async function () {
+        const shortName = caseShortNameInput.value.trim();
+        const fullName = caseFullNameInput.value.trim();
+        const presaleId = dropdown.value;
+
+        if (!shortName || !fullName) {
+            alert('Пожалуйста, заполните все поля');
+            return;
+        }
+
+        try {
+            const response = await fetch('http://127.0.0.1:8000/cases/add/', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                },
+                body: JSON.stringify({
+                    short_name: shortName,
+                    full_name: fullName,
+                    presale_id: parseInt(presaleId)
+                })
+            });
+
+            if (!response.ok) {
+                throw new Error(`Ошибка HTTP: ${response.status}`);
+            }
+
+            const data = await response.json();
+            console.log('Новый шкаф добавлен:', data);
+
+            // Закрываем модальное окно
+            addCaseModal.style.display = 'none';
+
+            // Очищаем поля формы
+            caseShortNameInput.value = '';
+            caseFullNameInput.value = '';
+
+            // Обновляем список шкафов
+            if (dropdown.value) {
+                const event = new Event('change');
+                dropdown.dispatchEvent(event);
+            }
+
+        } catch (error) {
+            console.error('Ошибка при добавлении шкафа:', error);
+            alert('Произошла ошибка при добавлении шкафа');
+        }
+    });
+
+    // Закрытие модальных окон при клике вне их
+    window.addEventListener('click', function (event) {
         if (event.target === addPresaleModal) {
             addPresaleModal.style.display = 'none';
         }
+        if (event.target === addCaseModal) {
+            addCaseModal.style.display = 'none';
+        }
     });
-    
+
     async function loadPresalesList() {
         try {
             // Показываем состояние загрузки
             showDropdownLoading();
-            
+
             const response = await fetch('http://127.0.0.1:8000/presales/list/');
-            
+
             if (!response.ok) {
                 throw new Error(`Ошибка HTTP: ${response.status}`);
             }
-            
+
             const data = await response.json();
             populateDropdown(data);
-            
+
         } catch (error) {
             console.error('Ошибка при загрузке списка расчетов:', error);
             showDropdownError(error);
         }
     }
-    
+
     function showDropdownLoading() {
         dropdown.innerHTML = '';
         const option = document.createElement('option');
@@ -109,10 +191,10 @@ document.addEventListener('DOMContentLoaded', function() {
         option.classList.add('loading');
         dropdown.appendChild(option);
     }
-    
+
     function populateDropdown(data) {
         dropdown.innerHTML = '';
-        
+
         // Добавляем первоначальную опцию
         const defaultOption = document.createElement('option');
         defaultOption.value = '';
@@ -120,7 +202,7 @@ document.addEventListener('DOMContentLoaded', function() {
         defaultOption.disabled = true;
         defaultOption.selected = true;
         dropdown.appendChild(defaultOption);
-        
+
         // Сортируем и добавляем расчеты
         data.sort((a, b) => a.id - b.id).forEach(item => {
             const option = document.createElement('option');
@@ -130,7 +212,7 @@ document.addEventListener('DOMContentLoaded', function() {
             dropdown.appendChild(option);
         });
     }
-    
+
     function showDropdownError(error) {
         dropdown.innerHTML = '';
         const option = document.createElement('option');
@@ -141,70 +223,122 @@ document.addEventListener('DOMContentLoaded', function() {
         option.classList.add('error');
         dropdown.appendChild(option);
     }
-    
+
     // Обработчик изменения выбора
-    dropdown.addEventListener('change', async function() {
+    dropdown.addEventListener('change', async function () {
         const selectedId = this.value;
-        
+
         if (!selectedId) {
             detailsContainer.style.display = 'none';
+            tag1Container.style.display = 'none';
             return;
         }
-        
+
         try {
             // Показываем состояние загрузки
             showDetailsLoading(selectedId);
-            
+
             // Загружаем детали расчета через новый эндпоинт
             const response = await fetch(`http://127.0.0.1:8000/presales/get/${selectedId}/`);
-            
+
             if (!response.ok) {
                 throw new Error(`Ошибка HTTP: ${response.status}`);
             }
-            
+
             const data = await response.json();
             displayCalculationDetails(data);
-            
+
         } catch (error) {
             console.error('Ошибка при загрузке деталей расчета:', error);
             showDetailsError(error);
         }
     });
-    
+
     function showDetailsLoading(selectedId) {
         detailsContainer.style.display = 'block';
+        tag1Container.style.display = 'none';
         calculationName.textContent = `${selectedId} - Загрузка...`;
         calculationDescription.textContent = '';
-        casesTableBody.innerHTML = '<tr class="empty-row"><td colspan="3">Загрузка данных о шкафах...</td></tr>';
+        caseButtonsContainer.innerHTML = '<div>Загрузка данных о шкафах...</div>';
+        // Добавляем кнопку "+" обратно после очистки контейнера
+        caseButtonsContainer.appendChild(addCaseBtn);
     }
-    
+
     function displayCalculationDetails(data) {
         // Заполняем основную информацию
         calculationName.textContent = `${data.id} - ${data.name}`;
         calculationDescription.textContent = data.description || 'Описание отсутствует';
-        
-        // Заполняем таблицу шкафов
-        casesTableBody.innerHTML = '';
-        
+
+        // Заполняем кнопки шкафов
+        caseButtonsContainer.innerHTML = '';
+
         if (data.cases && data.cases.length > 0) {
             data.cases.forEach(caseItem => {
-                const row = document.createElement('tr');
-                row.innerHTML = `
-                    <td>${caseItem.id}</td>
-                    <td>${caseItem.short_name}</td>
-                    <td>${caseItem.full_name}</td>
-                `;
-                casesTableBody.appendChild(row);
+                const button = document.createElement('button');
+                button.className = 'case-btn';
+                button.textContent = caseItem.short_name;
+                button.dataset.caseId = caseItem.id;
+                button.dataset.caseName = caseItem.short_name;
+
+                button.addEventListener('click', function () {
+                    // Удаляем активный класс у всех кнопок
+                    document.querySelectorAll('.case-btn').forEach(btn => {
+                        btn.classList.remove('active');
+                    });
+
+                    // Добавляем активный класс текущей кнопке
+                    this.classList.add('active');
+
+                    // Отображаем Tag1 для выбранного шкафа
+                    displayTag1ForCase(caseItem);
+                });
+
+                caseButtonsContainer.appendChild(button);
             });
+
+            // Добавляем кнопку "+" в конец
+            caseButtonsContainer.appendChild(addCaseBtn);
+
+            // Активируем первую кнопку по умолчанию
+            if (caseButtonsContainer.querySelector('.case-btn')) {
+                caseButtonsContainer.querySelector('.case-btn').click();
+            }
         } else {
-            casesTableBody.innerHTML = '<tr class="empty-row"><td colspan="3">Нет данных о шкафах</td></tr>';
+            caseButtonsContainer.innerHTML = '<div>Нет данных о шкафах</div>';
+            // Добавляем кнопку "+" в конец
+            caseButtonsContainer.appendChild(addCaseBtn);
+            tag1Container.style.display = 'none';
         }
     }
-    
+
+    function displayTag1ForCase(caseItem) {
+        currentCaseName.textContent = caseItem.short_name;
+        tag1TableBody.innerHTML = '';
+
+        if (caseItem.tag1s && caseItem.tag1s.length > 0) {
+            caseItem.tag1s.forEach(tag1 => {
+                const row = document.createElement('tr');
+                row.innerHTML = `
+                            <td>${tag1.id}</td>
+                            <td>${tag1.pos_name}</td>
+                            <td>${tag1.description || '—'}</td>
+                        `;
+                tag1TableBody.appendChild(row);
+            });
+            tag1Container.style.display = 'block';
+        } else {
+            tag1TableBody.innerHTML = '<tr class="empty-row"><td colspan="3">Нет данных о Tag1</td></tr>';
+            tag1Container.style.display = 'block';
+        }
+    }
+
     function showDetailsError(error) {
         detailsContainer.style.display = 'block';
+        tag1Container.style.display = 'none';
         calculationName.textContent = 'Ошибка загрузки';
         calculationDescription.textContent = '';
-        casesTableBody.innerHTML = `<tr class="empty-row"><td colspan="3">Ошибка: ${error.message}</td></tr>`;
+        caseButtonsContainer.innerHTML = `<div>Ошибка: ${error.message}</div>`;
+        // Добавляем кнопку "+" в конец
+        caseButtonsContainer.appendChild(addCaseBtn);
     }
 });
