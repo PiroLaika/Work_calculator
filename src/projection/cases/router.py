@@ -1,14 +1,14 @@
 from fastapi import APIRouter, Depends
 from src.projection.cases.dao import CasesDAO
-from src.projection.cases.schemas import SCaseAdd, SCaseReturn
+from src.projection.cases.schemas import SCaseAdd
 
 router = APIRouter(prefix='/cases', tags=['Работа с шкафами'])
 
 @router.post("/add/")
-async def add_case(case: SCaseAdd) -> SCaseReturn | dict:
+async def add_case(case: SCaseAdd) -> dict:
     check = await CasesDAO.add(**case.model_dump())
-    if check:
-        return check
+    if check:        
+        return {f"message": "Шкаф {check.short_name} успешно добавлен!"}
     else:
         return {"message": "Ошибка при добавлении шкафа!"}
     

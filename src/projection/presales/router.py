@@ -17,10 +17,10 @@ async def get_presale(presale_id:int) -> SPreSaleFullResponse | None:
     return presale
 
 @router.post("/add/")
-async def add_presale(presale: SPreSaleAdd) -> SPreSaleBasicResponse | dict:
+async def add_presale(presale: SPreSaleAdd) -> dict:
     check = await PreSalesDAO.add(**presale.model_dump())
     if check:
-        return check
+        return  {f"message": 'Расчет "{check.name}" успешно добавлен'}
     else:
         return {"message": "Ошибка при добавлении расчета!"}
 
