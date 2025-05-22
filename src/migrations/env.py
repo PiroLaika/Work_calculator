@@ -13,6 +13,7 @@ from src.users.models import User
 from src.projection.presales.models import PreSale
 from src.projection.cases.models import Case
 from src.projection.tag1.models import Tag1
+from src.projection.tag2.models import Tag2
 
 config = context.config
 

@@ -1,60 +1,117 @@
 <!DOCTYPE html>
 <html lang="ru">
+
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Детали предпродажного расчета</title>
     <style>
+        /* Основные стили */
         body {
             font-family: Arial, sans-serif;
             margin: 20px;
             max-width: 1200px;
         }
+
+        /* Стили для dropdown */
         .dropdown-container {
             margin-bottom: 20px;
             display: flex;
             align-items: center;
             gap: 10px;
         }
+
         select {
             padding: 8px 12px;
             font-size: 16px;
             border-radius: 4px;
             min-width: 300px;
         }
+
         .loading {
             color: #666;
             font-style: italic;
         }
+
         .error {
             color: red;
         }
+
+        /* Стили таблиц */
         table {
             width: 100%;
             border-collapse: collapse;
             margin-top: 20px;
         }
-        th, td {
+
+        th,
+        td {
             border: 1px solid #ddd;
             padding: 8px 12px;
             text-align: left;
         }
+
         th {
             background-color: #f2f2f2;
             position: sticky;
             top: 0;
         }
+
+        /* Стили для строк Tag1 и Tag2 */
+        .tag1-row {
+            cursor: pointer;
+            background-color: #f5f5f5;
+        }
+
+        .tag1-row:hover {
+            background-color: #e9e9e9;
+        }
+
+        .tag2-row {
+            background-color: #fafafa;
+        }
+
+        .tag2-row:hover {
+            background-color: #f0f0f0;
+        }
+
+        .tag1-toggle {
+            display: inline-block;
+            width: 15px;
+            margin-right: 5px;
+            color: #666;
+        }
+
+        /* Контейнеры и заголовки */
         .details-container {
             margin-top: 30px;
         }
+
         .details-header {
             margin-bottom: 15px;
         }
+
+        .tag1-container {
+            margin-top: 20px;
+            border: 1px solid #ddd;
+            padding: 15px;
+            border-radius: 5px;
+            background-color: #f9f9f9;
+        }
+
+        .tag1-title {
+            margin-top: 0;
+            color: #333;
+        }
+
+        /* Пустые строки */
         .empty-row td {
             text-align: center;
             color: #666;
             padding: 20px;
         }
+
+        /* Кнопки */
         .add-btn {
             padding: 8px 16px;
             font-size: 16px;
@@ -64,90 +121,36 @@
             border-radius: 4px;
             cursor: pointer;
         }
+
         .add-btn:hover {
             background-color: #45a049;
         }
-        .modal {
-            display: none;
-            position: fixed;
-            z-index: 1;
-            left: 0;
-            top: 0;
-            width: 100%;
-            height: 100%;
-            background-color: rgba(0,0,0,0.4);
-        }
-        .modal-content {
-            background-color: #fefefe;
-            margin: 15% auto;
-            padding: 20px;
-            border: 1px solid #888;
-            width: 50%;
-            border-radius: 5px;
-        }
-        .modal-header {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            margin-bottom: 15px;
-        }
-        .modal-title {
-            margin: 0;
-        }
-        .close {
-            color: #aaa;
-            font-size: 28px;
-            font-weight: bold;
-            cursor: pointer;
-        }
-        .close:hover {
-            color: black;
-        }
-        .form-group {
-            margin-bottom: 15px;
-        }
-        .form-group label {
-            display: block;
-            margin-bottom: 5px;
-            font-weight: bold;
-        }
-        .form-group input, .form-group textarea {
-            width: 100%;
-            padding: 8px;
-            box-sizing: border-box;
-            border: 1px solid #ddd;
-            border-radius: 4px;
-        }
-        .form-group textarea {
-            min-height: 100px;
-            resize: vertical;
-        }
-        .modal-footer {
-            display: flex;
-            justify-content: flex-end;
-            gap: 10px;
-            margin-top: 20px;
-        }
+
         .btn {
             padding: 8px 16px;
             border: none;
             border-radius: 4px;
             cursor: pointer;
         }
+
         .btn-primary {
             background-color: #4CAF50;
             color: white;
         }
+
         .btn-primary:hover {
             background-color: #45a049;
         }
+
         .btn-secondary {
             background-color: #f1f1f1;
             color: black;
         }
+
         .btn-secondary:hover {
             background-color: #ddd;
         }
+
         .case-buttons {
             display: flex;
             gap: 10px;
@@ -155,6 +158,7 @@
             flex-wrap: wrap;
             align-items: center;
         }
+
         .case-btn {
             padding: 8px 16px;
             background-color: #2196F3;
@@ -163,33 +167,103 @@
             border-radius: 4px;
             cursor: pointer;
         }
+
         .case-btn:hover {
             background-color: #0b7dda;
         }
+
         .case-btn.active {
             background-color: #0b7dda;
             font-weight: bold;
         }
-        .tag1-container {
-            margin-top: 20px;
-            border: 1px solid #ddd;
-            padding: 15px;
-            border-radius: 5px;
-            background-color: #f9f9f9;
-        }
-        .tag1-title {
-            margin-top: 0;
-            color: #333;
-        }
+
         .add-case-btn {
             background-color: #4CAF50;
         }
+
         .add-case-btn:hover {
             background-color: #45a049;
         }
+
+        /* Модальные окна */
+        .modal {
+            display: none;
+            position: fixed;
+            z-index: 1;
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.4);
+        }
+
+        .modal-content {
+            background-color: #fefefe;
+            margin: 15% auto;
+            padding: 20px;
+            border: 1px solid #888;
+            width: 50%;
+            border-radius: 5px;
+        }
+
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 15px;
+        }
+
+        .modal-title {
+            margin: 0;
+        }
+
+        .close {
+            color: #aaa;
+            font-size: 28px;
+            font-weight: bold;
+            cursor: pointer;
+        }
+
+        .close:hover {
+            color: black;
+        }
+
+        /* Формы */
+        .form-group {
+            margin-bottom: 15px;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 5px;
+            font-weight: bold;
+        }
+
+        .form-group input,
+        .form-group textarea {
+            width: 100%;
+            padding: 8px;
+            box-sizing: border-box;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+        }
+
+        .form-group textarea {
+            min-height: 100px;
+            resize: vertical;
+        }
+
+        .modal-footer {
+            display: flex;
+            justify-content: flex-end;
+            gap: 10px;
+            margin-top: 20px;
+        }
     </style>
 </head>
+
 <body>
+    <!-- HTML-код остается без изменений -->
     <div class="dropdown-container">
         <select id="presalesDropdown">
             <option value="" disabled selected>Выберите расчет</option>
@@ -250,12 +324,11 @@
             <h2>Детали расчета: <span id="calculationName"></span></h2>
             <p id="calculationDescription"></p>
         </div>
-        
+
         <h3>Шкафы:</h3>
         <div class="case-buttons" id="caseButtonsContainer">
             <button id="addCaseBtn" class="add-btn add-case-btn">+</button>
         </div>
-        
         <div id="tag1Container" class="tag1-container" style="display: none;">
             <h3 class="tag1-title">Tag1 шкафа: <span id="currentCaseName"></span></h3>
             <div style="overflow-x: auto;">
@@ -274,3 +347,6 @@
     </div>
 
     <script src="/static/js/presales.js"></script>
+</body>
+
+</html>
