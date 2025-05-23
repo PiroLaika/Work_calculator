@@ -163,27 +163,27 @@ document.addEventListener('DOMContentLoaded', function () {
     });
 
     // Обработчик клика по строкам таблицы Tag1 для разворачивания Tag2
-    tag1Table.addEventListener('click', function(e) {
-        const row = e.target.closest('tr');
+tag1Table.addEventListener('click', function(e) {
+    const row = e.target.closest('tr');
+    
+    if (row && row.classList.contains('tag1-row')) {
+        const tag1Id = row.dataset.tag1Id;
+        const tag2Rows = document.querySelectorAll(`tr.tag2-row[data-tag1-id="${tag1Id}"]`);
         
-        if (row && row.classList.contains('tag1-row')) {
-            const tag1Id = row.dataset.tag1Id;
-            const tag2Rows = document.querySelectorAll(`tr.tag2-row[data-tag1-id="${tag1Id}"]`);
+        if (tag2Rows.length > 0) {
+            // Переключаем видимость соответствующих Tag2
+            tag2Rows.forEach(tag2Row => {
+                tag2Row.style.display = tag2Row.style.display === 'none' ? '' : 'none';
+            });
             
-            if (tag2Rows.length > 0) {
-                // Переключаем видимость соответствующих Tag2
-                tag2Rows.forEach(tag2Row => {
-                    tag2Row.style.display = tag2Row.style.display === 'none' ? '' : 'none';
-                });
-                
-                // Переключаем класс для иконки/индикатора
-                const indicator = row.querySelector('.tag1-toggle');
-                if (indicator) {
-                    indicator.textContent = indicator.textContent === '▶' ? '▼' : '▶';
-                }
+            // Переключаем класс для иконки/индикатора
+            const indicator = row.querySelector('.tag1-toggle');
+            if (indicator) {
+                indicator.textContent = indicator.textContent === '▶' ? '▼' : '▶';
             }
         }
-    });
+    }
+});
 
     async function loadPresalesList() {
         try {
@@ -335,48 +335,49 @@ document.addEventListener('DOMContentLoaded', function () {
         }
     }
 
-    function displayTag1ForCase(caseItem) {
-        currentCaseName.textContent = caseItem.short_name;
-        tag1TableBody.innerHTML = '';
+function displayTag1ForCase(caseItem) {
+    currentCaseName.textContent = caseItem.short_name;
+    tag1TableBody.innerHTML = '';
 
-        if (caseItem.tag1s && caseItem.tag1s.length > 0) {
-            caseItem.tag1s.forEach(tag1 => {
-                // Добавляем строку Tag1
-                const tag1Row = document.createElement('tr');
-                tag1Row.className = 'tag1-row';
-                tag1Row.dataset.tag1Id = tag1.id;
-                tag1Row.innerHTML = `
-                    <td>${tag1.id}</td>
-                    <td>
-                        <span class="tag1-toggle">${tag1.tag2s && tag1.tag2s.length > 0 ? '▶' : ''}</span>
-                        ${tag1.pos_name}
-                    </td>
-                    <td>${tag1.description || '—'}</td>
-                `;
-                tag1TableBody.appendChild(tag1Row);
-                
-                // Добавляем строки Tag2 (изначально скрытые)
-                if (tag1.tag2s && tag1.tag2s.length > 0) {
-                    tag1.tag2s.forEach(tag2 => {
-                        const tag2Row = document.createElement('tr');
-                        tag2Row.className = 'tag2-row';
-                        tag2Row.dataset.tag1Id = tag1.id;
-                        tag2Row.style.display = 'none';
-                        tag2Row.innerHTML = `
-                            <td>${tag2.id}</td>
-                            <td style="padding-left: 30px;">${tag2.pos_name}</td>
-                            <td>${tag2.description || '—'}</td>
-                        `;
-                        tag1TableBody.appendChild(tag2Row);
-                    });
-                }
-            });
-            tag1Container.style.display = 'block';
-        } else {
-            tag1TableBody.innerHTML = '<tr class="empty-row"><td colspan="3">Нет данных о Tag1</td></tr>';
-            tag1Container.style.display = 'block';
-        }
+    if (caseItem.tag1s && caseItem.tag1s.length > 0) {
+        caseItem.tag1s.forEach(tag1 => {
+            // Добавляем строку Tag1
+            const tag1Row = document.createElement('tr');
+            tag1Row.className = 'tag1-row';
+            tag1Row.dataset.tag1Id = tag1.id;
+            tag1Row.innerHTML = `
+                <td>${tag1.id}</td>
+                <td>
+                    <span class="tag1-toggle">${tag1.tag2s && tag1.tag2s.length > 0 ? '▶' : ''}</span>
+                    ${tag1.pos_name}
+                </td>
+                <td>${tag1.description || '—'}</td>
+            `;
+            tag1TableBody.appendChild(tag1Row);
+            
+            // Добавляем строки Tag2 (изначально скрытые)
+            if (tag1.tag2s && tag1.tag2s.length > 0) {
+                tag1.tag2s.forEach(tag2 => {
+                    const tag2Row = document.createElement('tr');
+                    tag2Row.className = 'tag2-row';
+                    tag2Row.dataset.tag1Id = tag1.id;
+                    tag2Row.style.display = 'none';
+                    tag2Row.innerHTML = `
+                        <td>${tag2.id}</td>
+                        <td>${tag2.pos_name}</td> <!-- Убрали padding-left, так как он теперь в CSS -->
+                        <td>${tag2.description || '—'}</td>
+                    `;
+                    tag1TableBody.appendChild(tag2Row);
+                });
+            }
+        });
+        tag1Container.style.display = 'block';
+    } else {
+        // Обновляем сообщение для пустой таблицы
+        tag1TableBody.innerHTML = '<tr class="empty-row"><td colspan="3">Нет данных о компонентах</td></tr>';
+        tag1Container.style.display = 'block';
     }
+}
 
     function showDetailsError(error) {
         detailsContainer.style.display = 'block';
