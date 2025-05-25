@@ -5,10 +5,17 @@ from fastapi.staticfiles import StaticFiles
 
 from src.users.router import router as router_users
 from src.pages.router import router as router_pages
-from src.projection.cases.router import router as router_cases
-from src.projection.presales.router import router as router_presales
-from src.projection.tag1.router import router as router_tag1
-from src.projection.tag2.router import router as router_tag2
+from src.presale_block.cases.router import router as router_cases
+from src.presale_block.presales.router import router as router_presales
+from src.presale_block.tag1.router import router as router_tag1
+from src.presale_block.tag2.router import router as router_tag2
+from src.presale_block.equipment_sets.router import router as router_eq_set
+from src.equipment_block.equipments.router import router as router_equipments
+from src.equipment_block.companys.router import router as router_companys
+from src.equipment_block.units.router import router as router_units
+from src.equipment_block.types.router import router as router_types
+from src.equipment_block.type_groups.router import router as router_type_groups
+from src.equipment_block.propertys.router import router as router_propertys
 
 app = FastAPI()
 
@@ -25,6 +32,14 @@ app.include_router(router_cases)
 app.include_router(router_presales)
 app.include_router(router_tag1)
 app.include_router(router_tag2)
+app.include_router(router_eq_set)
+
+app.include_router(router_equipments)
+app.include_router(router_companys)
+app.include_router(router_units)
+app.include_router(router_types)
+app.include_router(router_type_groups)
+app.include_router(router_propertys)
 
 #uvicorn src.main:app --reload
 #ssh dsse@192.168.1.52

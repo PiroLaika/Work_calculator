@@ -1,0 +1,44 @@
+from fastapi import APIRouter, Depends
+
+from src.equipment_block.companys.dao import CompanysDAO
+from src.equipment_block.companys.schemas import SCompanyAdd, SCompanyBasicResponse
+
+
+router = APIRouter(prefix='/company', tags=['Работа с компаниями'])
+
+@router.get("/list/", summary="Получить все компании без связанных таблиц")
+async def get_all_basic_companys() -> list[SCompanyBasicResponse]:
+    equipments = await CompanysDAO.find_basic_companys()
+    return equipments
+
+# @router.get("/get/{presale_id}/", summary="Получить полный расчет по id")
+# async def get_presale(presale_id:int) -> SPreSaleFullResponse | None:
+#     presale = await PreSalesDAO.find_full_data(presale_id=presale_id)
+#     return presale
+
+@router.post("/add/")
+async def add_company(company: SCompanyAdd) -> dict:
+    check = await CompanysDAO.add(**company.model_dump())
+    if check:
+        return  {"message": F'Компания "{check.short_name}" успешно добавлена'}
+    else:
+        return {"message": "Ошибка при добавлении компании!"}
+
+
+#@router.put("/update/")
+#async def update_presale(presale: SPreSaleUpdate) -> dict:
+#    check = await PreSalesDAO.update(filter_by={'id': presale.id},
+#                                   values={'presale_name':presale.presale_name, 'presale_description':presale.presale_description})
+#    if check:
+#        return {"message": "Описание расчет успешно обновлен!", "presale": presale}
+#    else:
+#        return {"message": "Ошибка при обновлении описания расчета!"}
+
+
+#@router.delete("/delete/{major_id}")
+#async def delete_major(major_id: int) -> dict:
+#    check = await MajorsDAO.delete(id=major_id)
+#    if check:
+#        return {"message": f"Факультет с ID {major_id} удален!"}
+#    else:
+#        return {"message": "Ошибка при удалении факультета!"}
