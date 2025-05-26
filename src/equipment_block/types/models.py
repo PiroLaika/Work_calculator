@@ -17,7 +17,7 @@ class Type(Base):
     group_id: Mapped[int] = mapped_column(ForeignKey("typegroups.id"), nullable=False)
     group: Mapped["TypeGroup"] = relationship("TypeGroup", lazy="raise", back_populates="types")  # type: ignore
 
-    propertys: Mapped[list["Property"]] = relationship("Property", lazy="raise", back_populates="types", secondary="typepropertys")  # type: ignore
+    properties: Mapped[list["Property"]] = relationship("Property", lazy="raise", secondary="typepropertys", back_populates="types")  # type: ignore
 
     def __repr__(self):
         return f"{self.__class__.__name__}(id={self.id}, name={self.name!r}, description={self.description!r})"
