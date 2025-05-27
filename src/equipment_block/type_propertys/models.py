@@ -1,13 +1,12 @@
 from __future__ import annotations
 
-from sqlalchemy import ForeignKey, Table, Column, String
+from sqlalchemy import ForeignKey
 from sqlalchemy.orm import Mapped, mapped_column
-from src.database import Base, int_pk, str_null_true
+from src.database import Base
 
 
 
 class TypeProperty(Base):
-    __tablename__ = "typepropertys"
     __table_args__ = {'extend_existing': True}
 
     type_id: Mapped[int] = mapped_column(ForeignKey("types.id"), primary_key=True)

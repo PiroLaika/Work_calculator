@@ -4,9 +4,9 @@ from sqlalchemy.orm import load_only, selectinload
 
 from src.dao.base import BaseDAO
 from src.database import async_session_maker
-from src.presale_block.equipment_sets.models import EquipmentSet
+from src.presale_block.sets.models import Set
 
 
 
-class EquipmentSetDAO(BaseDAO):
-    model = EquipmentSet
+class SetDAO(BaseDAO):
+    model = Set

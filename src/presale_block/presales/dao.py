@@ -8,6 +8,8 @@ from src.presale_block.presales.schemas import SPreSaleBasicResponse, SPreSaleFu
 from src.presale_block.cases.models import Case
 from src.presale_block.tag1.models import Tag1
 from src.presale_block.tag2.models import Tag2
+from src.presale_block.sets.models import Set
+from src.equipment_block.equipments.models import Equipment
 
 class PreSalesDAO(BaseDAO):
     model = PreSale
@@ -35,7 +37,8 @@ class PreSalesDAO(BaseDAO):
                     selectinload(cls.model.cases)
                     .selectinload(Case.tag1s)
                     .selectinload(Tag1.tag2s)
-                    .selectinload(Tag2.eq_sets)
+                    .selectinload(Tag2.sets)
+                    .selectinload(Set.equipments).load_only(Equipment.name, Equipment.art)
                 )
                 .filter(cls.model.id == presale_id)
             )

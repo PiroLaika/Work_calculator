@@ -1,6 +1,6 @@
 from pydantic import BaseModel, Field
 
-from src.presale_block.equipment_sets.schemas import SEquipmentSetReturn
+from src.presale_block.sets.schemas import SSetReturn
 
 
 class STag2Base(BaseModel):
@@ -15,6 +15,4 @@ class STag2Add(STag2Base):
 class STag2Return(STag2Base):
     id: int = Field(..., description="ID tag1")
     tag1_id: int = Field(..., description="ID tag1, в который входит tag2")
-    eq_sets: list[SEquipmentSetReturn] = Field(
-        ..., description="Сборки входящие в tag2"
-    )
+    sets: list[SSetReturn] = Field(..., description="Сборки входящие в tag2")

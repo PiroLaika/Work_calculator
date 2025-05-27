@@ -14,7 +14,7 @@ class EquipmentsDAO(BaseDAO):
     async def find_basic_equipments(cls) -> list[SEquipmentBasicResponse]:
         async with async_session_maker() as session:
             query = select(cls.model).options(
-                load_only(cls.model.id, cls.model.name, cls.model.art)
+                load_only(cls.model.id, cls.model.name, cls.model.art, cls.model.company_id, cls.model.type_id, cls.model.unit_id)
             )
             result = await session.execute(query)
             result_dao = result.scalars().all()

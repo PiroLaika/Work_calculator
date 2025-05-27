@@ -14,7 +14,8 @@ from src.presale_block.presales.models import PreSale
 from src.presale_block.cases.models import Case
 from src.presale_block.tag1.models import Tag1
 from src.presale_block.tag2.models import Tag2
-from src.presale_block.equipment_sets.models import EquipmentSet
+from src.presale_block.sets.models import Set
+from src.presale_block.set_equipments.models import SetEquipment
 from src.equipment_block.equipments.models import Equipment
 from src.equipment_block.companys.models import Company
 from src.equipment_block.units.models import Unit
