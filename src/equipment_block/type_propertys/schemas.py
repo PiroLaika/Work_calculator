@@ -8,7 +8,7 @@ class STypePropertyBase(BaseModel):
     value: str = Field(..., description="Значение")
     
 
-class STypePropertyBasicResponse(STypePropertyBase):
+class STypePropertyResponse(STypePropertyBase):
     pass
 
 
