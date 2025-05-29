@@ -44,7 +44,7 @@ class PreSalesDAO(BaseDAO):
             )
             result = await session.execute(query)
             result_dao = result.scalar_one_or_none()
-            print(result_dao)
+            
             if not result_dao:
                 return None
             result_s = SPreSaleFullResponse.model_validate(

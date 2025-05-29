@@ -15,9 +15,9 @@ class STypeBasicResponse(STypeBase):
 
 class STypeFullResponse(STypeBase):
     id: int = Field(..., description="ID еденицы измерения")
-#    propertys: list[SPropertyBasicResponse] = Field(..., description="Свойства типа оборудования")
-#    equipments: list[SEquipmentBasicResponse] = Field(..., description="Оборудование входящее в тип")
-#    group: STypeGroupBasicResponse = Field(..., description="Группа тип")
+    properties: list[SPropertyBasicResponse] = Field(..., description="Свойства типа оборудования")
+    equipments: list[SEquipmentBasicResponse] = Field(..., description="Оборудование входящее в тип")
+    group: STypeGroupBasicResponse = Field(..., description="Группа тип")
 
 class STypeAdd(STypeBase):
     pass
