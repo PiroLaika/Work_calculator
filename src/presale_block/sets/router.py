@@ -6,8 +6,8 @@ router = APIRouter(prefix="/set", tags=["Работа с сборками обо
 
 
 @router.post("/add/")
-async def add_case(case: SSetAdd) -> dict:
-    check = await SetDAO.add(**case.model_dump())
+async def add_set(set: SSetAdd) -> dict:
+    check = await SetDAO.add(**set.model_dump())
     if check:
         return {"message": f'Сборка оборудования {check.name} {check.pos_name} успешно добавлена!'}
     else:

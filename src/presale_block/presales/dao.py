@@ -9,7 +9,7 @@ from src.presale_block.cases.models import Case
 from src.presale_block.tag1.models import Tag1
 from src.presale_block.tag2.models import Tag2
 from src.presale_block.sets.models import Set
-from src.equipment_block.equipments.models import Equipment
+from src.presale_block.set_equipments.models import SetEquipment
 
 class PreSalesDAO(BaseDAO):
     model = PreSale
@@ -38,7 +38,8 @@ class PreSalesDAO(BaseDAO):
                     .selectinload(Case.tag1s)
                     .selectinload(Tag1.tag2s)
                     .selectinload(Tag2.sets)
-                    .selectinload(Set.equipments).load_only(Equipment.name, Equipment.art)
+                    .selectinload(Set.set_equipments)
+                    .joinedload(SetEquipment.equipment)
                 )
                 .filter(cls.model.id == presale_id)
             )

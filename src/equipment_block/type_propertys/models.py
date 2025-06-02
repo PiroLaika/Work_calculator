@@ -11,7 +11,7 @@ class TypeProperty(Base):
 
     type_id: Mapped[int] = mapped_column(ForeignKey("types.id"), primary_key=True)
     property_id: Mapped[int] = mapped_column(ForeignKey("propertys.id"), primary_key=True)
-    value: Mapped[str]
+
 
     def __repr__(self):
-        return f"{self.__class__.__name__}(type_id={self.type_id}, property_id={self.property_id}, value={self.value!r})"
+        return f"{self.__class__.__name__}(type_id={self.type_id}, property_id={self.property_id})"

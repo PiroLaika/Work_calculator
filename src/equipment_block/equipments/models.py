@@ -22,5 +22,6 @@ class Equipment(Base):
     type_id: Mapped[int] = mapped_column(ForeignKey("types.id"), nullable=False)
     type: Mapped['Type'] = relationship("Type", lazy="raise", back_populates="equipments") # type: ignore
 
+
     def __repr__(self):
         return f"{self.__class__.__name__}(id={self.id}, art={self.art!r}, name={self.name!r})"

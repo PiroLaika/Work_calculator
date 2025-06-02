@@ -12,24 +12,21 @@ class TypesDAO(BaseDAO):
     model = Type
 
     @classmethod
-    async def find_full_data(cls, type_id: int) :#-> STypeFullResponse | None
+    async def find_full_data(cls, type_id: int) -> STypeFullResponse | None :
         async with async_session_maker() as session:
             query = (
                 select(cls.model)                
                 .options(selectinload(cls.model.properties))
                 .options(selectinload(cls.model.equipments))
-                .options(selectinload(cls.model.group))
-                .options(join(cls.model, TypeProperty,cls.model.id == TypeProperty.type_id))                
+                .options(selectinload(cls.model.group))             
                 .filter(cls.model.id == type_id)
             )
             result = await session.execute(query)
             result_dao = result.scalar_one_or_none()
             
-            # if not result_dao:
-            #     return None
-            # result_s = STypeFullResponse.model_validate(
-            #     result_dao, from_attributes=True
-            # )
-            # return result_s
-
-            return result_dao
+            if not result_dao:
+                return None
+            result_s = STypeFullResponse.model_validate(
+                result_dao, from_attributes=True
+            )
+            return result_s

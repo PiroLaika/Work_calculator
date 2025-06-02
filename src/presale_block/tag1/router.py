@@ -8,7 +8,7 @@ router = APIRouter(prefix='/tag1', tags=['Работа с tag1'])
 async def add_tag1(case: STag1Add) -> dict:
     check = await Tag1sDAO.add(**case.model_dump())
     if check:
-        return {"message": f"Tag1 {check.short_name} успешно добавлен!"}
+        return {"message": f"Tag1 {check.pos_name} успешно добавлен!"}
     else:
         return {"message": "Ошибка при добавлении tag1!"}
     

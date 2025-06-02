@@ -2,7 +2,7 @@ from __future__ import annotations
 
 from sqlalchemy import text
 from sqlalchemy.orm import Mapped
-from src.database import Base, int_pk
+from src.database import Base, int_pk, str_uniq
 
 
 
@@ -10,8 +10,8 @@ class Unit(Base):
     __table_args__ = {'extend_existing': True}
 
     id: Mapped[int_pk]    
-    short_name: Mapped[str]
-    full_name: Mapped[str]
+    short_name: Mapped[str_uniq]
+    full_name: Mapped[str_uniq]
 
            
     def __repr__(self):

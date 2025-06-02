@@ -2,14 +2,14 @@ from __future__ import annotations
 
 from sqlalchemy import ForeignKey
 from sqlalchemy.orm import Mapped, relationship, mapped_column
-from src.database import Base, int_pk, str_null_true
+from src.database import Base, int_pk, str_null_true, str_uniq
 
 
 class Type(Base):
     __table_args__ = {"extend_existing": True}
 
     id: Mapped[int_pk]
-    name: Mapped[str]
+    name: Mapped[str_uniq]
     description: Mapped[str_null_true]
 
     equipments: Mapped[list["Equipment"]] = relationship("Equipment", lazy="raise", back_populates="type")  # type: ignore

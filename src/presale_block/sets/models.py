@@ -18,7 +18,7 @@ class Set(Base):
     tag2_id: Mapped[int] = mapped_column(ForeignKey("tag2s.id"), nullable=False)
     tag2: Mapped['Tag2'] = relationship("Tag2", lazy="raise", back_populates="sets") # type: ignore
     
-    equipments: Mapped[list["Equipment"]] = relationship("Equipment", lazy="raise", secondary="setequipments")  # type: ignore
+    set_equipments: Mapped[list["SetEquipment"]] = relationship("SetEquipment", lazy="raise")  # type: ignore
 
     def __repr__(self):
         return f"{self.__class__.__name__}(id={self.id}, name={self.name!r}, pos_name={self.pos_name!r}, quantity={self.quantity!r})"
