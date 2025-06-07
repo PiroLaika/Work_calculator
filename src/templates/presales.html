@@ -4,7 +4,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Детали предпродажного расчета</title>
+    <title>Детали расчета</title>
     <link rel="stylesheet" href="/static/style/presales.css">
 </head>
 
@@ -63,21 +63,65 @@
             </div>
         </div>
     </div>
-
+    <!-- Описание расчета -->
     <div id="detailsContainer" class="details-container" style="display: none;">
         <div class="details-header">
             <h2>Детали расчета: <span id="calculationName"></span></h2>
             <p id="calculationDescription"></p>
         </div>
-
+        <!-- Шкафы расчета -->
         <h3>Шкафы:</h3>
         <div class="case-buttons" id="caseButtonsContainer">
             <button id="addCaseBtn" class="add-btn add-case-btn">+</button>
         </div>
-        <div id="tag1Container" class="tag1-container" style="display: none;">
-            <h3 class="tag1-title">Шкаф: <span id="currentCaseName"></span></h3>
-            <div style="overflow-x: auto;">
+        <!-- Таблица состава шкафов -->
+        <div id="tag1Container" class="tag-container" style="display: none;">
+            <h3 class="tag-title">Шкаф: <span id="currentCaseName"></span></h3>
+            <div class="table-container">
                 <table id="tag1Table">
+                    <thead>
+                        <tr>
+                            <th>ID</th>
+                            <th>Позиционное обозначение</th>
+                            <th>Описание</th>
+                        </tr>
+                        <button id="addCaseBtn" class="add-btn add-case-btn">+</button>
+                    </thead>
+                    <tbody></tbody>
+                    
+                </table>
+            </div>
+        </div>
+
+        <!-- Контейнер для Tag2 (вложенный) -->
+        <div id="tag2Container" class="tag-container nested-container" style="display: none;">
+            <h4 class="tag-subtitle">Компоненты</h4>
+            <div class="table-container">
+                <table id="tag2Table">
+                    <thead>
+                        <tr>
+                            <th>ID</th>
+                            <th>Позиционное обозначение</th>
+                            <th>Описание</th>
+                        </tr>
+                    </thead>
+                    <tbody></tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- Контейнер для Set (вложенный) -->
+        <div id="setContainer" class="tag-container nested-container" style="display: none;">
+            <h4 class="tag-subtitle">Комплекты</h4>
+            <div class="table-container">
+                <table id="setTable">
+                    <thead>
+                        <tr>
+                            <th>ID</th>
+                            <th>Наименование</th>
+                            <th>Количество</th>
+                        </tr>
+                    </thead>
                     <tbody></tbody>
                 </table>
             </div>

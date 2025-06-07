@@ -21,12 +21,12 @@ async def get_current_user(token: str = Depends(get_token)):
     except JWTError:
         raise NoJwtException
 
-    expire: str = payload.get('exp')
+    expire: str = payload.get('exp') # type: ignore
     expire_time = datetime.fromtimestamp(int(expire), tz=timezone.utc)
     if (not expire) or (expire_time < datetime.now(timezone.utc)):
         raise TokenExpiredException
 
-    user_id: str = payload.get('sub')
+    user_id: str = payload.get('sub') # type: ignore
     if not user_id:
         raise NoUserIdException
 
