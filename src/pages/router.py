@@ -29,3 +29,7 @@ async def get_main_html(request: Request):
 @router.get('/presales')
 async def get_presales_html(request: Request):
     return templates.TemplateResponse(name='presales.html', context={'request': request})
+
+@router.get('/test')
+async def get_test_html(request: Request):
+    return templates.TemplateResponse(name='test.html', context={'request': request})

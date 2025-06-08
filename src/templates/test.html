@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Разворачиваемая таблица с вложенностью</title>
+    <style>
+        table {
+            border-collapse: collapse;
+            width: 100%;
+            margin-bottom: 20px;
+        }
+        
+        th, td {
+            border: 1px solid #ddd;
+            padding: 8px;
+            text-align: left;
+        }
+        
+        th {
+            background-color: #f2f2f2;
+        }
+        
+        .toggle {
+            cursor: pointer;
+            color: blue;
+            font-weight: bold;
+        }
+        
+        .hidden {
+            display: none;
+        }
+        
+        .level-1 td:first-child {
+            padding-left: 20px;
+        }
+        
+        .level-2 td:first-child {
+            padding-left: 40px;
+        }
+        
+        .level-3 td:first-child {
+            padding-left: 60px;
+        }
+    </style>
+</head>
+<body>
+    <table id="expandableTable">
+        <thead>
+            <tr>
+                <th>Название</th>
+                <th>Описание</th>
+                <th>Количество</th>
+            </tr>
+        </thead>
+        <tbody>
+            <!-- Уровень 0 -->
+            <tr class="parent" data-level="0">
+                <td><span class="toggle">+</span> Категория 1</td>
+                <td>Основная категория</td>
+                <td>120</td>
+            </tr>
+            
+            <!-- Уровень 1 (дети Категории 1) -->
+            <tr class="child level-1 hidden" data-parent="Категория 1">
+                <td><span class="toggle">+</span> Подкатегория 1.1</td>
+                <td>Подкатегория первого уровня</td>
+                <td>70</td>
+            </tr>
+            
+            <!-- Уровень 2 (дети Подкатегории 1.1) -->
+            <tr class="child level-2 hidden" data-parent="Подкатегория 1.1">
+                <td><span class="toggle">+</span> Подкатегория 1.1.1</td>
+                <td>Подкатегория второго уровня</td>
+                <td>30</td>
+            </tr>
+            
+            <!-- Уровень 3 (дети Подкатегории 1.1.1) -->
+            <tr class="child level-3 hidden" data-parent="Подкатегория 1.1.1">
+                <td>Элемент 1.1.1.1</td>
+                <td>Элемент без детей</td>
+                <td>10</td>
+            </tr>
+            <tr class="child level-3 hidden" data-parent="Подкатегория 1.1.1">
+                <td>Элемент 1.1.1.2</td>
+                <td>Элемент без детей</td>
+                <td>20</td>
+            </tr>
+            
+            <tr class="child level-2 hidden" data-parent="Подкатегория 1.1">
+                <td>Подкатегория 1.1.2</td>
+                <td>Подкатегория второго уровня без детей</td>
+                <td>40</td>
+            </tr>
+            
+            <tr class="child level-1 hidden" data-parent="Категория 1">
+                <td><span class="toggle">+</span> Подкатегория 1.2</td>
+                <td>Другая подкатегория первого уровня</td>
+                <td>50</td>
+            </tr>
+            
+            <tr class="child level-2 hidden" data-parent="Подкатегория 1.2">
+                <td>Подкатегория 1.2.1</td>
+                <td>Элемент второго уровня</td>
+                <td>50</td>
+            </tr>
+            
+            <!-- Уровень 0 -->
+            <tr class="parent" data-level="0">
+                <td><span class="toggle">+</span> Категория 2</td>
+                <td>Другая основная категория</td>
+                <td>200</td>
+            </tr>
+            
+            <!-- Уровень 1 (дети Категории 2) -->
+            <tr class="child level-1 hidden" data-parent="Категория 2">
+                <td>Подкатегория 2.1</td>
+                <td>Подкатегория без детей</td>
+                <td>200</td>
+            </tr>
+        </tbody>
+    </table>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            const toggles = document.querySelectorAll('.toggle');
+            
+            toggles.forEach(toggle => {
+                toggle.addEventListener('click', function() {
+                    const row = this.closest('tr');
+                    const name = row.querySelector('td').textContent.trim().replace(/^[+−]/, '').trim();
+                    const isExpanded = this.textContent === '−';
+                    
+                    // Переключаем значок
+                    this.textContent = isExpanded ? '+' : '−';
+                    
+                    // Находим все дочерние строки
+                    const children = document.querySelectorAll(`tr.child[data-parent="${name}"]`);
+                    
+                    // Переключаем видимость дочерних строк
+                    children.forEach(child => {
+                        child.classList.toggle('hidden');
+                        
+                        // Если строка имеет свой toggle и была развернута - сворачиваем её детей
+                        if (!isExpanded && child.querySelector('.toggle') && child.querySelector('.toggle').textContent === '−') {
+                            child.querySelector('.toggle').textContent = '+';
+                            const childName = child.querySelector('td').textContent.trim().replace(/^[+−]/, '').trim();
+                            const grandChildren = document.querySelectorAll(`tr.child[data-parent="${childName}"]`);
+                            grandChildren.forEach(grandChild => {
+                                grandChild.classList.add('hidden');
+                            });
+                        }
+                    });
+                });
+            });
+        });
+    </script>
+</body>
+</html>

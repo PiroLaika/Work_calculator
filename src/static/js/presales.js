@@ -28,6 +28,17 @@ document.addEventListener('DOMContentLoaded', function () {
     const caseShortNameInput = document.getElementById('caseShortName');
     const caseFullNameInput = document.getElementById('caseFullName');
 
+    // Элементы модального окна добавления Tag1
+    const addTag1Row = document.getElementById('addTag1Row');
+    const addTag1Modal = document.getElementById('addTag1Modal');
+    const closeTag1Modal = document.querySelector('.close-tag1-modal');
+    const cancelTag1Btn = document.getElementById('cancelTag1Btn');
+    const submitTag1Btn = document.getElementById('submitTag1Btn');
+    const tag1_pos_nameInput = document.getElementById('tag1_pos_name');
+    const tag1DescriptionInput = document.getElementById('tag1Description');
+
+
+
     // Загружаем список расчетов при загрузке страницы
     loadPresalesList();
 
@@ -158,6 +169,74 @@ document.addEventListener('DOMContentLoaded', function () {
         }
     });
 
+     // Обработчики для модального окна добавления tag1 
+    addTag1Row.addEventListener('click', function () {
+        const caseId = document.querySelector('.case-btn.active')?.dataset.caseId;
+
+        if (!caseId) {
+            alert('Пожалуйста, сначала выберите шкаф');
+            return;
+        }
+        addTag1Modal.style.display = 'block';
+    });
+
+    closeTag1Modal.addEventListener('click', function () {
+        addTag1Modal.style.display = 'none';
+    });
+
+    cancelTag1Btn.addEventListener('click', function () {
+        addTag1Modal.style.display = 'none';
+    });
+
+    submitTag1Btn.addEventListener('click', async function () {
+        const posNameTag1 = tag1_pos_nameInput.value.trim();
+        const descriptionTag1 = tag1DescriptionInput.value.trim();
+        const caseId = document.querySelector('.case-btn.active')?.dataset.caseId;
+
+        if (!posNameTag1) {
+            alert('Пожалуйста, заполните позиционное обозначение');
+            return;
+        }
+
+        try {
+            const response = await fetch('http://127.0.0.1:8000/tag1/add/', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                },
+                body: JSON.stringify({
+                    pos_name: posNameTag1,
+                    description: descriptionTag1,
+                    case_id: parseInt(caseId)
+                })
+            });
+
+            if (!response.ok) {
+                throw new Error(`Ошибка HTTP: ${response.status}`);
+            }
+
+            const data = await response.json();
+            console.log('Новая зона добавлена:', data);
+
+            // Закрываем модальное окно
+            addTag1Modal.style.display = 'none';
+
+            // Очищаем поля формы
+            tag1_pos_nameInput.value = '';
+            tag1DescriptionInput.value = '';
+
+            // Обновляем список шкафов
+            if (dropdown.value) {
+                const event = new Event('change');
+                dropdown.dispatchEvent(event);
+            }
+
+        } catch (error) {
+            console.error('Ошибка при добавлении зоны:', error);
+            alert('Произошла ошибка при добавлении зоны');
+        }
+    });
+
     // Закрытие модальных окон при клике вне их
     window.addEventListener('click', function (event) {
         if (event.target === addPresaleModal) {
@@ -165,6 +244,9 @@ document.addEventListener('DOMContentLoaded', function () {
         }
         if (event.target === addCaseModal) {
             addCaseModal.style.display = 'none';
+        }
+        if (event.target === addTag1Modal) {
+            addTag1Modal.style.display = 'none';
         }
     });
 
@@ -191,6 +273,7 @@ document.addEventListener('DOMContentLoaded', function () {
         }
     });
 
+    // Функция для загрузки списка расчетов для выпадающего списка
     async function loadPresalesList() {
         try {
             // Показываем состояние загрузки

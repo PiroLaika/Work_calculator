@@ -272,3 +272,14 @@ th,
     gap: 10px;
     margin-top: 20px;
 }
+
+.add-tag1 {
+    background-color: #e6f7ff;
+    cursor: pointer;
+    text-align: center;
+    font-weight: bold;
+}
+
+.add-tag1:hover {
+    background-color: #ccefff;
+}

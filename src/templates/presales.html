@@ -6,6 +6,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Детали расчета</title>
     <link rel="stylesheet" href="/static/style/presales.css">
+    <link rel="icon" href="/static/image/favicon-32x32.png" type="image/png" sizes="32x32">
 </head>
 
 <body>
@@ -63,6 +64,31 @@
             </div>
         </div>
     </div>
+    <!-- Модальное окно для добавления нового tag1 -->
+    <div id="addTag1Modal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2 class="modal-title">Добавить Зону 1</h2>
+                <span class="close-tag1-modal">&times;</span>
+            </div>
+            <div class="modal-body">
+                <div class="form-group">
+                    <label for="tag1_pos_name">Позиционное обозначение:</label>
+                    <input type="text" id="tag1_pos_name" required>
+                </div>
+                <div class="form-group">
+                    <label for="tag1Description">Описание зоны:</label>
+                    <textarea id="tag1Description"></textarea>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button id="cancelTag1Btn" class="btn btn-secondary">Отмена</button>
+                <button id="submitTag1Btn" class="btn btn-primary">Подтвердить</button>
+            </div>
+        </div>
+    </div>
+
+
     <!-- Описание расчета -->
     <div id="detailsContainer" class="details-container" style="display: none;">
         <div class="details-header">
@@ -85,44 +111,13 @@
                             <th>Позиционное обозначение</th>
                             <th>Описание</th>
                         </tr>
-                        <button id="addCaseBtn" class="add-btn add-case-btn">+</button>
                     </thead>
                     <tbody></tbody>
-                    
-                </table>
-            </div>
-        </div>
-
-        <!-- Контейнер для Tag2 (вложенный) -->
-        <div id="tag2Container" class="tag-container nested-container" style="display: none;">
-            <h4 class="tag-subtitle">Компоненты</h4>
-            <div class="table-container">
-                <table id="tag2Table">
-                    <thead>
-                        <tr>
-                            <th>ID</th>
-                            <th>Позиционное обозначение</th>
-                            <th>Описание</th>
+                    <tfoot>
+                        <tr id="addTag1Row" class="add-row" onclick="document.getElementById('addTag1Modal').style.display='block'">
+                            <td colspan="3">+ Добавить новый шкаф</td>
                         </tr>
-                    </thead>
-                    <tbody></tbody>
-                </table>
-            </div>
-        </div>
-
-        <!-- Контейнер для Set (вложенный) -->
-        <div id="setContainer" class="tag-container nested-container" style="display: none;">
-            <h4 class="tag-subtitle">Комплекты</h4>
-            <div class="table-container">
-                <table id="setTable">
-                    <thead>
-                        <tr>
-                            <th>ID</th>
-                            <th>Наименование</th>
-                            <th>Количество</th>
-                        </tr>
-                    </thead>
-                    <tbody></tbody>
+                    </tfoot>
                 </table>
             </div>
         </div>
