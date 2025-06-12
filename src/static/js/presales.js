@@ -169,7 +169,7 @@ document.addEventListener('DOMContentLoaded', function () {
         }
     });
 
-     // Обработчики для модального окна добавления tag1 
+    // Обработчики для модального окна добавления tag1 
     addTag1Row.addEventListener('click', function () {
         const caseId = document.querySelector('.case-btn.active')?.dataset.caseId;
 
@@ -438,10 +438,10 @@ document.addEventListener('DOMContentLoaded', function () {
                 <td>${tag1.id}</td>
                 <td>
                     <span class="tag1-toggle">${tag1.tag2s && tag1.tag2s.length > 0 ? '▶' : ''}</span>
-                    ${tag1.pos_name}
-                </td>
-                <td>${tag1.description || '—'}</td>
-            `;
+                    ${tag1.pos_name || ''}${tag1.description ? ` - ${tag1.description}` : ''}
+                </td>                
+                <td>${tag1.description || '—'}</td>`;
+
                 tag1TableBody.appendChild(tag1Row);
 
                 // Добавляем строки Tag2 (изначально скрытые)
@@ -453,17 +453,41 @@ document.addEventListener('DOMContentLoaded', function () {
                         tag2Row.style.display = 'none';
                         tag2Row.innerHTML = `
                         <td>${tag2.id}</td>
-                        <td>${tag2.pos_name}</td> <!-- Убрали padding-left, так как он теперь в CSS -->
+                        <td>${tag2.pos_name}</td> 
                         <td>${tag2.description || '—'}</td>
                     `;
                         tag1TableBody.appendChild(tag2Row);
                     });
                 }
+                // Добавляем строку для создания новой зоны tag2
+                const addRowTag2 = document.createElement('tr');
+                addRowTag2.id = 'addTag2Row';
+                addRowTag2.className = 'add-row';
+                addRowTag2.onclick = function () {
+                    document.getElementById('addTag2Modal').style.display = 'block';
+                };
+                addRowTag2.innerHTML = '<td colspan="3">+ Добавить новую зону 2</td>';
             });
+
+            // Добавляем строку для создания новой зоны tag1
+            const addRow = document.createElement('tr');
+            addRow.id = 'addTag1Row';
+            addRow.className = 'add-row';
+            addRow.onclick = function () {
+                document.getElementById('addTag1Modal').style.display = 'block';
+            };
+            addRow.innerHTML = '<td colspan="3">+ Добавить новую зону 1</td>';
+            tag1TableBody.appendChild(addRow);
+
             tag1Container.style.display = 'block';
         } else {
             // Обновляем сообщение для пустой таблицы
-            tag1TableBody.innerHTML = '<tr class="empty-row"><td colspan="3">Нет данных о компонентах</td></tr>';
+            tag1TableBody.innerHTML = `
+            <tr class="empty-row"><td colspan="3">Нет данных о компонентах</td></tr>
+            <tr id="addTag1Row" class="add-row"
+                onclick="document.getElementById('addTag1Modal').style.display='block'">
+                <td colspan="3">+ Добавить новую зону 1</td>
+            </tr>`;
             tag1Container.style.display = 'block';
         }
     }

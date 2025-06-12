@@ -1,159 +1,109 @@
 <!DOCTYPE html>
 <html lang="ru">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Разворачиваемая таблица с вложенностью</title>
-    <style>
-        table {
-            border-collapse: collapse;
-            width: 100%;
-            margin-bottom: 20px;
-        }
-        
-        th, td {
-            border: 1px solid #ddd;
-            padding: 8px;
-            text-align: left;
-        }
-        
-        th {
-            background-color: #f2f2f2;
-        }
-        
-        .toggle {
-            cursor: pointer;
-            color: blue;
-            font-weight: bold;
-        }
-        
-        .hidden {
-            display: none;
-        }
-        
-        .level-1 td:first-child {
-            padding-left: 20px;
-        }
-        
-        .level-2 td:first-child {
-            padding-left: 40px;
-        }
-        
-        .level-3 td:first-child {
-            padding-left: 60px;
-        }
-    </style>
+<meta charset="UTF-8" />
+<title>Таблица с разворачивающимися строками</title>
+<style>
+  table {
+    width: 100%;
+    border-collapse: collapse;
+  }
+  tr {
+    border: 1px solid #ccc;
+  }
+  td {
+    padding: 8px;
+    border: 1px solid #ccc;
+  }
+  /* Стиль для строк-обёрток, чтобы занимать всю ширину */
+  .expandable {
+    cursor: pointer;
+    background-color: #f0f0f0;
+  }
+  /* Вложенные строки скрыты по умолчанию */
+  .hidden {
+    display: none;
+  }
+</style>
 </head>
 <body>
-    <table id="expandableTable">
-        <thead>
-            <tr>
-                <th>Название</th>
-                <th>Описание</th>
-                <th>Количество</th>
-            </tr>
-        </thead>
-        <tbody>
-            <!-- Уровень 0 -->
-            <tr class="parent" data-level="0">
-                <td><span class="toggle">+</span> Категория 1</td>
-                <td>Основная категория</td>
-                <td>120</td>
-            </tr>
-            
-            <!-- Уровень 1 (дети Категории 1) -->
-            <tr class="child level-1 hidden" data-parent="Категория 1">
-                <td><span class="toggle">+</span> Подкатегория 1.1</td>
-                <td>Подкатегория первого уровня</td>
-                <td>70</td>
-            </tr>
-            
-            <!-- Уровень 2 (дети Подкатегории 1.1) -->
-            <tr class="child level-2 hidden" data-parent="Подкатегория 1.1">
-                <td><span class="toggle">+</span> Подкатегория 1.1.1</td>
-                <td>Подкатегория второго уровня</td>
-                <td>30</td>
-            </tr>
-            
-            <!-- Уровень 3 (дети Подкатегории 1.1.1) -->
-            <tr class="child level-3 hidden" data-parent="Подкатегория 1.1.1">
-                <td>Элемент 1.1.1.1</td>
-                <td>Элемент без детей</td>
-                <td>10</td>
-            </tr>
-            <tr class="child level-3 hidden" data-parent="Подкатегория 1.1.1">
-                <td>Элемент 1.1.1.2</td>
-                <td>Элемент без детей</td>
-                <td>20</td>
-            </tr>
-            
-            <tr class="child level-2 hidden" data-parent="Подкатегория 1.1">
-                <td>Подкатегория 1.1.2</td>
-                <td>Подкатегория второго уровня без детей</td>
-                <td>40</td>
-            </tr>
-            
-            <tr class="child level-1 hidden" data-parent="Категория 1">
-                <td><span class="toggle">+</span> Подкатегория 1.2</td>
-                <td>Другая подкатегория первого уровня</td>
-                <td>50</td>
-            </tr>
-            
-            <tr class="child level-2 hidden" data-parent="Подкатегория 1.2">
-                <td>Подкатегория 1.2.1</td>
-                <td>Элемент второго уровня</td>
-                <td>50</td>
-            </tr>
-            
-            <!-- Уровень 0 -->
-            <tr class="parent" data-level="0">
-                <td><span class="toggle">+</span> Категория 2</td>
-                <td>Другая основная категория</td>
-                <td>200</td>
-            </tr>
-            
-            <!-- Уровень 1 (дети Категории 2) -->
-            <tr class="child level-1 hidden" data-parent="Категория 2">
-                <td>Подкатегория 2.1</td>
-                <td>Подкатегория без детей</td>
-                <td>200</td>
-            </tr>
-        </tbody>
-    </table>
 
-    <script>
-        document.addEventListener('DOMContentLoaded', function() {
-            const toggles = document.querySelectorAll('.toggle');
-            
-            toggles.forEach(toggle => {
-                toggle.addEventListener('click', function() {
-                    const row = this.closest('tr');
-                    const name = row.querySelector('td').textContent.trim().replace(/^[+−]/, '').trim();
-                    const isExpanded = this.textContent === '−';
-                    
-                    // Переключаем значок
-                    this.textContent = isExpanded ? '+' : '−';
-                    
-                    // Находим все дочерние строки
-                    const children = document.querySelectorAll(`tr.child[data-parent="${name}"]`);
-                    
-                    // Переключаем видимость дочерних строк
-                    children.forEach(child => {
-                        child.classList.toggle('hidden');
-                        
-                        // Если строка имеет свой toggle и была развернута - сворачиваем её детей
-                        if (!isExpanded && child.querySelector('.toggle') && child.querySelector('.toggle').textContent === '−') {
-                            child.querySelector('.toggle').textContent = '+';
-                            const childName = child.querySelector('td').textContent.trim().replace(/^[+−]/, '').trim();
-                            const grandChildren = document.querySelectorAll(`tr.child[data-parent="${childName}"]`);
-                            grandChildren.forEach(grandChild => {
-                                grandChild.classList.add('hidden');
-                            });
-                        }
-                    });
-                });
-            });
-        });
-    </script>
+<table id="myTable">
+  <thead>
+    <tr>
+      <th>Название</th>
+      <th>Описание</th>
+      <th>Дополнительная информация</th>
+    </tr>
+  </thead>
+  <tbody>
+
+    <!-- Верхняя строка, которая может разворачиваться -->
+    <tr class="expandable" data-target="group1">
+      <td colspan="3">Группа 1 (нажмите, чтобы развернуть/свернуть)</td>
+    </tr>
+
+    <!-- Вложенные строки для группы 1 -->
+    <tr class="nested group1 hidden">
+      <td>Элемент 1.1</td>
+      <td>Описание элемента 1.1</td>
+      <td>Доп. инфо для элемента 1.1</td>
+    </tr>
+    <tr class="nested group1 hidden">
+      <td>Элемент 1.2</td>
+      <td>Описание элемента 1.2</td>
+      <td>Доп. инфо для элемента 1.2</td>
+    </tr>
+
+    <!-- Следующая группа -->
+    <tr class="expandable" data-target="group2">
+      <td colspan="3">Группа 2 (нажмите, чтобы развернуть/свернуть)</td>
+    </tr>
+
+    <!-- Вложенные строки для группы 2 -->
+    <tr class="nested group2 hidden">
+      <td>Элемент 2.1</td>
+      <td>Описание элемента 2.1</td>
+      <td>Доп. инфо для элемента 2.1</td>
+    </tr>
+    <tr class="nested group2 hidden">
+      <td>Элемент 2.2</td>
+      <td>Описание элемента 2.2</td>
+      <td>Доп. инфо для элемента 2.2</td>
+    </tr>
+
+    <!-- Можно добавить ещё групп по аналогии -->
+
+  </tbody>
+</table>
+
+<script>
+// Обработчик кликов по таблице
+document.getElementById('myTable').addEventListener('click', function(e) {
+  const target = e.target.closest('tr.expandable');
+  
+  if (target) {
+    const groupName = target.getAttribute('data-target');
+    
+    // Находим все вложенные строки этой группы
+    const nestedRows = document.querySelectorAll(`tr.nested.${groupName}`);
+    
+    // Проверяем текущий статус первой вложенной строки
+    const isHidden = nestedRows[0].classList.contains('hidden');
+    
+    // Переключаем видимость
+    nestedRows.forEach(row => {
+      if (isHidden) {
+        row.classList.remove('hidden');
+      } else {
+        row.classList.add('hidden');
+      }
+    });
+    
+    // Можно изменить стиль или текст в заголовке при необходимости
+  }
+});
+</script>
+
 </body>
 </html>
