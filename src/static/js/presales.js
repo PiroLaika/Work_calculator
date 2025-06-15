@@ -37,10 +37,22 @@ document.addEventListener('DOMContentLoaded', function () {
     const tag1_pos_nameInput = document.getElementById('tag1_pos_name');
     const tag1DescriptionInput = document.getElementById('tag1Description');
 
+    // Элементы модального окна добавления Tag2
+    const addTag2Row = document.getElementById('addTag2Row');
+    const addTag2Modal = document.getElementById('addTag2Modal');
+    const closeTag2Modal = document.querySelector('.close-tag2-modal');
+    const cancelTag2Btn = document.getElementById('cancelTag2Btn');
+    const submitTag2Btn = document.getElementById('submitTag2Btn');
+    const tag2_pos_nameInput = document.getElementById('tag2_pos_name');
+    const tag2DescriptionInput = document.getElementById('tag2Description');
 
 
     // Загружаем список расчетов при загрузке страницы
     loadPresalesList();
+
+    // Переменные для хранения значений
+    let currentTag1Id = null;
+
 
     // Обработчики для модального окна добавления расчета
     addPresaleBtn.addEventListener('click', function () {
@@ -104,11 +116,6 @@ document.addEventListener('DOMContentLoaded', function () {
 
     // Обработчики для модального окна добавления шкафа
     addCaseBtn.addEventListener('click', function () {
-        const selectedPresaleId = dropdown.value;
-        if (!selectedPresaleId) {
-            alert('Пожалуйста, сначала выберите расчет');
-            return;
-        }
         addCaseModal.style.display = 'block';
     });
 
@@ -170,16 +177,6 @@ document.addEventListener('DOMContentLoaded', function () {
     });
 
     // Обработчики для модального окна добавления tag1 
-    addTag1Row.addEventListener('click', function () {
-        const caseId = document.querySelector('.case-btn.active')?.dataset.caseId;
-
-        if (!caseId) {
-            alert('Пожалуйста, сначала выберите шкаф');
-            return;
-        }
-        addTag1Modal.style.display = 'block';
-    });
-
     closeTag1Modal.addEventListener('click', function () {
         addTag1Modal.style.display = 'none';
     });
@@ -237,6 +234,70 @@ document.addEventListener('DOMContentLoaded', function () {
         }
     });
 
+    // Обработчики для модального окна добавления tag2
+
+
+    closeTag2Modal.addEventListener('click', function() {
+    addTag2Modal.style.display = 'none';
+});
+
+cancelTag2Btn.addEventListener('click', function() {
+    addTag2Modal.style.display = 'none';
+});
+
+submitTag2Btn.addEventListener('click', async function() {
+    const posNameTag2 = tag2_pos_nameInput.value.trim();
+    const descriptionTag2 = tag2DescriptionInput.value.trim();
+    
+    // Используем сохранённый currentTag1Id вместо tag1.id
+    if (!currentTag1Id) {
+        alert('Не выбран родительский компонент (tag1)');
+        return;
+    }
+
+    if (!posNameTag2) {
+        alert('Пожалуйста, заполните позиционное обозначение');
+        return;
+    }
+
+    try {
+        const response = await fetch('http://127.0.0.1:8000/tag2/add/', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+            },
+            body: JSON.stringify({
+                pos_name: posNameTag2,
+                description: descriptionTag2,
+                tag1_id: parseInt(currentTag1Id) // Используем сохранённый ID
+            })
+        });
+
+        if (!response.ok) {
+            throw new Error(`Ошибка HTTP: ${response.status}`);
+        }
+
+        const data = await response.json();
+        console.log('Новая зона 2 добавлена:', data);
+
+        // Закрываем модальное окно
+        addTag2Modal.style.display = 'none';
+
+        // Очищаем поля формы
+        tag2_pos_nameInput.value = '';
+        tag2DescriptionInput.value = '';
+
+        // Обновляем список шкафов
+        if (dropdown.value) {
+            const event = new Event('change');
+            dropdown.dispatchEvent(event);
+        }
+
+    } catch (error) {
+        console.error('Ошибка при добавлении зоны 2:', error);
+        alert('Произошла ошибка при добавлении зоны 2');
+    }
+});
     // Закрытие модальных окон при клике вне их
     window.addEventListener('click', function (event) {
         if (event.target === addPresaleModal) {
@@ -248,6 +309,9 @@ document.addEventListener('DOMContentLoaded', function () {
         if (event.target === addTag1Modal) {
             addTag1Modal.style.display = 'none';
         }
+        if (event.target === addTag2Modal) {
+            addTag2Modal.style.display = 'none';
+        }
     });
 
     // Обработчик клика по строкам таблицы Tag1 для разворачивания Tag2
@@ -257,19 +321,25 @@ document.addEventListener('DOMContentLoaded', function () {
         if (row && row.classList.contains('tag1-row')) {
             const tag1Id = row.dataset.tag1Id;
             const tag2Rows = document.querySelectorAll(`tr.tag2-row[data-tag1-id="${tag1Id}"]`);
+            const tag2AddRows = document.querySelectorAll(`tr.tag2-add-row[data-tag1-id="${tag1Id}"]`);
 
-            if (tag2Rows.length > 0) {
-                // Переключаем видимость соответствующих Tag2
-                tag2Rows.forEach(tag2Row => {
-                    tag2Row.style.display = tag2Row.style.display === 'none' ? '' : 'none';
-                });
 
-                // Переключаем класс для иконки/индикатора
-                const indicator = row.querySelector('.tag1-toggle');
-                if (indicator) {
-                    indicator.textContent = indicator.textContent === '▶' ? '▼' : '▶';
-                }
+            // Переключаем видимость соответствующих Tag2
+            tag2Rows.forEach(tag2Row => {
+                tag2Row.style.display = tag2Row.style.display === 'none' ? '' : 'none';
+            });
+
+            // Переключаем видимость строк добавления Tag2
+            tag2AddRows.forEach(addRow => {
+                addRow.style.display = addRow.style.display === 'none' ? '' : 'none';
+            });
+
+            // Переключаем класс для иконки/индикатора
+            const indicator = row.querySelector('.tag1-toggle');
+            if (indicator) {
+                indicator.textContent = indicator.textContent === '▶' ? '▼' : '▶';
             }
+
         }
     });
 
@@ -435,12 +505,12 @@ document.addEventListener('DOMContentLoaded', function () {
                 tag1Row.className = 'tag1-row';
                 tag1Row.dataset.tag1Id = tag1.id;
                 tag1Row.innerHTML = `
-                <td>${tag1.id}</td>
-                <td>
-                    <span class="tag1-toggle">${tag1.tag2s && tag1.tag2s.length > 0 ? '▶' : ''}</span>
-                    ${tag1.pos_name || ''}${tag1.description ? ` - ${tag1.description}` : ''}
-                </td>                
-                <td>${tag1.description || '—'}</td>`;
+            <td>${tag1.id}</td>
+            <td>
+                <span class="tag1-toggle">${ '▶' }</span>
+                ${tag1.pos_name || ''}${tag1.description ? ` - ${tag1.description}` : ''}
+            </td>                
+            <td>${tag1.description || '—'}</td>`;
 
                 tag1TableBody.appendChild(tag1Row);
 
@@ -452,21 +522,25 @@ document.addEventListener('DOMContentLoaded', function () {
                         tag2Row.dataset.tag1Id = tag1.id;
                         tag2Row.style.display = 'none';
                         tag2Row.innerHTML = `
-                        <td>${tag2.id}</td>
-                        <td>${tag2.pos_name}</td> 
-                        <td>${tag2.description || '—'}</td>
+                    <td>${tag2.id}</td>
+                    <td>${tag2.pos_name}</td> 
+                    <td>${tag2.description || '—'}</td>
                     `;
                         tag1TableBody.appendChild(tag2Row);
                     });
                 }
-                // Добавляем строку для создания новой зоны tag2
+
+                // Добавляем строку для создания новой зоны tag2 (изначально скрытую)
                 const addRowTag2 = document.createElement('tr');
-                addRowTag2.id = 'addTag2Row';
-                addRowTag2.className = 'add-row';
+                addRowTag2.className = 'tag2-add-row';
+                addRowTag2.dataset.tag1Id = tag1.id;
+                addRowTag2.style.display = 'none'; // Скрываем по умолчанию
                 addRowTag2.onclick = function () {
                     document.getElementById('addTag2Modal').style.display = 'block';
+                    currentTag1Id = tag1.id;
                 };
                 addRowTag2.innerHTML = '<td colspan="3">+ Добавить новую зону 2</td>';
+                tag1TableBody.appendChild(addRowTag2);
             });
 
             // Добавляем строку для создания новой зоны tag1
@@ -483,11 +557,11 @@ document.addEventListener('DOMContentLoaded', function () {
         } else {
             // Обновляем сообщение для пустой таблицы
             tag1TableBody.innerHTML = `
-            <tr class="empty-row"><td colspan="3">Нет данных о компонентах</td></tr>
-            <tr id="addTag1Row" class="add-row"
-                onclick="document.getElementById('addTag1Modal').style.display='block'">
-                <td colspan="3">+ Добавить новую зону 1</td>
-            </tr>`;
+        <tr class="empty-row"><td colspan="3">Нет данных о компонентах</td></tr>
+        <tr id="addTag1Row" class="add-row"
+            onclick="document.getElementById('addTag1Modal').style.display='block'">
+            <td colspan="3">+ Добавить новую зону 1</td>
+        </tr>`;
             tag1Container.style.display = 'block';
         }
     }

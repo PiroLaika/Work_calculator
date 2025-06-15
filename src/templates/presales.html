@@ -88,6 +88,29 @@
         </div>
     </div>
 
+    <!-- Модальное окно для добавления нового tag2 -->
+    <div id="addTag2Modal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2 class="modal-title">Добавить Зону 2</h2>
+                <span class="close-tag2-modal">&times;</span>
+            </div>
+            <div class="modal-body">
+                <div class="form-group">
+                    <label for="tag2_pos_name">Позиционное обозначение:</label>
+                    <input type="text" id="tag2_pos_name" required>
+                </div>
+                <div class="form-group">
+                    <label for="tag2Description">Описание зоны:</label>
+                    <textarea id="tag2Description"></textarea>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button id="cancelTag2Btn" class="btn btn-secondary">Отмена</button>
+                <button id="submitTag2Btn" class="btn btn-primary">Подтвердить</button>
+            </div>
+        </div>
+    </div>
 
     <!-- Описание расчета -->
     <div id="detailsContainer" class="details-container" style="display: none;">
