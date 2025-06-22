@@ -12,7 +12,7 @@ async def get_all_basic_presales() -> list[SPreSaleBasicResponse]:
     return presales
 
 @router.get("/get/{presale_id}/", summary="Получить полный расчет по id")
-async def get_presale(presale_id:int) -> SPreSaleFullResponse | None:
+async def get_presale(presale_id:int) :#-> SPreSaleFullResponse | None:
     presale = await PreSalesDAO.find_full_data(presale_id=presale_id)
     return presale
 

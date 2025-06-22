@@ -1,5 +1,5 @@
 from pydantic import BaseModel, Field
-from src.presale_block.set_equipments.schemas import SSetEquipmentReturn
+from src.presale_block.set_equipments.schemas import SSetEquipmentReturnForPresale
 
 class SSetBase(BaseModel):
     name: str = Field(..., description="Название сборки оборудования")
@@ -14,4 +14,4 @@ class SSetAdd(SSetBase):
 class SSetReturn(SSetBase):
     id: int = Field(..., description="ID сборки оборудования")
     tag2_id: int = Field(..., description="ID tag2, в который входит сборка оборудование")
-    set_equipments: list[SSetEquipmentReturn] = Field(..., description="Оборудование сборки")
+    set_equipments: list[SSetEquipmentReturnForPresale] = Field(..., description="Оборудование сборки")

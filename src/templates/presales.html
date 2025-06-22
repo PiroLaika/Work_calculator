@@ -112,6 +112,30 @@
         </div>
     </div>
 
+    <!-- Модальное окно для добавления нового set -->
+    <div id="addSetModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2 class="modal-title">Добавить сборку оборудования</h2>
+                <span class="close-set-modal">&times;</span>
+            </div>
+            <div class="modal-body">
+                <div class="form-group">
+                    <label for="set_pos_name">Позиционное обозначение:</label>
+                    <input type="text" id="set_pos_name" required>
+                </div>
+                <div class="form-group">
+                    <label for="set_name">Название:</label>
+                    <input type="text" id="set_name" required>
+                </div>                
+            </div>
+            <div class="modal-footer">
+                <button id="cancelSetBtn" class="btn btn-secondary">Отмена</button>
+                <button id="submitSetBtn" class="btn btn-primary">Подтвердить</button>
+            </div>
+        </div>
+    </div>
+
     <!-- Описание расчета -->
     <div id="detailsContainer" class="details-container" style="display: none;">
         <div class="details-header">

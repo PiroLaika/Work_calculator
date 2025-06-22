@@ -70,25 +70,35 @@ td {
 /* Скрываем заголовки и ненужные ячейки */
 th,
 .tag1-row td:not(:nth-child(2)),
-.tag2-row td:not(:nth-child(2)) {
+.tag2-row td:not(:nth-child(2)),
+.set-row td:not(:nth-child(2)) {
     display: none;
 }
 
 
 /* Стили для позиционного обозначения */
 .tag1-row td:nth-child(2),
-.tag2-row td:nth-child(2) {
+.tag2-row td:nth-child(2),
+.set-row td:nth-child(2){
     font-weight: bold;
     border-right: none;
 }
 
-/* Специфичные стили для Tag2 */
-.tag2-row td:nth-child(2) {
-    padding-left: 30px;
-    /* Сдвигаем только позиционное обозначение Tag2 */
+/* Сдвигаем позиционное обозначение Tag2 */
+.tag2-row td,
+.tag2-add-row td{
+    padding-left: 30px;    
 }
 
-.tag1-toggle {
+/* Сдвигаем позиционное обозначение Set */
+.set-row td,
+.set-add-row td{
+    padding-left: 60px;    
+}
+
+.tag1-toggle,
+.tag2-toggle,
+.set-toggle{
     display: inline-block;
     width: 15px;
     margin-right: 5px;

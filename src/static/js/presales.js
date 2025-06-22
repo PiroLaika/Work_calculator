@@ -46,13 +46,21 @@ document.addEventListener('DOMContentLoaded', function () {
     const tag2_pos_nameInput = document.getElementById('tag2_pos_name');
     const tag2DescriptionInput = document.getElementById('tag2Description');
 
+    // Элементы модального окна добавления Set
+    const addSetRow = document.getElementById('addSetRow');
+    const addSetModal = document.getElementById('addSetModal');
+    const closeSetModal = document.querySelector('.close-set-modal');
+    const cancelSetBtn = document.getElementById('cancelSetBtn');
+    const submitSetBtn = document.getElementById('submitSetBtn');
+    const set_pos_nameInput = document.getElementById('set_pos_name');
+    const set_nameInput = document.getElementById('set_name');
 
     // Загружаем список расчетов при загрузке страницы
     loadPresalesList();
 
     // Переменные для хранения значений
     let currentTag1Id = null;
-
+    let currentTag2Id = null;
 
     // Обработчики для модального окна добавления расчета
     addPresaleBtn.addEventListener('click', function () {
@@ -176,7 +184,9 @@ document.addEventListener('DOMContentLoaded', function () {
         }
     });
 
-    // Обработчики для модального окна добавления tag1 
+    // Обработчики для модального окна добавления tag1
+
+
     closeTag1Modal.addEventListener('click', function () {
         addTag1Modal.style.display = 'none';
     });
@@ -235,69 +245,131 @@ document.addEventListener('DOMContentLoaded', function () {
     });
 
     // Обработчики для модального окна добавления tag2
-
-
-    closeTag2Modal.addEventListener('click', function() {
-    addTag2Modal.style.display = 'none';
-});
-
-cancelTag2Btn.addEventListener('click', function() {
-    addTag2Modal.style.display = 'none';
-});
-
-submitTag2Btn.addEventListener('click', async function() {
-    const posNameTag2 = tag2_pos_nameInput.value.trim();
-    const descriptionTag2 = tag2DescriptionInput.value.trim();
-    
-    // Используем сохранённый currentTag1Id вместо tag1.id
-    if (!currentTag1Id) {
-        alert('Не выбран родительский компонент (tag1)');
-        return;
-    }
-
-    if (!posNameTag2) {
-        alert('Пожалуйста, заполните позиционное обозначение');
-        return;
-    }
-
-    try {
-        const response = await fetch('http://127.0.0.1:8000/tag2/add/', {
-            method: 'POST',
-            headers: {
-                'Content-Type': 'application/json',
-            },
-            body: JSON.stringify({
-                pos_name: posNameTag2,
-                description: descriptionTag2,
-                tag1_id: parseInt(currentTag1Id) // Используем сохранённый ID
-            })
-        });
-
-        if (!response.ok) {
-            throw new Error(`Ошибка HTTP: ${response.status}`);
-        }
-
-        const data = await response.json();
-        console.log('Новая зона 2 добавлена:', data);
-
-        // Закрываем модальное окно
+    closeTag2Modal.addEventListener('click', function () {
         addTag2Modal.style.display = 'none';
+    });
 
-        // Очищаем поля формы
-        tag2_pos_nameInput.value = '';
-        tag2DescriptionInput.value = '';
+    cancelTag2Btn.addEventListener('click', function () {
+        addTag2Modal.style.display = 'none';
+    });
 
-        // Обновляем список шкафов
-        if (dropdown.value) {
-            const event = new Event('change');
-            dropdown.dispatchEvent(event);
+    submitTag2Btn.addEventListener('click', async function () {
+        const posNameTag2 = tag2_pos_nameInput.value.trim();
+        const descriptionTag2 = tag2DescriptionInput.value.trim();
+
+        // Используем сохранённый currentTag1Id вместо tag1.id
+        if (!currentTag1Id) {
+            alert('Не выбран родительский компонент (tag1)');
+            return;
         }
 
-    } catch (error) {
-        console.error('Ошибка при добавлении зоны 2:', error);
-        alert('Произошла ошибка при добавлении зоны 2');
-    }
-});
+        if (!posNameTag2) {
+            alert('Пожалуйста, заполните позиционное обозначение');
+            return;
+        }
+
+        try {
+            const response = await fetch('http://127.0.0.1:8000/tag2/add/', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                },
+                body: JSON.stringify({
+                    pos_name: posNameTag2,
+                    description: descriptionTag2,
+                    tag1_id: parseInt(currentTag1Id) // Используем сохранённый ID
+                })
+            });
+
+            if (!response.ok) {
+                throw new Error(`Ошибка HTTP: ${response.status}`);
+            }
+
+            const data = await response.json();
+            console.log('Новая зона 2 добавлена:', data);
+
+            // Закрываем модальное окно
+            addTag2Modal.style.display = 'none';
+
+            // Очищаем поля формы
+            tag2_pos_nameInput.value = '';
+            tag2DescriptionInput.value = '';
+
+            // Обновляем список шкафов
+            if (dropdown.value) {
+                const event = new Event('change');
+                dropdown.dispatchEvent(event);
+            }
+
+        } catch (error) {
+            console.error('Ошибка при добавлении зоны 2:', error);
+            alert('Произошла ошибка при добавлении зоны 2');
+        }
+    });
+
+    // Обработчики для модального окна добавления set
+    closeSetModal.addEventListener('click', function () {
+        addSetModal.style.display = 'none';
+    });
+
+    cancelSetBtn.addEventListener('click', function () {
+        addSetModal.style.display = 'none';
+    });
+
+    submitSetBtn.addEventListener('click', async function () {
+        const posNameSet = set_pos_nameInput.value.trim();
+        const nameSet = set_nameInput.value.trim();
+
+        // Используем сохранённый currentTag2Id
+        if (!currentTag2Id) {
+            alert('Не выбран родительский компонент (tag2)');
+            return;
+        }
+
+        if (!posNameSet || !nameSet) {
+            alert('Пожалуйста, заполните все поля');
+            return;
+        }
+
+        try {
+            const response = await fetch('http://127.0.0.1:8000/set/add/', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                },
+                body: JSON.stringify({
+                    pos_name: posNameSet,
+                    name: nameSet,
+                    tag2_id: parseInt(currentTag2Id) // Используем сохранённый ID
+                })
+            });
+
+            if (!response.ok) {
+                throw new Error(`Ошибка HTTP: ${response.status}`);
+            }
+
+            const data = await response.json();
+            console.log('Новая сборка добавлена:', data);
+
+            // Закрываем модальное окно
+            addSetModal.style.display = 'none';
+
+            // Очищаем поля формы
+            set_pos_nameInput.value = '';
+            set_nameInput.value = '';
+
+            // Обновляем страницу
+            if (dropdown.value) {
+                const event = new Event('change');
+                dropdown.dispatchEvent(event);
+            }
+
+        } catch (error) {
+            console.error('Ошибка при добавлении сборки:', error);
+            alert('Произошла ошибка при добавлении сборки');
+        }
+    });
+
     // Закрытие модальных окон при клике вне их
     window.addEventListener('click', function (event) {
         if (event.target === addPresaleModal) {
@@ -312,34 +384,67 @@ submitTag2Btn.addEventListener('click', async function() {
         if (event.target === addTag2Modal) {
             addTag2Modal.style.display = 'none';
         }
+        if (event.target === addSetModal) {
+            addSetModal.style.display = 'none';
+        }
     });
+
+
 
     // Обработчик клика по строкам таблицы Tag1 для разворачивания Tag2
     tag1Table.addEventListener('click', function (e) {
         const row = e.target.closest('tr');
+
+        // Останавливаем обработку если кликнули по tag2-row
+        if (row && row.classList.contains('tag2-row')) {
+            return;
+        }
 
         if (row && row.classList.contains('tag1-row')) {
             const tag1Id = row.dataset.tag1Id;
             const tag2Rows = document.querySelectorAll(`tr.tag2-row[data-tag1-id="${tag1Id}"]`);
             const tag2AddRows = document.querySelectorAll(`tr.tag2-add-row[data-tag1-id="${tag1Id}"]`);
 
-
-            // Переключаем видимость соответствующих Tag2
+            // Переключаем видимость
             tag2Rows.forEach(tag2Row => {
                 tag2Row.style.display = tag2Row.style.display === 'none' ? '' : 'none';
             });
 
-            // Переключаем видимость строк добавления Tag2
             tag2AddRows.forEach(addRow => {
                 addRow.style.display = addRow.style.display === 'none' ? '' : 'none';
             });
 
-            // Переключаем класс для иконки/индикатора
             const indicator = row.querySelector('.tag1-toggle');
             if (indicator) {
                 indicator.textContent = indicator.textContent === '▶' ? '▼' : '▶';
             }
+        }
+    });
 
+    // Обработчик клика по строкам таблицы Tag2 для разворачивания Set
+    tag1Table.addEventListener('click', function (e) {
+        const row = e.target.closest('tr');
+
+        if (row && row.classList.contains('tag2-row')) {
+            e.stopPropagation(); // Предотвращаем всплытие
+
+            const tag2Id = row.dataset.tag2Id || row.dataset.tag1Id; // Исправление
+            const setRows = document.querySelectorAll(`tr.set-row[data-tag2-id="${tag2Id}"]`);
+            const setAddRows = document.querySelectorAll(`tr.set-add-row[data-tag2-id="${tag2Id}"]`);
+
+            // Переключаем видимость
+            setRows.forEach(setRow => {
+                setRow.style.display = setRow.style.display === 'none' ? '' : 'none';
+            });
+
+            setAddRows.forEach(addRow => {
+                addRow.style.display = addRow.style.display === 'none' ? '' : 'none';
+            });
+
+            const indicator = row.querySelector('.tag2-toggle');
+            if (indicator) {
+                indicator.textContent = indicator.textContent === '▶' ? '▼' : '▶';
+            }
         }
     });
 
@@ -494,48 +599,114 @@ submitTag2Btn.addEventListener('click', async function() {
         }
     }
 
+    // Функция создания таблицы    
     function displayTag1ForCase(caseItem) {
         currentCaseName.textContent = caseItem.short_name;
         tag1TableBody.innerHTML = '';
 
         if (caseItem.tag1s && caseItem.tag1s.length > 0) {
             caseItem.tag1s.forEach(tag1 => {
-                // Добавляем строку Tag1
+                // Создаем строку Tag1
                 const tag1Row = document.createElement('tr');
                 tag1Row.className = 'tag1-row';
                 tag1Row.dataset.tag1Id = tag1.id;
                 tag1Row.innerHTML = `
-            <td>${tag1.id}</td>
-            <td>
-                <span class="tag1-toggle">${ '▶' }</span>
-                ${tag1.pos_name || ''}${tag1.description ? ` - ${tag1.description}` : ''}
-            </td>                
-            <td>${tag1.description || '—'}</td>`;
-
+                <td>${tag1.id}</td>
+                <td>
+                    <span class="tag1-toggle">▶</span>
+                    ${tag1.pos_name || ''}${tag1.description ? ` - ${tag1.description}` : ''}
+                </td>                
+                <td>${tag1.description || '—'}</td>`;
                 tag1TableBody.appendChild(tag1Row);
 
-                // Добавляем строки Tag2 (изначально скрытые)
+                // Создаем строки Tag2 (скрытые)
                 if (tag1.tag2s && tag1.tag2s.length > 0) {
                     tag1.tag2s.forEach(tag2 => {
                         const tag2Row = document.createElement('tr');
                         tag2Row.className = 'tag2-row';
                         tag2Row.dataset.tag1Id = tag1.id;
+                        tag2Row.dataset.tag2Id = tag2.id;  // Важно для обработки кликов
                         tag2Row.style.display = 'none';
                         tag2Row.innerHTML = `
-                    <td>${tag2.id}</td>
-                    <td>${tag2.pos_name}</td> 
-                    <td>${tag2.description || '—'}</td>
-                    `;
+                        <td>${tag2.id}</td>
+                        <td>
+                            <span class="tag2-toggle">▶</span>
+                            ${tag2.pos_name || ''}${tag2.description ? ` - ${tag2.description}` : ''}
+                        </td>  
+                        <td>${tag2.description || '—'}</td>`;
                         tag1TableBody.appendChild(tag2Row);
+
+                        // Создаем строки Set (скрытые)
+                        if (tag2.sets && tag2.sets.length > 0) {
+                            tag2.sets.forEach(set => {
+                                const setRow = document.createElement('tr');
+                                setRow.className = 'set-row';
+                                setRow.dataset.tag2Id = tag2.id;
+                                setRow.style.display = 'none';
+                                setRow.innerHTML = `
+                                <td>${set.id}</td>
+                                <td>
+                                    <span class="set-toggle">▶</span>
+                                    ${set.pos_name || ''}${set.name ? ` - ${set.name}` : ''}
+                                </td>  
+                                <td>${set.name || '—'}</td>`;
+                                tag1TableBody.appendChild(setRow);
+
+                                // Создаем строки Set_equipment (скрытые)
+                                if (set.set_equipments && set.set_equipments.length > 0) {
+                                    set.set_equipments.forEach(set_equipment => {
+                                        const setEquipmentRow = document.createElement('tr');
+                                        setEquipmentRow.className = 'set_equipment-row';
+                                        setEquipmentRow.dataset.setId = set.id;
+                                        setEquipmentRow.style.display = 'none';
+                                        setEquipmentRow.innerHTML = `
+                                            <td>${set_equipment.id}</td>
+                                            <td>                                                
+                                                ${set_equipment.pos_name || ''}${set_equipment.name ? ` - ${set.name}` : ''}
+                                            </td>  
+                                            <td>${set.name || '—'}</td>`;
+                                        tag1TableBody.appendChild(setRow);
+                                    });
+                                }
+
+                                // Строка добавления Set (скрытая)
+                                const addRowSet = document.createElement('tr');
+                                addRowSet.className = 'set-add-row';
+                                addRowSet.dataset.tag2Id = tag2.id;
+                                addRowSet.style.display = 'none';
+                                addRowSet.onclick = (e) => {
+                                    e.stopPropagation();
+                                    document.getElementById('addSetModal').style.display = 'block';
+                                    currentTag2Id = tag2.id;
+                                };
+                                addRowSet.innerHTML = '<td colspan="3">+ Добавить новую сборку</td>';
+                                tag1TableBody.appendChild(addRowSet);
+
+                            });
+                        }
+
+                        // Строка добавления Set (скрытая)
+                        const addRowSet = document.createElement('tr');
+                        addRowSet.className = 'set-add-row';
+                        addRowSet.dataset.tag2Id = tag2.id;
+                        addRowSet.style.display = 'none';
+                        addRowSet.onclick = (e) => {
+                            e.stopPropagation();
+                            document.getElementById('addSetModal').style.display = 'block';
+                            currentTag2Id = tag2.id;
+                        };
+                        addRowSet.innerHTML = '<td colspan="3">+ Добавить новую сборку</td>';
+                        tag1TableBody.appendChild(addRowSet);
                     });
                 }
 
-                // Добавляем строку для создания новой зоны tag2 (изначально скрытую)
+                // Строка добавления Tag2 (скрытая)
                 const addRowTag2 = document.createElement('tr');
                 addRowTag2.className = 'tag2-add-row';
                 addRowTag2.dataset.tag1Id = tag1.id;
-                addRowTag2.style.display = 'none'; // Скрываем по умолчанию
-                addRowTag2.onclick = function () {
+                addRowTag2.style.display = 'none';
+                addRowTag2.onclick = (e) => {
+                    e.stopPropagation();
                     document.getElementById('addTag2Modal').style.display = 'block';
                     currentTag1Id = tag1.id;
                 };
@@ -543,11 +714,11 @@ submitTag2Btn.addEventListener('click', async function() {
                 tag1TableBody.appendChild(addRowTag2);
             });
 
-            // Добавляем строку для создания новой зоны tag1
+            // Строка добавления Tag1 (всегда видимая)
             const addRow = document.createElement('tr');
             addRow.id = 'addTag1Row';
             addRow.className = 'add-row';
-            addRow.onclick = function () {
+            addRow.onclick = () => {
                 document.getElementById('addTag1Modal').style.display = 'block';
             };
             addRow.innerHTML = '<td colspan="3">+ Добавить новую зону 1</td>';
@@ -555,13 +726,12 @@ submitTag2Btn.addEventListener('click', async function() {
 
             tag1Container.style.display = 'block';
         } else {
-            // Обновляем сообщение для пустой таблицы
+            // Пустая таблица
             tag1TableBody.innerHTML = `
-        <tr class="empty-row"><td colspan="3">Нет данных о компонентах</td></tr>
-        <tr id="addTag1Row" class="add-row"
-            onclick="document.getElementById('addTag1Modal').style.display='block'">
-            <td colspan="3">+ Добавить новую зону 1</td>
-        </tr>`;
+            <tr class="empty-row"><td colspan="3">Нет данных о компонентах</td></tr>
+            <tr id="addTag1Row" class="add-row">
+                <td colspan="3">+ Добавить новую зону 1</td>
+            </tr>`;
             tag1Container.style.display = 'block';
         }
     }

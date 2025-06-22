@@ -25,5 +25,5 @@ class SPreSaleUpdate(SPreSaleBase):
 
 
 class SPreSaleFilter(BaseModel):
-    id: int | None = Field(None, description="ID расчета", example=[1, 2, 3])
+    id: int | None = Field(None, description="ID расчета")
     name: str | None = Field(None, description="Название расчета")

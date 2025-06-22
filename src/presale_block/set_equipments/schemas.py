@@ -1,5 +1,5 @@
 from pydantic import BaseModel, Field
-from src.equipment_block.equipments.schemas import SEquipmentBase
+from src.equipment_block.equipments.schemas import SEquipmentBasicResponse
 
 class SSetEquipmentBase(BaseModel):
 
@@ -18,5 +18,5 @@ class SSetEquipmentReturn(SSetEquipmentBase):
 
 class SSetEquipmentReturnForPresale(SSetEquipmentBase):
     id: int = Field(..., description="ID")
-    equipment: list[SEquipmentBase] = Field(..., description="Оборудование")
+    equipment: list[SEquipmentBasicResponse] = Field(..., description="Оборудование")
     
