@@ -1,157 +1,19 @@
 <!DOCTYPE html>
 <html lang="ru">
+
 <head>
-  <meta charset="UTF-8">
-  <title>Многоуровневая таблица с группировкой</title>
-  <style>
-    /* Общие стили таблицы */
-    table {
-      border-collapse: collapse;
-      width: 100%;
-      font-family: Arial, sans-serif;
-    }
-    th, td {
-      border: 1px solid #ddd;
-      padding: 8px;
-      text-align: left;
-    }
-    th {
-      background-color: #f2f2f2;
-    }
-
-    /* Отступы для уровней вложенности */
-    tr[data-level="1"] td:first-child { padding-left: 10px; }
-    tr[data-level="2"] td:first-child { padding-left: 30px; }
-    tr[data-level="3"] td:first-child { padding-left: 50px; }
-    tr[data-level="4"] td:first-child { padding-left: 70px; }
-    tr[data-level="5"] td:first-child { padding-left: 90px; }
-
-    /* Стили для заголовков групп */
-    .group-header {
-      background-color: #e6f3ff;
-      font-weight: bold;
-    }
-    .group-header button {
-      background: none;
-      border: none;
-      cursor: pointer;
-      font-weight: bold;
-      padding: 0 5px;
-    }
-
-    /* Иконки кнопок +/− */
-    .toggle-group::before {
-      content: "−";
-      display: inline-block;
-      width: 15px;
-      text-align: center;
-    }
-    .toggle-group.collapsed::before {
-      content: "+";
-    }
-
-    /* Скрытие вложенных уровней */
-    .hidden {
-      display: none;
-    }
-  </style>
+    <meta charset="UTF-8">
+    <title></title>
+    <link rel="stylesheet" href="../static/style/test.css">
 </head>
+
 <body>
-
-<table id="hierarchicalTable">
-  <!-- Общие заголовки таблицы -->
-  <thead>
-    <tr>
-      <th>Название</th>
-      <th>Количество</th>
-      <th>Цена</th>
-    </tr>
-  </thead>
-
-  <!-- Уровень 1 -->
-  <tbody data-level="1">
-    <tr class="group-header" data-group="1">
-      <td colspan="3">
-        <button class="toggle-group">−</button>
-        <strong>Группа 1 (Уровень 1)</strong>
-      </td>
-    </tr>
-
-    <!-- Уровень 2 -->
-    <tbody data-level="2" data-parent="1">
-      <tr class="group-header" data-group="1.1">
-        <td colspan="3">
-          <button class="toggle-group">−</button>
-          <strong>Подгруппа 1.1 (Уровень 2)</strong>
-        </td>
-      </tr>
-
-      <!-- Уровень 3 -->
-      <tbody data-level="3" data-parent="1.1">
-        <tr class="group-header" data-group="1.1.1">
-          <td colspan="3">
-            <button class="toggle-group">−</button>
-            <strong>Подгруппа 1.1.1 (Уровень 3)</strong>
-          </td>
-        </tr>
-
-        <!-- Уровень 4 -->
-        <tbody data-level="4" data-parent="1.1.1">
-          <tr class="group-header" data-group="1.1.1.1">
-            <td colspan="3">
-              <button class="toggle-group">−</button>
-              <strong>Подгруппа 1.1.1.1 (Уровень 4)</strong>
-            </td>
-          </tr>
-
-          <!-- Уровень 5 -->
-          <tbody data-level="5" data-parent="1.1.1.1">
-            <tr class="group-header" data-group="1.1.1.1.1">
-              <td colspan="3">
-                <button class="toggle-group">−</button>
-                <strong>Подгруппа 1.1.1.1.1 (Уровень 5)</strong>
-              </td>
-            </tr>
-
-            <!-- Обычные строки данных (Уровень 5) -->
-            <tr data-level="5">
-              <td>Товар 1.1.1.1.1</td>
-              <td>10</td>
-              <td>500 ₽</td>
-            </tr>
-            <tr data-level="5">
-              <td>Товар 1.1.1.1.2</td>
-              <td>7</td>
-              <td>300 ₽</td>
-            </tr>
-          </tbody>
-        </tbody>
-      </tbody>
-    </tbody>
-  </tbody>
-</table>
-
-<script>
-  // Обработчик кнопок раскрытия/сворачивания
-  document.querySelectorAll('.toggle-group').forEach(btn => {
-    btn.addEventListener('click', function() {
-      const groupId = this.closest('[data-group]').getAttribute('data-group');
-      const nestedTbody = document.querySelector(`tbody[data-parent="${groupId}"]`);
-      
-      if (nestedTbody) {
-        nestedTbody.classList.toggle('hidden');
-        this.classList.toggle('collapsed');
-      }
-    });
-  });
-
-  // Скрываем все вложенные уровни при загрузке
-  document.querySelectorAll('tbody[data-level] tbody[data-level]').forEach(tbody => {
-    tbody.classList.add('hidden');
-    const btn = tbody.previousElementSibling?.querySelector('.toggle-group');
-    if (btn) btn.classList.add('collapsed');
-  });
-</script>
+    <div class="container">
+        <div class="box-1"> A </div>
+        <div class="box-2"> B </div>
+        <div class="box-3"> C </div>
+    </div>
 
 </body>
+
 </html>
