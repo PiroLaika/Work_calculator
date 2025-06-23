@@ -619,6 +619,13 @@ document.addEventListener('DOMContentLoaded', function () {
                 <td>${tag1.description || '—'}</td>`;
                 tag1TableBody.appendChild(tag1Row);
 
+                const tag2div = document.createElement('div');
+                tag2div.className = 'tag1-div';
+                tag2div.style.gridColumn = 'span 3';
+                tag2div.dataset.tag1Id = tag1.id;
+                
+                tag1TableBody.appendChild(tag2div);
+
                 // Создаем строки Tag2 (скрытые)
                 if (tag1.tag2s && tag1.tag2s.length > 0) {
                     tag1.tag2s.forEach(tag2 => {
@@ -634,7 +641,7 @@ document.addEventListener('DOMContentLoaded', function () {
                             ${tag2.pos_name || ''}${tag2.description ? ` - ${tag2.description}` : ''}
                         </td>  
                         <td>${tag2.description || '—'}</td>`;
-                        tag1TableBody.appendChild(tag2Row);
+                        tag2div.appendChild(tag2Row);
 
                         // Создаем строки Set (скрытые)
                         if (tag2.sets && tag2.sets.length > 0) {
@@ -711,7 +718,7 @@ document.addEventListener('DOMContentLoaded', function () {
                     currentTag1Id = tag1.id;
                 };
                 addRowTag2.innerHTML = '<td colspan="3">+ Добавить новую зону 2</td>';
-                tag1TableBody.appendChild(addRowTag2);
+                tag2div.appendChild(addRowTag2);
             });
 
             // Строка добавления Tag1 (всегда видимая)
@@ -728,10 +735,15 @@ document.addEventListener('DOMContentLoaded', function () {
         } else {
             // Пустая таблица
             tag1TableBody.innerHTML = `
-            <tr class="empty-row"><td colspan="3">Нет данных о компонентах</td></tr>
-            <tr id="addTag1Row" class="add-row">
-                <td colspan="3">+ Добавить новую зону 1</td>
-            </tr>`;
+            <tr class="empty-row"><td colspan="3">Нет данных о компонентах</td></tr>`;
+            const addRow = document.createElement('tr');
+            addRow.id = 'addTag1Row';
+            addRow.className = 'add-row';
+            addRow.onclick = () => {
+                document.getElementById('addTag1Modal').style.display = 'block';
+            };
+            addRow.innerHTML = '<td colspan="3">+ Добавить новую зону 1</td>';
+            tag1TableBody.appendChild(addRow);
             tag1Container.style.display = 'block';
         }
     }

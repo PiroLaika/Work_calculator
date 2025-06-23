@@ -1,316 +1,121 @@
 <!DOCTYPE html>
 <html lang="ru">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Таблица с вложенными строками</title>
-    <style>
-        body {
-            font-family: Arial, sans-serif;
-            margin: 20px;
-        }
-        table {
-            border-collapse: collapse;
-            width: 100%;
-            margin-bottom: 20px;
-        }
-        th, td {
-            border: 1px solid #ddd;
-            padding: 8px;
-            text-align: left;
-        }
-        th {
-            background-color: #f2f2f2;
-        }
-        .tag1-row {
-            background-color: #f9f9f9;
-            cursor: pointer;
-        }
-        .tag2-row {
-            background-color: #f0f0f0;
-            cursor: pointer;
-        }
-        .set-row {
-            background-color: #e8e8e8;
-        }
-        .add-row, .tag2-add-row, .set-add-row {
-            background-color: #e1f5fe;
-            cursor: pointer;
-        }
-        .add-row:hover, .tag2-add-row:hover, .set-add-row:hover {
-            background-color: #b3e5fc;
-        }
-        .empty-row {
-            color: #757575;
-            text-align: center;
-        }
-        .tag1-toggle, .tag2-toggle, .set-toggle {
-            display: inline-block;
-            width: 20px;
-            text-align: center;
-            margin-right: 5px;
-        }
-        [style*="display: none"] {
-            display: none !important;
-        }
-    </style>
+<meta charset="UTF-8" />
+<title>Многоуровневая сворачиваемая таблица</title>
+<style>
+  .hidden {
+    display: none;
+  }
+  .toggle-btn {
+    cursor: pointer;
+    margin-right: 8px;
+  }
+</style>
 </head>
 <body>
-    <h1>Таблица с вложенными строками</h1>
-    
-    <div id="tag1Container">
-        <table id="tag1Table">
-            <thead>
-                <tr>
-                    <th>ID</th>
-                    <th>Название</th>
-                    <th>Описание</th>
-                </tr>
-            </thead>
-            <tbody id="tag1TableBody">
-                <!-- Содержимое будет сгенерировано JavaScript -->
-            </tbody>
-        </table>
-    </div>
 
-    <script>
-        // Глобальные переменные
-        const tag1Container = document.getElementById('tag1Container');
-        const tag1Table = document.getElementById('tag1Table');
-        const tag1TableBody = document.getElementById('tag1TableBody');
-        let currentTag1Id = null;
-        let currentTag2Id = null;
-        let currentCaseName = { textContent: '' };
+<h2>Многоуровневая таблица с группировкой</h2>
 
-        // Пример данных
-        const caseItem = {
-            short_name: "Пример кейса",
-            tag1s: [
-                {
-                    id: "tag1-1",
-                    pos_name: "Зона 1.1",
-                    description: "Описание зоны 1.1",
-                    tag2s: [
-                        {
-                            id: "tag2-1-1",
-                            pos_name: "Зона 2.1.1",
-                            description: "Описание зоны 2.1.1",
-                            sets: [
-                                { id: "set-1-1-1", pos_name: "Сборка 1.1.1", name: "Сборка A" },
-                                { id: "set-1-1-2", pos_name: "Сборка 1.1.2", name: "Сборка B" }
-                            ]
-                        },
-                        {
-                            id: "tag2-1-2",
-                            pos_name: "Зона 2.1.2",
-                            description: "Описание зоны 2.1.2",
-                            sets: []
-                        }
-                    ]
-                },
-                {
-                    id: "tag1-2",
-                    pos_name: "Зона 1.2",
-                    description: "Описание зоны 1.2",
-                    tag2s: []
-                }
-            ]
-        };
+<table border="1" cellpadding="5" cellspacing="0">
+  <thead>
+    <tr>
+      <th>Группа</th>
+      <th>Деталь</th>
+    </tr>
+  </thead>
+  <tbody>
+    <!-- Первый уровень -->
+    <tr>
+      <td>
+        <span class="toggle-btn" onclick="toggleRows('group1')">[+]</span>Группа 1
+      </td>
+      <td></td>
+    </tr>
+    <!-- Внутри группы 1 -->
+    <tr class="group1 hidden">
+      <td>
+        <span class="toggle-btn" onclick="toggleRows('subgroup1')">[+]</span>Подгруппа 1.1
+      </td>
+      <td></td>
+    </tr>
+    <!-- Внутри подгруппы 1.1 -->
+    <tr class="subgroup1 hidden">
+      <td></td>
+      <td>Деталь 1</td>
+    </tr>
+    <tr class="subgroup1 hidden">
+      <td></td>
+      <td>Деталь 2</td>
+    </tr>
 
-        // Функция создания таблицы    
-        function displayTag1ForCase(caseItem) {
-            currentCaseName.textContent = caseItem.short_name;
-            tag1TableBody.innerHTML = '';
+    <!-- Еще один подкласс -->
+    <tr class="group1 hidden">
+      <td>
+        <span class="toggle-btn" onclick="toggleRows('subgroup2')">[+]</span>Подгруппа 1.2
+      </td>
+      <td></td>
+    </tr>
+    <tr class="subgroup2 hidden">
+      <td></td>
+      <td>Деталь 3</td>
+    </tr>
 
-            if (caseItem.tag1s && caseItem.tag1s.length > 0) {
-                caseItem.tag1s.forEach(tag1 => {
-                    // Создаем строку Tag1
-                    const tag1Row = document.createElement('tr');
-                    tag1Row.className = 'tag1-row';
-                    tag1Row.dataset.tag1Id = tag1.id;
-                    tag1Row.innerHTML = `
-                        <td>${tag1.id}</td>
-                        <td>
-                            <span class="tag1-toggle">${tag1.tag2s?.length ? '▶' : ''}</span>
-                            ${tag1.pos_name || ''}${tag1.description ? ` - ${tag1.description}` : ''}
-                        </td>                
-                        <td>${tag1.description || '—'}</td>`;
-                    tag1TableBody.appendChild(tag1Row);
+    <!-- Другой главный уровень -->
+    <tr>
+      <td>
+        <span class="toggle-btn" onclick="toggleRows('group2')">[+]</span>Группа 2
+      </td>
+      <td></td>
+    </tr>
+    <tr class="group2 hidden">
+      <td></td>
+      <td>Деталь 4</td>
+    </tr>
+  </tbody>
+</table>
 
-                    // Создаем строки Tag2 (изначально скрытые)
-                    if (tag1.tag2s && tag1.tag2s.length > 0) {
-                        tag1.tag2s.forEach(tag2 => {
-                            const tag2Row = document.createElement('tr');
-                            tag2Row.className = 'tag2-row';
-                            tag2Row.dataset.tag1Id = tag1.id;
-                            tag2Row.dataset.tag2Id = tag2.id;
-                            tag2Row.style.display = 'none';
-                            tag2Row.innerHTML = `
-                                <td>${tag2.id}</td>
-                                <td>
-                                    <span class="tag2-toggle">${tag2.sets?.length ? '▶' : ''}</span>
-                                    ${tag2.pos_name || ''}${tag2.description ? ` - ${tag2.description}` : ''}
-                                </td>  
-                                <td>${tag2.description || '—'}</td>`;
-                            tag1TableBody.appendChild(tag2Row);
+<script>
+function toggleRows(className) {
+  const rows = document.getElementsByClassName(className);
+  const isHidden = rows[0].classList.contains('hidden');
 
-                            // Создаем строки Set (изначально скрытые)
-                            if (tag2.sets && tag2.sets.length > 0) {
-                                tag2.sets.forEach(set => {
-                                    const setRow = document.createElement('tr');
-                                    setRow.className = 'set-row';
-                                    setRow.dataset.tag2Id = tag2.id;
-                                    setRow.style.display = 'none';
-                                    setRow.innerHTML = `
-                                        <td>${set.id}</td>
-                                        <td>
-                                            <span class="set-toggle"></span>
-                                            ${set.pos_name || ''}${set.name ? ` - ${set.name}` : ''}
-                                        </td>  
-                                        <td>${set.name || '—'}</td>`;
-                                    tag1TableBody.appendChild(setRow);
-                                });
-                            }
+  for (let row of rows) {
+    if (isHidden) {
+      row.classList.remove('hidden');
+    } else {
+      row.classList.add('hidden');
+      // Также скрывать вложенные уровни
+      hideNestedRows(row, true);
+    }
+  }
 
-                            // Строка добавления Set (изначально скрытая)
-                            const addRowSet = document.createElement('tr');
-                            addRowSet.className = 'set-add-row';
-                            addRowSet.dataset.tag2Id = tag2.id;
-                            addRowSet.style.display = 'none';
-                            addRowSet.innerHTML = '<td colspan="3">+ Добавить новую сборку</td>';
-                            tag1TableBody.appendChild(addRowSet);
-                        });
-                    }
+  // Обновляем кнопку
+  updateToggleButton(className, !isHidden);
+}
 
-                    // Строка добавления Tag2 (изначально скрытая)
-                    const addRowTag2 = document.createElement('tr');
-                    addRowTag2.className = 'tag2-add-row';
-                    addRowTag2.dataset.tag1Id = tag1.id;
-                    addRowTag2.style.display = 'none';
-                    addRowTag2.innerHTML = '<td colspan="3">+ Добавить новую зону 2</td>';
-                    tag1TableBody.appendChild(addRowTag2);
-                });
+function hideNestedRows(row, hide) {
+  // Ищем все строки, следующий уровень которых вложен в текущий
+  let nextRow = row.nextElementSibling;
+  while (nextRow && !nextRow.dataset.level || nextRow.dataset.level > row.dataset.level) {
+    if (hide) {
+      nextRow.classList.add('hidden');
+    } else {
+      nextRow.classList.remove('hidden');
+    }
+    nextRow = nextRow.nextElementSibling;
+  }
+}
 
-                // Строка добавления Tag1 (всегда видимая)
-                const addRow = document.createElement('tr');
-                addRow.id = 'addTag1Row';
-                addRow.className = 'add-row';
-                addRow.innerHTML = '<td colspan="3">+ Добавить новую зону 1</td>';
-                tag1TableBody.appendChild(addRow);
+function updateToggleButton(className, expanded) {
+  const buttons = document.querySelectorAll(`.toggle-btn`);
+  buttons.forEach(btn => {
+    if (btn.getAttribute('onclick').includes(className)) {
+      btn.textContent = expanded ? '[-]' : '[+]';
+    }
+  });
+}
+</script>
 
-                tag1Container.style.display = 'block';
-            } else {
-                // Пустая таблица
-                tag1TableBody.innerHTML = `
-                    <tr class="empty-row"><td colspan="3">Нет данных о компонентах</td></tr>
-                    <tr id="addTag1Row" class="add-row">
-                        <td colspan="3">+ Добавить новую зону 1</td>
-                    </tr>`;
-                tag1Container.style.display = 'block';
-            }
-        }
-
-        // Функция для сворачивания всех вложенных строк
-        function collapseAllChildren(parentId, level) {
-            if (level === 'tag1') {
-                // Сворачиваем все tag2 и их детей
-                const tag2Rows = document.querySelectorAll(`tr.tag2-row[data-tag1-id="${parentId}"]`);
-                tag2Rows.forEach(tag2Row => {
-                    tag2Row.style.display = 'none';
-                    const tag2Toggle = tag2Row.querySelector('.tag2-toggle');
-                    if (tag2Toggle) tag2Toggle.textContent = '▶';
-                    
-                    // Сворачиваем set-rows
-                    const tag2Id = tag2Row.dataset.tag2Id;
-                    const setRows = document.querySelectorAll(`tr.set-row[data-tag2-id="${tag2Id}"]`);
-                    setRows.forEach(setRow => setRow.style.display = 'none');
-                    
-                    // Сворачиваем set-add-rows
-                    const setAddRows = document.querySelectorAll(`tr.set-add-row[data-tag2-id="${tag2Id}"]`);
-                    setAddRows.forEach(addRow => addRow.style.display = 'none');
-                });
-                
-                // Сворачиваем tag2-add-rows
-                const tag2AddRows = document.querySelectorAll(`tr.tag2-add-row[data-tag1-id="${parentId}"]`);
-                tag2AddRows.forEach(addRow => addRow.style.display = 'none');
-            }
-            else if (level === 'tag2') {
-                // Сворачиваем все set-rows
-                const setRows = document.querySelectorAll(`tr.set-row[data-tag2-id="${parentId}"]`);
-                setRows.forEach(setRow => setRow.style.display = 'none');
-                
-                // Сворачиваем set-add-rows
-                const setAddRows = document.querySelectorAll(`tr.set-add-row[data-tag2-id="${parentId}"]`);
-                setAddRows.forEach(addRow => addRow.style.display = 'none');
-            }
-        }
-
-        // Обработчик клика по строкам таблицы Tag1 для разворачивания Tag2
-        tag1Table.addEventListener('click', function(e) {
-            const row = e.target.closest('tr');
-            
-            // Останавливаем обработку если кликнули по tag2-row или set-row
-            if (row && (row.classList.contains('tag2-row') || row.classList.contains('set-row'))) {
-                return;
-            }
-
-            if (row && row.classList.contains('tag1-row')) {
-                const tag1Id = row.dataset.tag1Id;
-                const tag2Rows = document.querySelectorAll(`tr.tag2-row[data-tag1-id="${tag1Id}"]`);
-                const tag2AddRows = document.querySelectorAll(`tr.tag2-add-row[data-tag1-id="${tag1Id}"]`);
-                const isExpanding = tag2Rows[0]?.style.display === 'none';
-
-                // Переключаем видимость
-                tag2Rows.forEach(tag2Row => {
-                    tag2Row.style.display = isExpanding ? '' : 'none';
-                    
-                    // Если сворачиваем, то сворачиваем и все вложенные уровни
-                    if (!isExpanding) {
-                        collapseAllChildren(tag2Row.dataset.tag2Id, 'tag2');
-                    }
-                });
-
-                tag2AddRows.forEach(addRow => {
-                    addRow.style.display = isExpanding ? '' : 'none';
-                });
-
-                const indicator = row.querySelector('.tag1-toggle');
-                if (indicator) {
-                    indicator.textContent = isExpanding ? '▼' : '▶';
-                }
-            }
-        });
-
-        // Обработчик клика по строкам таблицы Tag2 для разворачивания Set
-        tag1Table.addEventListener('click', function(e) {
-            const row = e.target.closest('tr');
-            
-            if (row && row.classList.contains('tag2-row')) {
-                e.stopPropagation(); // Предотвращаем всплытие
-                
-                const tag2Id = row.dataset.tag2Id;
-                const setRows = document.querySelectorAll(`tr.set-row[data-tag2-id="${tag2Id}"]`);
-                const setAddRows = document.querySelectorAll(`tr.set-add-row[data-tag2-id="${tag2Id}"]`);
-                const isExpanding = setRows[0]?.style.display === 'none';
-
-                // Переключаем видимость
-                setRows.forEach(setRow => {
-                    setRow.style.display = isExpanding ? '' : 'none';
-                });
-
-                setAddRows.forEach(addRow => {
-                    addRow.style.display = isExpanding ? '' : 'none';
-                });
-
-                const indicator = row.querySelector('.tag2-toggle');
-                if (indicator) {
-                    indicator.textContent = isExpanding ? '▼' : '▶';
-                }
-            }
-        });
-
-        // Инициализация таблицы с примером данных
-        displayTag1ForCase(caseItem);
-    </script>
 </body>
 </html>
