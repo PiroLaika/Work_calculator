@@ -619,12 +619,7 @@ document.addEventListener('DOMContentLoaded', function () {
                 <td>${tag1.description || '—'}</td>`;
                 tag1TableBody.appendChild(tag1Row);
 
-                const tag2div = document.createElement('div');
-                tag2div.className = 'tag1-div';
-                tag2div.style.gridColumn = 'span 3';
-                tag2div.dataset.tag1Id = tag1.id;
-                
-                tag1TableBody.appendChild(tag2div);
+
 
                 // Создаем строки Tag2 (скрытые)
                 if (tag1.tag2s && tag1.tag2s.length > 0) {
@@ -641,7 +636,7 @@ document.addEventListener('DOMContentLoaded', function () {
                             ${tag2.pos_name || ''}${tag2.description ? ` - ${tag2.description}` : ''}
                         </td>  
                         <td>${tag2.description || '—'}</td>`;
-                        tag2div.appendChild(tag2Row);
+                        tag1TableBody.appendChild(tag2Row);
 
                         // Создаем строки Set (скрытые)
                         if (tag2.sets && tag2.sets.length > 0) {
@@ -718,7 +713,7 @@ document.addEventListener('DOMContentLoaded', function () {
                     currentTag1Id = tag1.id;
                 };
                 addRowTag2.innerHTML = '<td colspan="3">+ Добавить новую зону 2</td>';
-                tag2div.appendChild(addRowTag2);
+                tag1TableBody.appendChild(addRowTag2);
             });
 
             // Строка добавления Tag1 (всегда видимая)
