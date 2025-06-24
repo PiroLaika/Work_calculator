@@ -1,26 +1,30 @@
 * {
-  margin: 0;
-  padding: 0;
-  box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
 }
 
+
 body {
-  font-family: sans-serif;
-  font-size: 40px;
-  width: 100%;
-  min-height: 100vh;
+    font-family: sans-serif;
+    font-size: 40px;
+    width: 100%;
+    min-height: 100vh;
+    color: #333;
+    background: #fff;
 }
 
 [class^="box-"] {
-  background-color: skyblue;
-  /* Размещаем контейнеры по центру */
-  display: grid;
-  place-items: center;
+    background-color: skyblue;
+    /* Размещаем контейнеры по центру */
+    display: grid;
+    place-items: center;
 }
 
 .container {
   display: grid;
-  gap: 20px;
-  
-  grid-template-columns: 200px auto 100px;
+  gap :1px;
+  height: 100vh;
+  grid-template-ROWS: 200px auto ;
 }
+
