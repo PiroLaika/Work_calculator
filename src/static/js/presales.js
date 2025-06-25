@@ -5,10 +5,10 @@ document.addEventListener('DOMContentLoaded', function () {
     const calculationName = document.getElementById('calculationName');
     const calculationDescription = document.getElementById('calculationDescription');
     const caseButtonsContainer = document.getElementById('caseButtonsContainer');
-    const tag1Container = document.getElementById('tag1Container');
     const currentCaseName = document.getElementById('currentCaseName');
-    const tag1TableBody = document.querySelector('#tag1Table tbody');
-    const tag1Table = document.getElementById('tag1Table');
+    const caseTable = document.getElementById('caseTable');
+    const caseTableHeader = document.getElementById('caseTableHeader');
+    const caseTableBody = document.getElementById('caseTableBody');
 
     // Элементы модального окна добавления расчета
     const addPresaleBtn = document.getElementById('addPresaleBtn');
@@ -390,7 +390,7 @@ document.addEventListener('DOMContentLoaded', function () {
     });
 
 
-
+    /*
     // Обработчик клика по строкам таблицы Tag1 для разворачивания Tag2
     tag1Table.addEventListener('click', function (e) {
         const row = e.target.closest('tr');
@@ -447,12 +447,11 @@ document.addEventListener('DOMContentLoaded', function () {
             }
         }
     });
+    */
 
     // Функция для загрузки списка расчетов для выпадающего списка
     async function loadPresalesList() {
         try {
-            // Показываем состояние загрузки
-            showDropdownLoading();
 
             const response = await fetch('http://127.0.0.1:8000/presales/list/');
 
@@ -467,17 +466,6 @@ document.addEventListener('DOMContentLoaded', function () {
             console.error('Ошибка при загрузке списка расчетов:', error);
             showDropdownError(error);
         }
-    }
-
-    function showDropdownLoading() {
-        dropdown.innerHTML = '';
-        const option = document.createElement('option');
-        option.value = '';
-        option.textContent = 'Загрузка расчетов...';
-        option.disabled = true;
-        option.selected = true;
-        option.classList.add('loading');
-        dropdown.appendChild(option);
     }
 
     function populateDropdown(data) {
@@ -518,14 +506,14 @@ document.addEventListener('DOMContentLoaded', function () {
 
         if (!selectedId) {
             detailsContainer.style.display = 'none';
-            tag1Container.style.display = 'none';
+            caseTable.style.display = 'none';
             return;
         }
 
         try {
             // Показываем состояние загрузки
-            showDetailsLoading(selectedId);
 
+            detailsContainer.style.display = 'block';
             // Загружаем детали расчета через новый эндпоинт
             const response = await fetch(`http://127.0.0.1:8000/presales/get/${selectedId}/`);
 
@@ -541,16 +529,6 @@ document.addEventListener('DOMContentLoaded', function () {
             showDetailsError(error);
         }
     });
-
-    function showDetailsLoading(selectedId) {
-        detailsContainer.style.display = 'block';
-        tag1Container.style.display = 'none';
-        calculationName.textContent = `${selectedId} - Загрузка...`;
-        calculationDescription.textContent = '';
-        caseButtonsContainer.innerHTML = '<div>Загрузка данных о шкафах...</div>';
-        // Добавляем кнопку "+" обратно после очистки контейнера
-        caseButtonsContainer.appendChild(addCaseBtn);
-    }
 
     function displayCalculationDetails(data) {
         // Заполняем основную информацию
@@ -578,7 +556,7 @@ document.addEventListener('DOMContentLoaded', function () {
                     this.classList.add('active');
 
                     // Отображаем Tag1 для выбранного шкафа
-                    displayTag1ForCase(caseItem);
+                    displayCaseTable(caseItem);
                 });
 
                 caseButtonsContainer.appendChild(button);
@@ -595,14 +573,63 @@ document.addEventListener('DOMContentLoaded', function () {
             caseButtonsContainer.innerHTML = '<div>Нет данных о шкафах</div>';
             // Добавляем кнопку "+" в конец
             caseButtonsContainer.appendChild(addCaseBtn);
-            tag1Container.style.display = 'none';
+            caseTable.style.display = 'none';
         }
     }
 
-    // Функция создания таблицы    
-    function displayTag1ForCase(caseItem) {
+    // Функция создания таблицы
+    function displayCaseTable(caseItem) {
+        //currentCaseName.textContent = caseItem.short_name;
+        caseTableBody.innerHTML = '';
+
+        if (caseItem.tag1s && caseItem.tag1s.length > 0) {
+            caseItem.tag1s.forEach(tag1 => {
+                // Создаем строку Tag1
+                const tag1Row = document.createElement('div');
+                tag1Row.className = 'tag1-row';
+                tag1Row.dataset.tag1Id = tag1.id;
+                tag1Row.innerHTML = `                
+                <div>
+                    <p>
+                    <span class="tag1-toggle">▶</span>
+                    ${tag1.pos_name || ''}${tag1.description ? ` - ${tag1.description}` : ''}
+                    </p>
+                </div>                
+                `;
+                caseTableBody.appendChild(tag1Row);
+            });
+
+            // Строка добавления Tag1 (всегда видимая)
+            const addRow = document.createElement('tr');
+            addRow.id = 'addTag1Row';
+            addRow.className = 'add-row';
+            addRow.onclick = () => {
+                document.getElementById('addTag1Modal').style.display = 'block';
+            };
+            addRow.innerHTML = '<td colspan="3">+ Добавить новую зону 1</td>';
+            caseTableBody.appendChild(addRow);
+
+            caseTable.style.display = 'block';
+        } else {
+            // Пустая таблица
+            caseTableBody.innerHTML = `
+            <tr class="empty-row"><td colspan="3">Нет данных о компонентах</td></tr>`;
+            const addRow = document.createElement('tr');
+            addRow.id = 'addTag1Row';
+            addRow.className = 'add-row';
+            addRow.onclick = () => {
+                document.getElementById('addTag1Modal').style.display = 'block';
+            };
+            addRow.innerHTML = '<td colspan="3">+ Добавить новую зону 1</td>';
+            caseTableBody.appendChild(addRow);
+            caseTable.style.display = 'block';
+        }
+    }
+
+    /*  
+    function displayCaseTable(caseItem) {
         currentCaseName.textContent = caseItem.short_name;
-        tag1TableBody.innerHTML = '';
+        caseTableBody.innerHTML = '';
 
         if (caseItem.tag1s && caseItem.tag1s.length > 0) {
             caseItem.tag1s.forEach(tag1 => {
@@ -617,7 +644,7 @@ document.addEventListener('DOMContentLoaded', function () {
                     ${tag1.pos_name || ''}${tag1.description ? ` - ${tag1.description}` : ''}
                 </td>                
                 <td>${tag1.description || '—'}</td>`;
-                tag1TableBody.appendChild(tag1Row);
+                caseTableBody.appendChild(tag1Row);
 
 
 
@@ -636,7 +663,7 @@ document.addEventListener('DOMContentLoaded', function () {
                             ${tag2.pos_name || ''}${tag2.description ? ` - ${tag2.description}` : ''}
                         </td>  
                         <td>${tag2.description || '—'}</td>`;
-                        tag1TableBody.appendChild(tag2Row);
+                        caseTableBody.appendChild(tag2Row);
 
                         // Создаем строки Set (скрытые)
                         if (tag2.sets && tag2.sets.length > 0) {
@@ -652,7 +679,7 @@ document.addEventListener('DOMContentLoaded', function () {
                                     ${set.pos_name || ''}${set.name ? ` - ${set.name}` : ''}
                                 </td>  
                                 <td>${set.name || '—'}</td>`;
-                                tag1TableBody.appendChild(setRow);
+                                caseTableBody.appendChild(setRow);
 
                                 // Создаем строки Set_equipment (скрытые)
                                 if (set.set_equipments && set.set_equipments.length > 0) {
@@ -667,7 +694,7 @@ document.addEventListener('DOMContentLoaded', function () {
                                                 ${set_equipment.pos_name || ''}${set_equipment.name ? ` - ${set.name}` : ''}
                                             </td>  
                                             <td>${set.name || '—'}</td>`;
-                                        tag1TableBody.appendChild(setRow);
+                                        caseTableBody.appendChild(setRow);
                                     });
                                 }
 
@@ -682,7 +709,7 @@ document.addEventListener('DOMContentLoaded', function () {
                                     currentTag2Id = tag2.id;
                                 };
                                 addRowSet.innerHTML = '<td colspan="3">+ Добавить новую сборку</td>';
-                                tag1TableBody.appendChild(addRowSet);
+                                caseTableBody.appendChild(addRowSet);
 
                             });
                         }
@@ -698,7 +725,7 @@ document.addEventListener('DOMContentLoaded', function () {
                             currentTag2Id = tag2.id;
                         };
                         addRowSet.innerHTML = '<td colspan="3">+ Добавить новую сборку</td>';
-                        tag1TableBody.appendChild(addRowSet);
+                        caseTableBody.appendChild(addRowSet);
                     });
                 }
 
@@ -713,7 +740,7 @@ document.addEventListener('DOMContentLoaded', function () {
                     currentTag1Id = tag1.id;
                 };
                 addRowTag2.innerHTML = '<td colspan="3">+ Добавить новую зону 2</td>';
-                tag1TableBody.appendChild(addRowTag2);
+                caseTableBody.appendChild(addRowTag2);
             });
 
             // Строка добавления Tag1 (всегда видимая)
@@ -724,12 +751,12 @@ document.addEventListener('DOMContentLoaded', function () {
                 document.getElementById('addTag1Modal').style.display = 'block';
             };
             addRow.innerHTML = '<td colspan="3">+ Добавить новую зону 1</td>';
-            tag1TableBody.appendChild(addRow);
+            caseTableBody.appendChild(addRow);
 
-            tag1Container.style.display = 'block';
+            caseTable.style.display = 'block';
         } else {
             // Пустая таблица
-            tag1TableBody.innerHTML = `
+            caseTableBody.innerHTML = `
             <tr class="empty-row"><td colspan="3">Нет данных о компонентах</td></tr>`;
             const addRow = document.createElement('tr');
             addRow.id = 'addTag1Row';
@@ -738,18 +765,19 @@ document.addEventListener('DOMContentLoaded', function () {
                 document.getElementById('addTag1Modal').style.display = 'block';
             };
             addRow.innerHTML = '<td colspan="3">+ Добавить новую зону 1</td>';
-            tag1TableBody.appendChild(addRow);
-            tag1Container.style.display = 'block';
+            caseTableBody.appendChild(addRow);
+            caseTable.style.display = 'block';
         }
     }
 
     function showDetailsError(error) {
         detailsContainer.style.display = 'block';
-        tag1Container.style.display = 'none';
+        caseTable.style.display = 'none';
         calculationName.textContent = 'Ошибка загрузки';
         calculationDescription.textContent = '';
         caseButtonsContainer.innerHTML = `<div>Ошибка: ${error.message}</div>`;
         // Добавляем кнопку "+" в конец
         caseButtonsContainer.appendChild(addCaseBtn);
     }
+    */
 });

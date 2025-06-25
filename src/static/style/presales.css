@@ -16,7 +16,7 @@ body {
     display: grid;
     gap: 1px;
     height: 100vh;
-    grid-template-ROWS: 200px auto;
+    grid-template-ROWS: auto 1fr;
     margin-left: 20px;
     margin-top: 20px;
 }

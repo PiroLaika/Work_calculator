@@ -1,7 +1,6 @@
 from fastapi import FastAPI
-from starlette.requests import Request
-from starlette.responses import RedirectResponse
 from fastapi.staticfiles import StaticFiles
+from fastapi.middleware.cors import CORSMiddleware
 
 from src.users.router import router as router_users
 from src.pages.router import router as router_pages
@@ -18,11 +17,19 @@ from src.equipment_block.types.router import router as router_types
 from src.equipment_block.type_groups.router import router as router_type_groups
 from src.equipment_block.propertys.router import router as router_propertys
 from src.equipment_block.type_propertys.router import router as router_type_propertys
+
 app = FastAPI()
 
 app.mount('/static', StaticFiles(directory='src/static'), 'static')
 
-
+# Настройка CORS
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=["http://127.0.0.1:5500"],  # Разрешенные origins
+    allow_credentials=True,
+    allow_methods=["*"],  # Разрешенные методы (GET, POST и т.д.)
+    allow_headers=["*"],  # Разрешенные заголовки
+)
 
 
 

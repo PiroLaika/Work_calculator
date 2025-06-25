@@ -13,57 +13,63 @@
 
     <div class="container">
         <!-- Шапка -->
-        <div class="dropdown-container">
-            <select id="presalesDropdown">
-                <option value="" disabled selected>Выберите расчет</option>
-            </select>
-            <button id="addPresaleBtn" class="add-btn">+</button>
-        </div>
-        <!-- Описание расчета -->
-        <div id="detailsContainer" class="details-container" style="display: none;">
-            <div class="details-header">
-                <h2>Детали расчета: <span id="calculationName"></span></h2>
-                <p id="calculationDescription"></p>
+        <div class="presale-header">
+            <div class="dropdown-container">
+                <select id="presalesDropdown">
+                    <option value="" disabled selected>Выберите расчет</option>
+                </select>
+                <button id="addPresaleBtn" class="add-btn">+</button>
             </div>
-            <!-- Шкафы расчета -->
-            <h3>Шкафы:</h3>
-            <div class="case-buttons" id="caseButtonsContainer">
-                <button id="addCaseBtn" class="add-btn add-case-btn">+</button>
+            <!-- Описание расчета -->
+            <div id="detailsContainer" class="details-container" style="display: none;">
+                <div class="details-header">
+                    <h2>Детали расчета: <span id="calculationName"></span></h2>
+                    <p id="calculationDescription"></p>
+                </div>
+                <!-- Шкафы расчета -->
+                <h3>Шкафы:</h3>
+                <div class="case-buttons" id="caseButtonsContainer">
+                    <button id="addCaseBtn" class="add-btn add-case-btn">+</button>
+                </div>
+
             </div>
-
         </div>
-
         <!-- Таблица -->
-        <div class="grid-table">
+        <div id="caseTable" class="caseTable">
+
             <!-- Заголовки таблицы -->
-            <div class="header">ID</div>
-            <div class="header">Товар</div>
-            <div class="header">Количество</div>
-            <div class="header">Сумма</div>
-
+            <div id="caseTableHeader" class="caseTableHeader">                
+                <div class="header">ID</div>
+                <div class="header">Товар</div>
+                <div class="header">Количество</div>
+                <div class="header">Сумма</div>
+            </div>
+            
             <!-- Данные таблицы -->
-            <div>1001</div>
-            <div>Ноутбук</div>
-            <div>45</div>
-            <div>$21,600</div>
+            <div id="caseTableBody" class="caseTableBody">
+                <div>1001</div>
+                <div>Ноутбук</div>
+                <div>45</div>
+                <div>$21,600</div>
 
-            <div>1002</div>
-            <div>Смартфон</div>
-            <div>89</div>
-            <div>$26,700</div>
+                <div>1002</div>
+                <div>Смартфон</div>
+                <div>89</div>
+                <div>$26,700</div>
 
-            <div class="highlight">1003</div>
-            <div class="highlight">Планшет</div>
-            <div class="highlight">32</div>
-            <div class="highlight">$9,600</div>
+                <div class="highlight">1003</div>
+                <div class="highlight">Планшет</div>
+                <div class="highlight">32</div>
+                <div class="highlight">$9,600</div>
 
-            <div>1004</div>
-            <div>Наушники</div>
-            <div>120</div>
-            <div>$840</div>
+                <div>1004</div>
+                <div>Наушники</div>
+                <div>120</div>
+                <div>$840</div>
+            </div>
         </div>
     </div>
-    
+
     <div class="modal_box">
         <!-- Модальное окно для добавления нового расчета -->
         <div id="addPresaleModal" class="modal">
