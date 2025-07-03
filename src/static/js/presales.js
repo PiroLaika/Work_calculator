@@ -588,187 +588,126 @@ document.addEventListener('DOMContentLoaded', function () {
                 const tag1Row = document.createElement('div');
                 tag1Row.className = 'tag1-row';
                 tag1Row.dataset.tag1Id = tag1.id;
-                tag1Row.innerHTML = `                
-                <div>
-                    <p>
-                    <span class="tag1-toggle">▶</span>
+                tag1Row.innerHTML = `
+                    <span class="tag1-toggle">▼</span>
                     ${tag1.pos_name || ''}${tag1.description ? ` - ${tag1.description}` : ''}
-                    </p>
-                </div>                
                 `;
                 caseTableBody.appendChild(tag1Row);
-            });
-
-            // Строка добавления Tag1 (всегда видимая)
-            const addRow = document.createElement('tr');
-            addRow.id = 'addTag1Row';
-            addRow.className = 'add-row';
-            addRow.onclick = () => {
-                document.getElementById('addTag1Modal').style.display = 'block';
-            };
-            addRow.innerHTML = '<td colspan="3">+ Добавить новую зону 1</td>';
-            caseTableBody.appendChild(addRow);
-
-            caseTable.style.display = 'block';
-        } else {
-            // Пустая таблица
-            caseTableBody.innerHTML = `
-            <tr class="empty-row"><td colspan="3">Нет данных о компонентах</td></tr>`;
-            const addRow = document.createElement('tr');
-            addRow.id = 'addTag1Row';
-            addRow.className = 'add-row';
-            addRow.onclick = () => {
-                document.getElementById('addTag1Modal').style.display = 'block';
-            };
-            addRow.innerHTML = '<td colspan="3">+ Добавить новую зону 1</td>';
-            caseTableBody.appendChild(addRow);
-            caseTable.style.display = 'block';
-        }
-    }
-
-    /*  
-    function displayCaseTable(caseItem) {
-        currentCaseName.textContent = caseItem.short_name;
-        caseTableBody.innerHTML = '';
-
-        if (caseItem.tag1s && caseItem.tag1s.length > 0) {
-            caseItem.tag1s.forEach(tag1 => {
-                // Создаем строку Tag1
-                const tag1Row = document.createElement('tr');
-                tag1Row.className = 'tag1-row';
-                tag1Row.dataset.tag1Id = tag1.id;
-                tag1Row.innerHTML = `
-                <td>${tag1.id}</td>
-                <td>
-                    <span class="tag1-toggle">▶</span>
-                    ${tag1.pos_name || ''}${tag1.description ? ` - ${tag1.description}` : ''}
-                </td>                
-                <td>${tag1.description || '—'}</td>`;
-                caseTableBody.appendChild(tag1Row);
-
-
 
                 // Создаем строки Tag2 (скрытые)
                 if (tag1.tag2s && tag1.tag2s.length > 0) {
                     tag1.tag2s.forEach(tag2 => {
-                        const tag2Row = document.createElement('tr');
+                        const tag2Row = document.createElement('div');
                         tag2Row.className = 'tag2-row';
                         tag2Row.dataset.tag1Id = tag1.id;
-                        tag2Row.dataset.tag2Id = tag2.id;  // Важно для обработки кликов
-                        tag2Row.style.display = 'none';
+                        tag2Row.style.display = 'block';
                         tag2Row.innerHTML = `
-                        <td>${tag2.id}</td>
-                        <td>
-                            <span class="tag2-toggle">▶</span>
+                            <span class="tag2-toggle">▼</span>
                             ${tag2.pos_name || ''}${tag2.description ? ` - ${tag2.description}` : ''}
-                        </td>  
-                        <td>${tag2.description || '—'}</td>`;
-                        caseTableBody.appendChild(tag2Row);
+                        `;
+                        tag1Row.appendChild(tag2Row);
 
                         // Создаем строки Set (скрытые)
                         if (tag2.sets && tag2.sets.length > 0) {
                             tag2.sets.forEach(set => {
-                                const setRow = document.createElement('tr');
+                                const setRow = document.createElement('div');
                                 setRow.className = 'set-row';
                                 setRow.dataset.tag2Id = tag2.id;
-                                setRow.style.display = 'none';
+                                setRow.style.display = 'block';
                                 setRow.innerHTML = `
-                                <td>${set.id}</td>
-                                <td>
-                                    <span class="set-toggle">▶</span>
+                                    <span class="set-toggle">▼</span>
                                     ${set.pos_name || ''}${set.name ? ` - ${set.name}` : ''}
-                                </td>  
-                                <td>${set.name || '—'}</td>`;
-                                caseTableBody.appendChild(setRow);
+                                `;
+                                tag2Row.appendChild(setRow);
 
                                 // Создаем строки Set_equipment (скрытые)
                                 if (set.set_equipments && set.set_equipments.length > 0) {
                                     set.set_equipments.forEach(set_equipment => {
-                                        const setEquipmentRow = document.createElement('tr');
+                                        const setEquipmentRow = document.createElement('div');
                                         setEquipmentRow.className = 'set_equipment-row';
                                         setEquipmentRow.dataset.setId = set.id;
-                                        setEquipmentRow.style.display = 'none';
+                                        setEquipmentRow.style.display = 'block';
                                         setEquipmentRow.innerHTML = `
-                                            <td>${set_equipment.id}</td>
-                                            <td>                                                
                                                 ${set_equipment.pos_name || ''}${set_equipment.name ? ` - ${set.name}` : ''}
-                                            </td>  
-                                            <td>${set.name || '—'}</td>`;
-                                        caseTableBody.appendChild(setRow);
+                                            `;
+                                        setRow.appendChild(setEquipmentRow);
                                     });
                                 }
 
-                                // Строка добавления Set (скрытая)
-                                const addRowSet = document.createElement('tr');
-                                addRowSet.className = 'set-add-row';
-                                addRowSet.dataset.tag2Id = tag2.id;
-                                addRowSet.style.display = 'none';
-                                addRowSet.onclick = (e) => {
+                                // Строка добавления Set_equipment (скрытая)
+                                const addRowSetEq = document.createElement('div');
+                                addRowSetEq.className = 'set_eq-add-row';
+                                addRowSetEq.dataset.tag2Id = set.id;
+                                addRowSetEq.style.display = 'block';
+                                addRowSetEq.onclick = (e) => {
                                     e.stopPropagation();
-                                    document.getElementById('addSetModal').style.display = 'block';
-                                    currentTag2Id = tag2.id;
+                                    document.getElementById('addSetEqModal').style.display = 'block';
+                                    currentSetId = set.id;
                                 };
-                                addRowSet.innerHTML = '<td colspan="3">+ Добавить новую сборку</td>';
-                                caseTableBody.appendChild(addRowSet);
+                                addRowSet.innerHTML = '+ Добавить новое оборудование';
+                                setRow.appendChild(addRowSetEq);
 
                             });
                         }
 
                         // Строка добавления Set (скрытая)
-                        const addRowSet = document.createElement('tr');
+                        const addRowSet = document.createElement('div');
                         addRowSet.className = 'set-add-row';
                         addRowSet.dataset.tag2Id = tag2.id;
-                        addRowSet.style.display = 'none';
+                        addRowSet.style.display = 'block';
                         addRowSet.onclick = (e) => {
                             e.stopPropagation();
                             document.getElementById('addSetModal').style.display = 'block';
                             currentTag2Id = tag2.id;
                         };
-                        addRowSet.innerHTML = '<td colspan="3">+ Добавить новую сборку</td>';
-                        caseTableBody.appendChild(addRowSet);
+                        addRowSet.innerHTML = '+ Добавить новую сборку';
+                        tag2Row.appendChild(addRowSet);
                     });
                 }
 
                 // Строка добавления Tag2 (скрытая)
-                const addRowTag2 = document.createElement('tr');
+                const addRowTag2 = document.createElement('div');
                 addRowTag2.className = 'tag2-add-row';
                 addRowTag2.dataset.tag1Id = tag1.id;
-                addRowTag2.style.display = 'none';
+                addRowTag2.style.display = 'block';
                 addRowTag2.onclick = (e) => {
                     e.stopPropagation();
                     document.getElementById('addTag2Modal').style.display = 'block';
                     currentTag1Id = tag1.id;
                 };
-                addRowTag2.innerHTML = '<td colspan="3">+ Добавить новую зону 2</td>';
-                caseTableBody.appendChild(addRowTag2);
+                addRowTag2.innerHTML = '+ Добавить новую зону 2';
+                tag1Row.appendChild(addRowTag2);
             });
 
+
             // Строка добавления Tag1 (всегда видимая)
-            const addRow = document.createElement('tr');
+            const addRow = document.createElement('div');
             addRow.id = 'addTag1Row';
-            addRow.className = 'add-row';
+            addRow.className = 'tag1-add-row';
             addRow.onclick = () => {
                 document.getElementById('addTag1Modal').style.display = 'block';
             };
-            addRow.innerHTML = '<td colspan="3">+ Добавить новую зону 1</td>';
+            addRow.innerHTML = '+ Добавить новую зону 1';
             caseTableBody.appendChild(addRow);
 
             caseTable.style.display = 'block';
         } else {
             // Пустая таблица
             caseTableBody.innerHTML = `
-            <tr class="empty-row"><td colspan="3">Нет данных о компонентах</td></tr>`;
-            const addRow = document.createElement('tr');
+            <div class="empty-row">Нет данных о компонентах</div>`;
+            const addRow = document.createElement('div');
             addRow.id = 'addTag1Row';
-            addRow.className = 'add-row';
+            addRow.className = 'tag1-add-row';
             addRow.onclick = () => {
                 document.getElementById('addTag1Modal').style.display = 'block';
             };
-            addRow.innerHTML = '<td colspan="3">+ Добавить новую зону 1</td>';
+            addRow.innerHTML = '+ Добавить новую зону 1';
             caseTableBody.appendChild(addRow);
+
             caseTable.style.display = 'block';
         }
     }
+
 
     function showDetailsError(error) {
         detailsContainer.style.display = 'block';
@@ -779,5 +718,5 @@ document.addEventListener('DOMContentLoaded', function () {
         // Добавляем кнопку "+" в конец
         caseButtonsContainer.appendChild(addCaseBtn);
     }
-    */
+
 });

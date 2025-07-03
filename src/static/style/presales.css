@@ -204,3 +204,163 @@ select {
 .add-tag1:hover {
     background-color: #ccefff;
 }
+
+/* Таблица */
+.caseTableHeader,
+.caseTableBod,
+.equipment {
+    display: grid;
+    /* Обновлённая сетка с правильным количеством колонок */
+    grid-template-columns:
+        40px
+        /* 1. № */
+        140px
+        /* 2. Поз. обозначение */
+        200px
+        /* 3. Описание */
+        repeat(7, 40px)
+        /* 4-10. I/O PLC (7 подзаголовков) */
+        repeat(5, 40px)
+        /* 11-15. Параметры электропитания (5 подзаголовков) */
+        120px
+        /* 16. Тип */
+        100px
+        /* 17. Артикул */
+        150px
+        /* 18. Название */
+        150px
+        /* 19. Производитель */
+        100px
+        /* 20. Количество */
+        80px
+        /* 21. Ед. изм. */
+        150px;
+    /* 22. Примечание */
+}
+
+.caseTableHeader {
+    grid-template-rows: auto auto;
+}
+
+/* Основные заголовки первого уровня */
+.caseTableHeader>.header {
+    grid-row: 1 / 3;
+    background-color: #f0f0f0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+
+/* I/O PLC - занимает 7 колонок (с 4 по 10) */
+.header-group-IO {
+    text-align: center;
+    grid-column: 4 / 11;
+    grid-row: 1 / 3;
+    background-color: #f0f0f0;
+    display: grid;
+    grid-template-columns: repeat(7, 1fr);
+    align-items: center;
+    justify-content: center;
+
+}
+
+/* Параметры электропитания - занимает 5 колонок (с 11 по 15) */
+.header-group-IU {
+    text-align: center;
+    grid-column: 11 / 16;
+    grid-row: 1 / 3;
+    background-color: #f0f0f0;
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+}
+
+/* Вложенные заголовки сигналы (первый уровень) */
+.header-top-IO {
+    text-align: center;
+    grid-column: 1 / 8;
+    grid-row: 1;
+}
+
+/* Вложенные заголовки параметры (первый уровень) */
+.header-top-IU {
+    text-align: center;
+    grid-column: 1 / 6;
+    grid-row: 1;
+}
+
+/* Вложенные заголовки (второй уровень) */
+.header-sub {
+    align-self: end;
+    grid-row: 2;
+    font-weight: normal;
+    font-size: 0.9em;
+    padding: 3px;
+}
+
+/* Основные ячейки таблицы*/
+.cell {
+    background-color: #ffffff;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+
+
+/* Рамка ячеек*/
+.cell,
+.header,
+.tag1-row,
+.tag1-add-row,
+.tag2-add-row,
+.set-add-row {
+    border: solid;
+    border-color: black;
+    border-width: 1px;
+}
+
+
+
+/* Позиционирование простых заголовков */
+.caseTableHeader>.header:nth-child(1),
+.num {
+    grid-column: 1;
+}
+
+.caseTableHeader>.header:nth-child(2),
+.pos {
+    grid-column: 2;
+}
+
+.caseTableHeader>.header:nth-child(3) {
+    grid-column: 3;
+}
+
+.caseTableHeader>.header:nth-child(6) {
+    grid-column: 16;
+}
+
+.caseTableHeader>.header:nth-child(7) {
+    grid-column: 17;
+}
+
+.caseTableHeader>.header:nth-child(8) {
+    grid-column: 18;
+}
+
+.caseTableHeader>.header:nth-child(9) {
+    grid-column: 19;
+}
+
+.caseTableHeader>.header:nth-child(10) {
+    grid-column: 20;
+}
+
+.caseTableHeader>.header:nth-child(11) {
+    grid-column: 21;
+}
+
+.caseTableHeader>.header:nth-child(12) {
+    grid-column: 22;
+}

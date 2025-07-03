@@ -38,34 +38,67 @@
         <div id="caseTable" class="caseTable">
 
             <!-- Заголовки таблицы -->
-            <div id="caseTableHeader" class="caseTableHeader">                
-                <div class="header">ID</div>
-                <div class="header">Товар</div>
-                <div class="header">Количество</div>
-                <div class="header">Сумма</div>
+            <div id="caseTableHeader" class="caseTableHeader">
+                <div class="header">№</div>
+                <div class="header">Поз. обозначение</div>
+                <div class="header">Описание</div>
+
+                <div class="header-group-IO">
+                    <div class="header header-top-IO">I/O PLC</div>
+                    <div class="header header-sub">I</div>
+                    <div class="header header-sub">Q</div>
+                    <div class="header header-sub">AI</div>
+                    <div class="header header-sub">AO</div>
+                    <div class="header header-sub">AIR</div>
+                    <div class="header header-sub">RTD</div>
+                    <div class="header header-sub">WT</div>
+                </div>
+
+                <div class="header-group-IU">
+                    <div class="header header-top-IU">Параметры электропитания</div>
+                    <div class="header header-sub">AC/DC</div>
+                    <div class="header header-sub">I,A</div>
+                    <div class="header header-sub">U,В</div>
+                    <div class="header header-sub">P,кВт</div>
+                    <div class="header header-sub">∆/Y</div>
+
+                </div>
+                <div class="header">Тип</div>
+                <div class="header">Артикул</div>
+                <div class="header">Название</div>
+                <div class="header">Производитель</div>
+                <div class="header">Кол-во</div>
+                <div class="header">Ед. изм.</div>
+                <div class="header">Примечание</div>
             </div>
-            
+
             <!-- Данные таблицы -->
             <div id="caseTableBody" class="caseTableBody">
-                <div>1001</div>
-                <div>Ноутбук</div>
-                <div>45</div>
-                <div>$21,600</div>
+                <div class="equipment">
+                    <div class="cell num">1</div>
+                    <div class="cell pos">T01.LT01</div>
+                    <div class="cell header">Датчик уровня</div>
+                    <div class="cell">1</div>
+                    <div class="cell"></div>
+                    <div class="cell"></div>
+                    <div class="cell"></div>
+                    <div class="cell"></div>
+                    <div class="cell"></div>
+                    <div class="cell"></div>
+                    <div class="cell">DC</div>
+                    <div class="cell"></div>
+                    <div class="cell"></div>
+                    <div class="cell"></div>
+                    <div class="cell"></div>
+                    <div class="cell">Датчик</div>
+                    <div class="cell">012345</div>
+                    <div class="cell">Датчик уровня QWERTY</div>
+                    <div class="cell">OOO "Датчик"</div>
+                    <div class="cell">1</div>
+                    <div class="cell">шт.</div>
+                    <div class="cell"></div>
+                </div>
 
-                <div>1002</div>
-                <div>Смартфон</div>
-                <div>89</div>
-                <div>$26,700</div>
-
-                <div class="highlight">1003</div>
-                <div class="highlight">Планшет</div>
-                <div class="highlight">32</div>
-                <div class="highlight">$9,600</div>
-
-                <div>1004</div>
-                <div>Наушники</div>
-                <div>120</div>
-                <div>$840</div>
             </div>
         </div>
     </div>
