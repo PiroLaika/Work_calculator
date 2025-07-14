@@ -20,6 +20,9 @@ body {
     margin-left: 20px;
     margin-top: 20px;
 }
+.caseTable {
+display: none;
+}
 
 /* Стили для dropdown */
 .dropdown-container {
@@ -306,19 +309,59 @@ select {
     justify-content: center;
 }
 
+/* Отступы слева в таблице*/
+.tag2-row-text,
+.tag2-add-row-text {
+    padding-left: 20px;
+}
 
+.set-row-text,
+.set-add-row-text {
+    padding-left: 40px;
+}
+
+.set-equipment-add-row {
+    padding-left: 60px;
+}
 
 /* Рамка ячеек*/
+.caseTableHeader,
+.caseTableBody {
+    border: 1px solid #000000;
+}
+
+.caseTableBody {
+    border-left: 1px solid #000000;
+    border-right: 1px solid #000000;
+    border-bottom: 1px solid #000000;
+}
+
+.header-full:not(:first-child),
+.header-group-IU .header-sub:nth-child(n+3),
+.header-group-IO .header-sub:nth-child(n+3),
+.header-group-IU,
+.header-group-IO {
+    border-left: 1px solid #000000;
+}
+
+.header-sub {
+    border-top: 1px solid #000000;
+}
+
 .cell,
-.header,
 .tag1-row,
+.tag2-row,
+.set-row,
+.set-equipment-row,
 .tag1-add-row,
 .tag2-add-row,
-.set-add-row {
-    border: solid;
-    border-color: black;
-    border-width: 1px;
+.set-add-row,
+.set-equipment-add-row {
+    border: 1px solid #000000;
 }
+
+
+
 
 
 
