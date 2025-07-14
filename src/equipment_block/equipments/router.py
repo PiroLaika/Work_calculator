@@ -11,6 +11,11 @@ async def get_all_basic_equipments() -> list[SEquipmentBasicResponse]:
     equipments = await EquipmentsDAO.find_basic_equipments()
     return equipments
 
+@router.get("/list_full/", summary="Получить все оборудование")
+async def get_all_basic_equipments():# -> list[SEquipmentBasicResponse]:
+    equipments = await EquipmentsDAO.find_full_data()
+    return equipments
+
 # @router.get("/get/{presale_id}/", summary="Получить полный расчет по id")
 # async def get_presale(presale_id:int) -> SPreSaleFullResponse | None:
 #     presale = await PreSalesDAO.find_full_data(presale_id=presale_id)

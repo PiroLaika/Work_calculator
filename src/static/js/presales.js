@@ -60,7 +60,7 @@ document.addEventListener('DOMContentLoaded', function () {
     const addSetEquipmentModal = document.getElementById('addSetEquipmentModal');
     const closeSetEquipmentModal = document.querySelector('.close-set-equipment-modal');
     const addSetEquipmentBtn = document.getElementById('addEquipmentBtn');
-
+    const setEquipmentTableContainer = document.getElementById('set-equipment-table-container');
 
     // Загружаем список расчетов при загрузке страницы
     loadPresalesList();
@@ -379,10 +379,72 @@ document.addEventListener('DOMContentLoaded', function () {
 
     // Обработчики для модального окна добавления Equipment в Set
 
-    
+
     closeSetEquipmentModal.addEventListener('click', function () {
         addSetEquipmentModal.style.display = 'none';
     });
+
+    function initEquipmentTables() {
+        document.querySelectorAll('.equipment-grid-table').forEach(table => {
+            const container = table.closest('.equipment-grid-container');
+            const loadingEl = container.querySelector('.loading');
+            const errorEl = container.querySelector('.error');
+            const modal = table.closest('.modal');
+
+            // Загрузка данных
+            function loadData() {
+                loadingEl.style.display = 'block';
+                errorEl.style.display = 'none';
+
+                // Очищаем старые данные (кроме заголовков)
+                const headers = table.querySelectorAll('.grid-header');
+                table.innerHTML = '';
+                headers.forEach(h => table.appendChild(h));
+
+                fetch('http://127.0.0.1:8000/equipment/list_full/')
+                    .then(response => response.json())
+                    .then(data => {
+                        loadingEl.style.display = 'none';
+
+                        data.forEach(item => {
+                            const row = document.createElement('div');
+                            row.className = 'grid-row';
+                            row.dataset.id = item.id;
+
+                            row.innerHTML = `
+                            <div class="grid-cell">${item.id}</div>
+                            <div class="grid-cell">${item.art || ''}</div>
+                            <div class="grid-cell">${item.company?.short_name || ''}</div>
+                            <div class="grid-cell">${item.name || ''}</div>
+                            <div class="grid-cell">${item.unit?.short_name || ''}</div>
+                        `;
+
+                            row.addEventListener('click', function () {
+                                table.querySelectorAll('.grid-row').forEach(r => {
+                                    r.classList.remove('selected');
+                                });
+                                this.classList.add('selected');
+                                modal.dataset.selectedId = item.id;
+                            });
+
+                            table.appendChild(row);
+                        });
+                    })
+                    .catch(error => {
+                        loadingEl.style.display = 'none';
+                        errorEl.style.display = 'block';
+                        errorEl.textContent = 'Ошибка загрузки: ' + error.message;
+                    });
+            }
+
+            // Загружаем данные при открытии модального окна
+            modal.querySelector('.modal-title').addEventListener('click', loadData);
+
+            // Или при клике на кнопку открытия модалки:
+            // document.querySelector('[data-target="#addSetEquipmentModal"]').addEventListener('click', loadData);
+        });
+    }
+    
     /*
 
     addSetEquipmentBtn.addEventListener('click', async function () {

@@ -1,164 +1,137 @@
 <!DOCTYPE html>
 <html lang="ru">
-
 <head>
-    <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>Таблица с двойным уровнем заголовков на CSS Grid</title>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Таблица оборудования</title>
     <style>
-        .table {
-            display: grid;
-            grid-template-columns: 150px repeat(3, 100px);
-            /* 4 столбца: 1-й - имя, 3 остальных - данные */
-            grid-template-rows: auto auto 1fr;
-            border: 1px solid #333;
-            width: max-content;
+        body {
             font-family: Arial, sans-serif;
+            margin: 20px;
         }
-
-        /* Верхний уровень заголовков */
-        .header-top {
-            background: #ddd;
-            border: 1px solid #333;
-            text-align: center;
-            font-weight: bold;
-
-        }
-
-        /* Второй уровень заголовков */
-        .header-sub {
-            background: #f5f5f5;
-            border: 1px solid #333;
-            text-align: center;
-            font-weight: normal;
-            padding: 6px;
-        }
-
-        /* Обычные ячейки */
-        .cell {
-            border: 1px solid #333;
-            padding: 6px;
-            text-align: center;
-        }
-
-        /* Расположение заголовков по сетке */
-        .header-name {
-            grid-column: 1 / 2;
-            grid-row: 1 / 3;
-            /* занимает 2 строки */
-            background: #ccc;
-            font-weight: bold;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-        }
-
-        .header-group1 {
+        
+        .grid-table {
             display: grid;
-            grid-column: 2 / 4;
-            /* охватывает 2 столбца */
-            grid-row: 1 / 3;
+            grid-template-columns: 80px 100px 80px 1fr 60px;
+            gap: 1px;
+            background-color: #ddd;
+            border: 1px solid #ddd;
+            margin-top: 20px;
         }
-
-        .header-group2 {
-            grid-column: 4 / 5;
-            grid-row: 1 / 2;
+        
+        .grid-header {
+            background-color: #f2f2f2;
+            padding: 12px 15px;
+            font-weight: bold;
+            text-align: left;
+            position: sticky;
+            top: 0;
         }
-
-        .top {
-
-            grid-column: 1 / 3;
-            grid-row: 1 / 2;
+        
+        .grid-cell {
+            background-color: white;
+            padding: 10px 15px;
+            word-break: break-word;
         }
-
-        .header-sub1 {
-
-            grid-column: 1 / 2;
-            grid-row: 2 / 3;
+        
+        .loading {
+            padding: 20px;
+            text-align: center;
+            font-style: italic;
+            color: #666;
         }
-
-        .header-sub2 {
-            grid-column: 2 / 3;
-            grid-row: 2 / 3;
+        
+        .error {
+            padding: 20px;
+            text-align: center;
+            color: red;
         }
-
-        .header-sub3 {
-            grid-column: 4 / 5;
-            grid-row: 2 / 3;
-        }
-
-        /* Пример данных, начиная с 3-й строки */
-        .row1-name {
-            grid-column: 1 / 2;
-            grid-row: 3 / 4;
-        }
-
-        .row1-col1 {
-            grid-column: 2 / 3;
-            grid-row: 3 / 4;
-        }
-
-        .row1-col2 {
-            grid-column: 3 / 4;
-            grid-row: 3 / 4;
-        }
-
-        .row1-col3 {
-            grid-column: 4 / 5;
-            grid-row: 3 / 4;
-        }
-
-        .row2-name {
-            grid-column: 1 / 2;
-            grid-row: 4 / 5;
-        }
-
-        .row2-col1 {
-            grid-column: 2 / 3;
-            grid-row: 4 / 5;
-        }
-
-        .row2-col2 {
-            grid-column: 3 / 4;
-            grid-row: 4 / 5;
-        }
-
-        .row2-col3 {
-            grid-column: 4 / 5;
-            grid-row: 4 / 5;
+        
+        @media (max-width: 768px) {
+            .grid-table {
+                grid-template-columns: 1fr 1fr;
+            }
+            
+            .grid-header:nth-child(n+3) {
+                display: none;
+            }
+            
+            .grid-cell:nth-child(n+3) {
+                grid-column: span 1;
+            }
         }
     </style>
 </head>
-
 <body>
+    <h1>Список оборудования</h1>
+    <div id="loading" class="loading">Загрузка данных...</div>
+    <div id="error" class="error" style="display: none;"></div>
+    <div id="table-container"></div>
 
-    <div class="table" role="table" aria-label="Пример таблицы с двойным уровнем заголовков">
-        <!-- Верхний уровень заголовков -->
-        <div class="header-name" role="columnheader" aria-rowspan="2">Имя</div>
-        <div class="header-top header-group1" role="columnheader" colspan="2">
-            <div class="top" role="columnheader">Группа 1</div>
-            <div class="header-sub header-sub1" role="columnheader">Параметр 1</div>
-            <div class="header-sub header-sub2" role="columnheader">Параметр 2</div>
-
-        </div>
-        <div class="header-top header-group2" role="columnheader">Группа 2</div>
-
-        <!-- Второй уровень заголовков -->
-
-        <div class="header-sub header-sub3" role="columnheader">Параметр 3</div>
-
-        <!-- Данные -->
-        <div class="cell row1-name" role="rowheader">Иван</div>
-        <div class="cell row1-col1">10</div>
-        <div class="cell row1-col2">20</div>
-        <div class="cell row1-col3">30</div>
-
-        <div class="cell row2-name" role="rowheader">Мария</div>
-        <div class="cell row2-col1">15</div>
-        <div class="cell row2-col2">25</div>
-        <div class="cell row2-col3">35</div>
-    </div>
-
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            const loadingElement = document.getElementById('loading');
+            const errorElement = document.getElementById('error');
+            const tableContainer = document.getElementById('table-container');
+            
+            fetch('http://127.0.0.1:8000/equipment/list_full/')
+                .then(response => {
+                    if (!response.ok) {
+                        throw new Error('Ошибка сети: ' + response.status);
+                    }
+                    return response.json();
+                })
+                .then(data => {
+                    loadingElement.style.display = 'none';
+                    
+                    if (!Array.isArray(data)) {
+                        throw new Error('Ожидался массив данных');
+                    }
+                    
+                    if (data.length === 0) {
+                        tableContainer.innerHTML = '<p>Нет данных для отображения</p>';
+                        return;
+                    }
+                    
+                    // Создаем таблицу
+                    const table = document.createElement('div');
+                    table.className = 'grid-table';
+                    
+                    // Добавляем заголовки
+                    table.innerHTML = `
+                        <div class="grid-header">ID</div>
+                        <div class="grid-header">Артикул</div>
+                        <div class="grid-header">Произв.</div>
+                        <div class="grid-header">Наименование</div>
+                        <div class="grid-header">Ед.</div>
+                    `;
+                    
+                    // Добавляем строки с данными
+                    data.forEach(item => {
+                        // Преобразуем все значения в строки и обрабатываем вложенные объекты
+                        const companyName = item.company ? String(item.company.short_name) : '';
+                        const unitName = item.unit ? String(item.unit.short_name) : '';
+                        
+                        const row = `
+                            <div class="grid-cell">${String(item.id)}</div>
+                            <div class="grid-cell">${String(item.art)}</div>
+                            <div class="grid-cell">${companyName}</div>
+                            <div class="grid-cell">${String(item.name)}</div>
+                            <div class="grid-cell">${unitName}</div>
+                        `;
+                        
+                        table.innerHTML += row;
+                    });
+                    
+                    tableContainer.appendChild(table);
+                })
+                .catch(error => {
+                    loadingElement.style.display = 'none';
+                    errorElement.style.display = 'block';
+                    errorElement.textContent = 'Ошибка при загрузке данных: ' + error.message;
+                    console.error('Ошибка:', error);
+                });
+        });
+    </script>
 </body>
-
 </html>

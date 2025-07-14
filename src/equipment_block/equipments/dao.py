@@ -1,5 +1,5 @@
 from sqlalchemy import select
-from sqlalchemy.orm import load_only, selectinload
+from sqlalchemy.orm import load_only, selectinload, joinedload
 
 from src.dao.base import BaseDAO
 from src.database import async_session_maker
@@ -23,27 +23,25 @@ class EquipmentsDAO(BaseDAO):
                 for row in result_dao
             ]
             return result_s
-    '''   
+   
+    
     @classmethod
-    async def find_full_data(cls, presale_id: int) -> SequipmentFullResponse | None:
+    async def find_full_data(cls) : #-> SequipmentFullResponse | None:
         async with async_session_maker() as session:
             query = (
                 select(cls.model)
-                .options(
-                    selectinload(cls.model.cases)
-                    .selectinload(Case.tag1s)
-                    .selectinload(Tag1.tag2s)
-                    .selectinload(Tag2.eq_sets)
-                )
-                .filter(cls.model.id == presale_id)
+                .options(selectinload(cls.model.company))
+                .options(selectinload(cls.model.unit))                
             )
             result = await session.execute(query)
-            result_dao = result.scalar_one_or_none()
+            result_dao = result.scalars().all()
 
+            return result_dao
+        
             if not result_dao:
                 return None
             result_s = SequipmentFullResponse.model_validate(
                 result_dao, from_attributes=True
             )
             return result_s
-    ''' 
+    

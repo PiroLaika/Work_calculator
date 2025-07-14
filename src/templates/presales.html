@@ -198,23 +198,32 @@
         </div>
 
         <!-- Модальное окно для добавления equipment в set -->
-        <div id="addEquipmentSetModal" class="modal">
+        <div id="addSetEquipmentModal" class="modal">
             <div class="modal-content">
                 <div class="modal-header">
                     <h2 class="modal-title">Добавить оборудование в сборку</h2>
                     <span class="close-set-equipment-modal">&times;</span>
                 </div>
                 <div class="modal-body">
-                    <div class="form-group">
+                    <!-- Готовая таблица в HTML -->
+                    <div class="equipment-grid-container">
+                        <div class="loading">Загрузка данных...</div>
+                        <div class="error" style="display: none;"></div>
 
-                    </div>
-                    <div class="form-group">
+                        <div class="equipment-grid-table">
+                            <!-- Заголовки -->
+                            <div class="grid-header">ID</div>
+                            <div class="grid-header">Артикул</div>
+                            <div class="grid-header">Производитель</div>
+                            <div class="grid-header">Наименование</div>
+                            <div class="grid-header">Ед.</div>
 
+                            <!-- Строки данных будут добавлены через JS -->
+                        </div>
                     </div>
                 </div>
                 <div class="modal-footer">
-                    <button id="cancelSetBtn" class="btn btn-secondary">Отмена</button>
-                    <button id="submitSetBtn" class="btn btn-primary">Подтвердить</button>
+
                 </div>
             </div>
         </div>
