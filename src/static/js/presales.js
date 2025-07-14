@@ -56,11 +56,10 @@ document.addEventListener('DOMContentLoaded', function () {
     const set_nameInput = document.getElementById('set_name');
 
     // Элементы модального окна добавления Equipment в Set
-    const addEquipmentRow = document.getElementById('addEquipmentRow');
-    const addEquipmentModal = document.getElementById('addEquipmentModal');
-    const closeEquipmentModal = document.querySelector('.close-equipment-modal');
-    const cancelEquipmentBtn = document.getElementById('cancelEquipmentBtn');
-    const submitEquipmentBtn = document.getElementById('submitEquipmentBtn');
+    const addSetEquipmentRow = document.getElementById('addSetEquipmentRow');
+    const addSetEquipmentModal = document.getElementById('addSetEquipmentModal');
+    const closeSetEquipmentModal = document.querySelector('.close-set-equipment-modal');
+    const addSetEquipmentBtn = document.getElementById('addEquipmentBtn');
 
 
     // Загружаем список расчетов при загрузке страницы
@@ -378,8 +377,61 @@ document.addEventListener('DOMContentLoaded', function () {
         }
     });
 
+    // Обработчики для модального окна добавления Equipment в Set
 
+    
+    closeSetEquipmentModal.addEventListener('click', function () {
+        addSetEquipmentModal.style.display = 'none';
+    });
+    /*
 
+    addSetEquipmentBtn.addEventListener('click', async function () {
+
+        // Используем сохранённый currentSetId
+        if (!currentSetId) {
+            alert('Не выбран родительский компонент (set)');
+            return;
+        }
+
+        try {
+            const response = await fetch('http://127.0.0.1:8000/set/add/', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                },
+                body: JSON.stringify({
+                    pos_name: posNameSet,
+                    name: nameSet,
+                    tag2_id: parseInt(currentTag2Id) // Используем сохранённый ID
+                })
+            });
+
+            if (!response.ok) {
+                throw new Error(`Ошибка HTTP: ${response.status}`);
+            }
+
+            const data = await response.json();
+            console.log('Новая сборка добавлена:', data);
+
+            // Закрываем модальное окно
+            addSetModal.style.display = 'none';
+
+            // Очищаем поля формы
+            set_pos_nameInput.value = '';
+            set_nameInput.value = '';
+
+            // Обновляем страницу
+            if (dropdown.value) {
+                const event = new Event('change');
+                dropdown.dispatchEvent(event);
+            }
+
+        } catch (error) {
+            console.error('Ошибка при добавлении сборки:', error);
+            alert('Произошла ошибка при добавлении сборки');
+        }
+    });
+    */
 
     /*
     // Закрытие модальных окон при клике вне их
@@ -688,17 +740,17 @@ document.addEventListener('DOMContentLoaded', function () {
                                 }
 
                                 // Строка добавления Set_equipment
-                                const addRowSetEq = document.createElement('div');
-                                addRowSetEq.className = 'set-equipment-add-row';
-                                addRowSetEq.dataset.tag2Id = set.id;
-                                addRowSetEq.style.display = 'block';
-                                addRowSetEq.onclick = (e) => {
+                                const addRowSetEquipment = document.createElement('div');
+                                addRowSetEquipment.className = 'set-equipment-add-row';
+                                addRowSetEquipment.dataset.setId = set.id;
+                                addRowSetEquipment.style.display = 'block';
+                                addRowSetEquipment.onclick = (e) => {
                                     e.stopPropagation();
-                                    document.getElementById('addSetEqModal').style.display = 'block';
+                                    document.getElementById('addSetEquipmentModal').style.display = 'block';
                                     currentSetId = set.id;
                                 };
-                                addRowSetEq.innerHTML = '<p class="set-equipment-add-row-text">+ Добавить новое оборудование</p>';
-                                setRow.appendChild(addRowSetEq);
+                                addRowSetEquipment.innerHTML = '<p class="set-equipment-add-row-text">+ Добавить новое оборудование</p>';
+                                setRow.appendChild(addRowSetEquipment);
 
                             });
                         }
