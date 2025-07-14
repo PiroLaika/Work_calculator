@@ -378,68 +378,7 @@ document.addEventListener('DOMContentLoaded', function () {
         }
     });
 
-    // Обработчики для модального окна добавления set
-    closeEquipmentModal.addEventListener('click', function () {
-        addSetModal.style.display = 'none';
-    });
 
-    cancelSetBtn.addEventListener('click', function () {
-        addSetModal.style.display = 'none';
-    });
-
-    submitSetBtn.addEventListener('click', async function () {
-        const posNameSet = set_pos_nameInput.value.trim();
-        const nameSet = set_nameInput.value.trim();
-
-        // Используем сохранённый currentTag2Id
-        if (!currentTag2Id) {
-            alert('Не выбран родительский компонент (tag2)');
-            return;
-        }
-
-        if (!posNameSet || !nameSet) {
-            alert('Пожалуйста, заполните все поля');
-            return;
-        }
-
-        try {
-            const response = await fetch('http://127.0.0.1:8000/set/add/', {
-                method: 'POST',
-                headers: {
-                    'Content-Type': 'application/json',
-                },
-                body: JSON.stringify({
-                    pos_name: posNameSet,
-                    name: nameSet,
-                    tag2_id: parseInt(currentTag2Id) // Используем сохранённый ID
-                })
-            });
-
-            if (!response.ok) {
-                throw new Error(`Ошибка HTTP: ${response.status}`);
-            }
-
-            const data = await response.json();
-            console.log('Новая сборка добавлена:', data);
-
-            // Закрываем модальное окно
-            addSetModal.style.display = 'none';
-
-            // Очищаем поля формы
-            set_pos_nameInput.value = '';
-            set_nameInput.value = '';
-
-            // Обновляем страницу
-            if (dropdown.value) {
-                const event = new Event('change');
-                dropdown.dispatchEvent(event);
-            }
-
-        } catch (error) {
-            console.error('Ошибка при добавлении сборки:', error);
-            alert('Произошла ошибка при добавлении сборки');
-        }
-    });
 
 
     /*
