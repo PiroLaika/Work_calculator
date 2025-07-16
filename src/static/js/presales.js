@@ -384,7 +384,7 @@ document.addEventListener('DOMContentLoaded', function () {
         addSetEquipmentModal.style.display = 'none';
     });
     
-    submitSetBtn.addEventListener('click', async function () {
+    submitSetEquipmentBtn.addEventListener('click', async function () {
         const loadingElement = document.getElementById('loading');
         const errorElement = document.getElementById('error');
         const setEquipmentTableBody = document.getElementById('set-equipment-table-body');
