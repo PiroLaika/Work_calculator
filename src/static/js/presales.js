@@ -59,8 +59,8 @@ document.addEventListener('DOMContentLoaded', function () {
     const addSetEquipmentRow = document.getElementById('set-equipment-add-row');
     const addSetEquipmentModal = document.getElementById('addSetEquipmentModal');
     const closeSetEquipmentModal = document.querySelector('.close-set-equipment-modal');
-    const addSetEquipmentBtn = document.getElementById('addEquipmentBtn');
     const setEquipmentTableBody = document.getElementById('set-equipment-table-body');
+    const submitSetEquipmentBtn = document.getElementById('submitSetEquipmentBtn');
 
     // Загружаем список расчетов при загрузке страницы
     loadPresalesList();
@@ -68,7 +68,7 @@ document.addEventListener('DOMContentLoaded', function () {
     // Переменные для хранения значений
     let currentTag1Id = null;
     let currentTag2Id = null;
-
+    let currentSetId = null;
     // Обработчики для модального окна добавления расчета
     addPresaleBtn.addEventListener('click', function () {
         addPresaleModal.style.display = 'block';
@@ -377,18 +377,24 @@ document.addEventListener('DOMContentLoaded', function () {
         }
     });
 
+
     // Обработчики для модального окна добавления Equipment в Set
-
-
     closeSetEquipmentModal.addEventListener('click', function () {
         addSetEquipmentModal.style.display = 'none';
     });
-    
-    submitSetEquipmentBtn.addEventListener('click', async function () {
-        const loadingElement = document.getElementById('loading');
-        const errorElement = document.getElementById('error');
-        const setEquipmentTableBody = document.getElementById('set-equipment-table-body');
 
+    function loadEquipmentData() {
+        const modal = document.getElementById('addSetEquipmentModal');
+        const loadingEl = modal.querySelector('.loading');
+        const errorEl = modal.querySelector('.error');
+        const tableBody = modal.querySelector('.set-equipment-table-body');
+
+        // Показываем индикатор загрузки
+        loadingEl.style.display = 'block';
+        errorEl.style.display = 'none';
+        setEquipmentTableBody.innerHTML = '';
+
+        // Загрузка данных с сервера
         fetch('http://127.0.0.1:8000/equipment/list_full/')
             .then(response => {
                 if (!response.ok) {
@@ -397,56 +403,96 @@ document.addEventListener('DOMContentLoaded', function () {
                 return response.json();
             })
             .then(data => {
-                loadingElement.style.display = 'none';
+                loadingEl.style.display = 'none';
 
                 if (!Array.isArray(data)) {
                     throw new Error('Ожидался массив данных');
                 }
 
-                if (data.length === 0) {
-                    setEquipmentTableBody.innerHTML = '<p>Нет данных для отображения</p>';
-                    return;
-                }
+                // Очищаем таблицу перед заполнением
+                tableBody.innerHTML = '';
 
-                // Создаем таблицу
-                const table = document.createElement('div');
-                table.className = 'grid-table';
-
-                // Добавляем заголовки
-                table.innerHTML = `
-                        <div class="grid-header">ID</div>
-                        <div class="grid-header">Артикул</div>
-                        <div class="grid-header">Произв.</div>
-                        <div class="grid-header">Наименование</div>
-                        <div class="grid-header">Ед.</div>
-                    `;
-
-                // Добавляем строки с данными
+                // Заполняем таблицу данными
                 data.forEach(item => {
-                    // Преобразуем все значения в строки и обрабатываем вложенные объекты
-                    const companyName = item.company ? String(item.company.short_name) : '';
-                    const unitName = item.unit ? String(item.unit.short_name) : '';
+                    const row = document.createElement('div');
+                    row.className = 'grid-row';
+                    row.dataset.equipmentId = item.id;
 
-                    const row = `
-                            <div class="grid-cell">${String(item.id)}</div>
-                            <div class="grid-cell">${String(item.art)}</div>
-                            <div class="grid-cell">${companyName}</div>
-                            <div class="grid-cell">${String(item.name)}</div>
-                            <div class="grid-cell">${unitName}</div>
-                        `;
+                    row.innerHTML = `
+                    <div class="grid-cell">${item.id}</div>
+                    <div class="grid-cell">${item.art || ''}</div>
+                    <div class="grid-cell">${item.company?.short_name || ''}</div>
+                    <div class="grid-cell">${item.name || ''}</div>
+                    <div class="grid-cell">${item.unit?.short_name || ''}</div>
+                `;
 
-                    table.innerHTML += row;
+                    // Обработчик выбора строки
+                    row.addEventListener('click', function () {
+                        // Убираем выделение у всех строк
+                        tableBody.querySelectorAll('.grid-row').forEach(r => {
+                            r.classList.remove('selected');
+                        });
+                        // Выделяем текущую строку
+                        this.classList.add('selected');
+                        // Сохраняем выбранный ID оборудования
+                        modal.dataset.selectedEquipmentId = item.id;
+                    });
+
+                    tableBody.appendChild(row);
                 });
-
-                setEquipmentTableBody.appendChild(table);
             })
             .catch(error => {
-                loadingElement.style.display = 'none';
-                errorElement.style.display = 'block';
-                errorElement.textContent = 'Ошибка при загрузке данных: ' + error.message;
+                loadingEl.style.display = 'none';
+                errorEl.style.display = 'block';
+                errorEl.textContent = 'Ошибка загрузки данных: ' + error.message;
                 console.error('Ошибка:', error);
             });
-    });
+    }
+
+    // Инициализация обработчиков событий
+    function initEquipmentTable() {    
+        setEquipmentTableBody.innerHTML = '';    
+        // Обработчик закрытия модального окна
+        document.querySelector('.close-set-equipment-modal').addEventListener('click', function () {
+            document.getElementById('addSetEquipmentModal').style.display = 'none';
+        });
+
+        // Обработчик кнопки "Добавить" в модальном окне
+        document.querySelector('.confirm-add-equipment').addEventListener('click', function () {
+            const modal = document.getElementById('addSetEquipmentModal');
+            const selectedEquipmentId = modal.dataset.selectedEquipmentId;
+            loadEquipmentData();
+            if (!selectedEquipmentId) {
+                alert('Пожалуйста, выберите оборудование');
+                return;
+            }
+
+            if (!currentSetId) {
+                alert('Ошибка: не указана текущая сборка');
+                return;
+            }
+
+            // Здесь можно отправить данные на сервер
+            console.log(`Добавляем equipment ${selectedEquipmentId} в set ${currentSetId}`);
+
+            // Закрываем модальное окно
+            modal.style.display = 'none';
+        });
+
+        // Обработчик для кнопок добавления оборудования (динамические элементы)
+        document.addEventListener('click', function (e) {
+            if (e.target.closest('.set-equipment-add-row')) {
+                const btn = e.target.closest('.set-equipment-add-row');
+                e.stopPropagation();
+                currentSetId = btn.dataset.setId;
+                document.getElementById('addSetEquipmentModal').style.display = 'block';
+                loadEquipmentData(); // Загружаем данные при каждом открытии
+            }
+        });
+    }
+    
+    // Инициализируем при загрузке страницы
+    document.addEventListener('DOMContentLoaded', initEquipmentTable);
 
     /*
  

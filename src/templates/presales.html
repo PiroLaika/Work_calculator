@@ -205,9 +205,9 @@
                     <span class="close-set-equipment-modal">&times;</span>
                 </div>
                 <div class="modal-body">
-                    <!-- Готовая таблица в HTML -->
+                    <!-- Контейнер для таблицы -->
                     <div class="equipment-grid-container">
-                        <div class="loading">Загрузка данных...</div>
+                        <div class="loading" style="display: none;">Загрузка данных...</div>
                         <div class="error" style="display: none;"></div>
 
                         <div class="equipment-grid-table">
@@ -218,15 +218,14 @@
                             <div class="grid-header">Наименование</div>
                             <div class="grid-header">Ед.</div>
 
-                            <div class="set-equipment-table-body"></div>
-                            <!-- Строки данных будут добавлены через JS -->
-
+                            <!-- Тело таблицы будет заполняться динамически -->
+                            <div id="set-equipment-table-body" class="set-equipment-table-body">1111</div>
                         </div>
                     </div>
                 </div>
                 <div class="modal-footer">
-                    <button id="cancelSetBtn" class="btn btn-secondary">Отмена</button>
-                    <button id="submitSetEquipmentBtn" class="btn btn-primary">Подтвердить</button>
+                    <button class="btn btn-secondary close-set-equipment-modal">Отмена</button>
+                    <button class="btn btn-primary confirm-add-equipment">Добавить</button>
                 </div>
             </div>
         </div>
