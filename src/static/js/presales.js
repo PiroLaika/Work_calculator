@@ -382,6 +382,10 @@ document.addEventListener('DOMContentLoaded', function () {
     closeSetEquipmentModal.addEventListener('click', function () {
         addSetEquipmentModal.style.display = 'none';
     });
+    addSetEquipmentRow.value = 'none';
+    closeSetEquipmentModal.addEventListener('click', function () {
+        
+    });
 
     function loadEquipmentData() {
         const modal = document.getElementById('addSetEquipmentModal');
@@ -450,8 +454,8 @@ document.addEventListener('DOMContentLoaded', function () {
     }
 
     // Инициализация обработчиков событий
-    function initEquipmentTable() {    
-        setEquipmentTableBody.innerHTML = '';    
+    function initEquipmentTable() {
+        setEquipmentTableBody.innerHTML = '';
         // Обработчик закрытия модального окна
         document.querySelector('.close-set-equipment-modal').addEventListener('click', function () {
             document.getElementById('addSetEquipmentModal').style.display = 'none';
@@ -490,7 +494,7 @@ document.addEventListener('DOMContentLoaded', function () {
             }
         });
     }
-    
+
     // Инициализируем при загрузке страницы
     document.addEventListener('DOMContentLoaded', initEquipmentTable);
 
@@ -852,6 +856,7 @@ document.addEventListener('DOMContentLoaded', function () {
 
                                 // Строка добавления Set_equipment
                                 const addRowSetEquipment = document.createElement('div');
+                                addRowSetEquipment.id = 'set-equipment-add-row';
                                 addRowSetEquipment.className = 'set-equipment-add-row';
                                 addRowSetEquipment.dataset.setId = set.id;
                                 addRowSetEquipment.style.display = 'block';
