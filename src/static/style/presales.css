@@ -166,94 +166,43 @@ select {
     color: black;
 }
 
-/* Модальное окно добавления оборудования в Set */
-.equipment-grid-table {
+/* Модальное окно добавления Equipment в Set */
+.equipment-grid-table,
+.set-equipment-table-body {
     display: grid;
-    grid-template-columns: 80px 100px 100px 1fr 60px;
+    grid-template-columns: 80px 100px 150px 1fr 80px 60px;
     gap: 1px;
     background-color: #ddd;
-    border: 1px solid #ddd;
+    border: 1px solid #ddd;    
     max-height: 60vh;
     overflow-y: auto;
 }
 
-.equipment-grid-table .grid-header {
-    background-color: #f2f2f2;
-    padding: 12px 15px;
-    font-weight: bold;
-    text-align: left;
-    position: sticky;
-    top: 0;
-    z-index: 1;
-}
-
-.equipment-grid-table .grid-cell {
-    background-color: white;
-    padding: 10px 15px;
-    word-break: break-word;
-}
-
-.equipment-grid-table .grid-row {
-    display: contents;
-}
-
-.equipment-grid-table .grid-row:hover .grid-cell {
-    background-color: #f5f5f5;
-    cursor: pointer;
-}
-
-.equipment-grid-table .grid-row.selected .grid-cell {
-    background-color: #e0e0ff;
-}
-
-.loading {
-    padding: 20px;
-    text-align: center;
-    font-style: italic;
-    color: #666;
-}
-
-.error {
-    padding: 20px;
-    text-align: center;
-    color: red;
-}
-
-@media (max-width: 768px) {
-    .equipment-grid-table {
-        grid-template-columns: 1fr 1fr;
-    }
-
-    .equipment-grid-table .grid-header:nth-child(n+3),
-    .equipment-grid-table .grid-cell:nth-child(n+3) {
-        display: none;
-    }
-}
-
-/* Таблица в окне set equipment */
-.equipment-grid-table {
-    display: grid;
-    grid-template-columns: 80px 100px 100px 1fr 60px;
-    gap: 1px;
-    background-color: #ddd;
+.equipment-grid-table .quantity-input {
+    width: 70px;
+    padding: 4px;
     border: 1px solid #ddd;
-    max-height: 60vh;
-    overflow-y: auto;
+    border-radius: 4px;
+    text-align: center;
+}
+
+.set-equipment-table-body{
+    grid-column: 1 / 7;
 }
 
 .equipment-grid-table .grid-header {
     background-color: #f2f2f2;
-    padding: 12px 15px;
+    padding: 12px 5px;
     font-weight: bold;
     text-align: left;
     position: sticky;
     top: 0;
-    z-index: 1;
+    z-index: 1;    
 }
 
 .equipment-grid-table .grid-cell {
     background-color: white;
-    padding: 10px 15px;
+    padding: 5px 5px;
     word-break: break-word;
 }
 
