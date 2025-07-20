@@ -832,6 +832,7 @@ document.addEventListener('DOMContentLoaded', function () {
 
                                 // Строка добавления Set_equipment
                                 const addRowSetEquipment = document.createElement('div');
+                                addRowSetEquipment.id = 'set-equipment-add-row';
                                 addRowSetEquipment.className = 'set-equipment-add-row';
                                 addRowSetEquipment.dataset.setId = set.id;
                                 addRowSetEquipment.style.display = 'block';
