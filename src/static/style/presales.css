@@ -1,487 +1,520 @@
-/* Основные стили */
-* {
-    margin: 0;
-    padding: 0;
-    box-sizing: border-box;
-}
-
-body {
-    font-family: sans-serif;
-    font-size: 16px;
-    width: 100%;
-    min-height: 100vh;
-}
-
-.container {
-    display: grid;
-    gap: 1px;
-    height: 100vh;
-    grid-template-ROWS: auto 1fr;
-    margin-left: 20px;
-    margin-top: 20px;
-}
-
-.caseTable {
-    display: none;
-}
-
-/* Стили для dropdown */
-.dropdown-container {
-    margin-bottom: 20px;
-    display: flex;
-    align-items: start;
-    gap: 10px;
-}
-
-select {
-    padding: 8px 12px;
-    font-size: 16px;
-    border-radius: 4px;
-    min-width: 300px;
-}
-
-.loading {
-    color: #666;
-    font-style: italic;
-}
-
-.error {
-    color: red;
-}
-
-/* Кнопки */
-.add-btn {
-    padding: 8px 16px;
-    font-size: 16px;
-    background-color: #4CAF50;
-    color: white;
-    border: none;
-    border-radius: 4px;
-    cursor: pointer;
-}
-
-.add-btn:hover {
-    background-color: #45a049;
-}
-
-.btn {
-    padding: 8px 16px;
-    border: none;
-    border-radius: 4px;
-    cursor: pointer;
-}
-
-.btn-primary {
-    background-color: #4CAF50;
-    color: white;
-}
-
-.btn-primary:hover {
-    background-color: #45a049;
-}
-
-.btn-secondary {
-    background-color: #f1f1f1;
-    color: black;
-}
-
-.btn-secondary:hover {
-    background-color: #ddd;
-}
-
-.case-buttons {
-    display: flex;
-    gap: 10px;
-    margin: 15px 0;
-    flex-wrap: wrap;
-    align-items: center;
-}
-
-.case-btn {
-    padding: 8px 16px;
-    background-color: #2196F3;
-    color: white;
-    border: none;
-    border-radius: 4px;
-    cursor: pointer;
-}
-
-.case-btn:hover {
-    background-color: #0b7dda;
-}
-
-.case-btn.active {
-    background-color: #0b7dda;
-    font-weight: bold;
-}
-
-.add-case-btn {
-    background-color: #4CAF50;
-}
-
-.add-case-btn:hover {
-    background-color: #45a049;
-}
-
-/* Модальные окна */
-.modal {
-    display: none;
-    position: fixed;
-    z-index: 1;
-    left: 0;
-    top: 0;
-    width: 100%;
-    height: 100%;
-    background-color: rgba(0, 0, 0, 0.4);
-}
-
-.modal-content {
-    background-color: #fefefe;
-    margin: 15% auto;
-    padding: 20px;
-    border: 1px solid #888;
-    width: 50%;
-    border-radius: 5px;
-}
-
-.modal-header {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    margin-bottom: 15px;
-}
-
-.modal-title {
-    margin: 0;
-}
-
-.close {
-    color: #aaa;
-    font-size: 28px;
-    font-weight: bold;
-    cursor: pointer;
-}
-
-.close:hover {
-    color: black;
-}
-
-/* Модальное окно добавления Equipment в Set */
-.equipment-grid-table,
-.set-equipment-table-body {
-    display: grid;
-    grid-template-columns: 80px 100px 150px 1fr 80px 60px;
-    gap: 1px;
-    background-color: #ddd;
-    border: 1px solid #ddd;    
-    max-height: 60vh;
-    overflow-y: auto;
-}
-
-.equipment-grid-table .quantity-input {
-    width: 70px;
-    padding: 4px;
-    border: 1px solid #ddd;
-    border-radius: 4px;
-    text-align: center;
-}
-
-.set-equipment-table-body{
-    grid-column: 1 / 7;
-}
-
-.equipment-grid-table .grid-header {
-    background-color: #f2f2f2;
-    padding: 12px 5px;
-    font-weight: bold;
-    text-align: left;
-    position: sticky;
-    top: 0;
-    z-index: 1;    
-}
-
-.equipment-grid-table .grid-cell {
-    background-color: white;
-    padding: 5px 5px;
-    word-break: break-word;
-}
-
-.equipment-grid-table .grid-row {
-    display: contents;
-}
-
-.equipment-grid-table .grid-row:hover .grid-cell {
-    background-color: #f5f5f5;
-    cursor: pointer;
-}
-
-.equipment-grid-table .grid-row.selected .grid-cell {
-    background-color: #e0e0ff;
-}
-
-.loading {
-    padding: 20px;
-    text-align: center;
-    font-style: italic;
-    color: #666;
-}
-
-.error {
-    padding: 20px;
-    text-align: center;
-    color: red;
-}
-
-@media (max-width: 768px) {
-    .equipment-grid-table {
-        grid-template-columns: 1fr 1fr;
-    }
-
-    .equipment-grid-table .grid-header:nth-child(n+3),
-    .equipment-grid-table .grid-cell:nth-child(n+3) {
-        display: none;
-    }
-}
-
-/* Формы */
-.form-group {
-    margin-bottom: 15px;
-}
-
-.form-group label {
-    display: block;
-    margin-bottom: 5px;
-    font-weight: bold;
-}
-
-.form-group input,
-.form-group textarea {
-    width: 100%;
-    padding: 8px;
-    box-sizing: border-box;
-    border: 1px solid #ddd;
-    border-radius: 4px;
-}
-
-.form-group textarea {
-    min-height: 100px;
-    resize: vertical;
-}
-
-.modal-footer {
-    display: flex;
-    justify-content: flex-end;
-    gap: 10px;
-    margin-top: 20px;
-}
-
-.add-tag1 {
-    background-color: #e6f7ff;
-    cursor: pointer;
-    text-align: center;
-    font-weight: bold;
-}
-
-.add-tag1:hover {
-    background-color: #ccefff;
-}
-
-/* Таблица */
-.caseTableHeader,
-.caseTableBod,
-.equipment {
-    display: grid;
-    /* Обновлённая сетка с правильным количеством колонок */
-    grid-template-columns:
-        40px
-        /* 1. № */
-        140px
-        /* 2. Поз. обозначение */
-        200px
-        /* 3. Описание */
-        repeat(7, 40px)
-        /* 4-10. I/O PLC (7 подзаголовков) */
-        repeat(5, 40px)
-        /* 11-15. Параметры электропитания (5 подзаголовков) */
-        120px
-        /* 16. Тип */
-        100px
-        /* 17. Артикул */
-        150px
-        /* 18. Название */
-        150px
-        /* 19. Производитель */
-        100px
-        /* 20. Количество */
-        80px
-        /* 21. Ед. изм. */
-        150px;
-    /* 22. Примечание */
-}
-
-.caseTableHeader {
-    grid-template-rows: auto auto;
-}
-
-/* Основные заголовки первого уровня */
-.caseTableHeader>.header {
-    grid-row: 1 / 3;
-    background-color: #f0f0f0;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-}
-
-
-/* I/O PLC - занимает 7 колонок (с 4 по 10) */
-.header-group-IO {
-    text-align: center;
-    grid-column: 4 / 11;
-    grid-row: 1 / 3;
-    background-color: #f0f0f0;
-    display: grid;
-    grid-template-columns: repeat(7, 1fr);
-    align-items: center;
-    justify-content: center;
-
-}
-
-/* Параметры электропитания - занимает 5 колонок (с 11 по 15) */
-.header-group-IU {
-    text-align: center;
-    grid-column: 11 / 16;
-    grid-row: 1 / 3;
-    background-color: #f0f0f0;
-    display: grid;
-    grid-template-columns: repeat(5, 1fr);
-}
-
-/* Вложенные заголовки сигналы (первый уровень) */
-.header-top-IO {
-    text-align: center;
-    grid-column: 1 / 8;
-    grid-row: 1;
-}
-
-/* Вложенные заголовки параметры (первый уровень) */
-.header-top-IU {
-    text-align: center;
-    grid-column: 1 / 6;
-    grid-row: 1;
-}
-
-/* Вложенные заголовки (второй уровень) */
-.header-sub {
-    align-self: end;
-    grid-row: 2;
-    font-weight: normal;
-    font-size: 0.9em;
-    padding: 3px;
-}
-
-/* Основные ячейки таблицы*/
-.cell {
-    background-color: #ffffff;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-}
-
-/* Отступы слева в таблице*/
-.tag2-row-text,
-.tag2-add-row-text {
-    padding-left: 20px;
-}
-
-.set-row-text,
-.set-add-row-text {
-    padding-left: 40px;
-}
-
-.set-equipment-add-row {
-    padding-left: 60px;
-}
-
-/* Рамка ячеек*/
-.caseTableHeader,
-.caseTableBody {
-    border: 1px solid #000000;
-}
-
-.caseTableBody {
-    border-left: 1px solid #000000;
-    border-right: 1px solid #000000;
-    border-bottom: 1px solid #000000;
-}
-
-.header-full:not(:first-child),
-.header-group-IU .header-sub:nth-child(n+3),
-.header-group-IO .header-sub:nth-child(n+3),
-.header-group-IU,
-.header-group-IO {
-    border-left: 1px solid #000000;
-}
-
-.header-sub {
-    border-top: 1px solid #000000;
-}
-
-.cell,
-.tag1-row,
-.tag2-row,
-.set-row,
-.set-equipment-row,
-.tag1-add-row,
-.tag2-add-row,
-.set-add-row,
-.set-equipment-add-row {
-    border: 1px solid #000000;
-}
-
-
-
-
-
-
-/* Позиционирование простых заголовков */
-.caseTableHeader>.header:nth-child(1),
-.num {
-    grid-column: 1;
-}
-
-.caseTableHeader>.header:nth-child(2),
-.pos {
-    grid-column: 2;
-}
-
-.caseTableHeader>.header:nth-child(3) {
-    grid-column: 3;
-}
-
-.caseTableHeader>.header:nth-child(6) {
-    grid-column: 16;
-}
-
-.caseTableHeader>.header:nth-child(7) {
-    grid-column: 17;
-}
-
-.caseTableHeader>.header:nth-child(8) {
-    grid-column: 18;
-}
-
-.caseTableHeader>.header:nth-child(9) {
-    grid-column: 19;
-}
-
-.caseTableHeader>.header:nth-child(10) {
-    grid-column: 20;
-}
-
-.caseTableHeader>.header:nth-child(11) {
-    grid-column: 21;
-}
-
-.caseTableHeader>.header:nth-child(12) {
-    grid-column: 22;
-}
+ /* Переменные страницы */
+ :root {
+     --column-num-width: 1fr;
+     --column-pos-name-width: 4fr;
+     --column-description-width: 8fr;
+
+     --column-DI-width: 1fr;
+     --column-DO-width: 1fr;
+     --column-AI-width: 1fr;
+     --column-AO-width: 1fr;
+     --column-AIR-width: 1fr;
+     --column-RTD-width: 1fr;
+     --column-WT-width: 1fr;
+
+     --column-AC-DC-width: 1fr;
+     --column-I-width: 1fr;
+     --column-U-width: 1fr;
+     --column-P-width: 1fr;
+     --column-TS-width: 1fr;
+
+     --column-type-width: 4fr;
+     --column-art-width: 4fr;
+     --column-name-width: 10fr;
+     --column-company-width: 4fr;
+     --column-quantity-width: 1fr;
+     --column-unit-width: 2fr;
+     --column-note-width: 6fr;
+ }
+
+ /* Основные стили */
+ * {
+     margin: 0;
+     padding: 0;
+     box-sizing: border-box;
+ }
+
+ body {
+     font-family: sans-serif;
+     font-size: 16px;
+     width: 100%;
+     min-height: 100vh;
+ }
+
+ .container {
+     display: grid;
+     gap: 1px;
+     height: 100vh;
+     grid-template-ROWS: auto 1fr;
+     margin-left: 20px;
+     margin-top: 20px;
+ }
+
+ .caseTable {
+     display: none;
+ }
+
+ /* Стили для dropdown */
+ .dropdown-container {
+     margin-bottom: 20px;
+     display: flex;
+     align-items: start;
+     gap: 10px;
+ }
+
+ select {
+     padding: 8px 12px;
+     font-size: 16px;
+     border-radius: 4px;
+     min-width: 300px;
+ }
+
+ .loading {
+     color: #666;
+     font-style: italic;
+ }
+
+ .error {
+     color: red;
+ }
+
+ /* Кнопки */
+ .add-btn {
+     padding: 8px 16px;
+     font-size: 16px;
+     background-color: #4CAF50;
+     color: white;
+     border: none;
+     border-radius: 4px;
+     cursor: pointer;
+ }
+
+ .add-btn:hover {
+     background-color: #45a049;
+ }
+
+ .btn {
+     padding: 8px 16px;
+     border: none;
+     border-radius: 4px;
+     cursor: pointer;
+ }
+
+ .btn-primary {
+     background-color: #4CAF50;
+     color: white;
+ }
+
+ .btn-primary:hover {
+     background-color: #45a049;
+ }
+
+ .btn-secondary {
+     background-color: #f1f1f1;
+     color: black;
+ }
+
+ .btn-secondary:hover {
+     background-color: #ddd;
+ }
+
+ .case-buttons {
+     display: flex;
+     gap: 10px;
+     margin: 15px 0;
+     flex-wrap: wrap;
+     align-items: center;
+ }
+
+ .case-btn {
+     padding: 8px 16px;
+     background-color: #2196F3;
+     color: white;
+     border: none;
+     border-radius: 4px;
+     cursor: pointer;
+ }
+
+ .case-btn:hover {
+     background-color: #0b7dda;
+ }
+
+ .case-btn.active {
+     background-color: #0b7dda;
+     font-weight: bold;
+ }
+
+ .add-case-btn {
+     background-color: #4CAF50;
+ }
+
+ .add-case-btn:hover {
+     background-color: #45a049;
+ }
+
+ /* Модальные окна */
+ .modal {
+     display: none;
+     position: fixed;
+     z-index: 1;
+     left: 0;
+     top: 0;
+     width: 100%;
+     height: 100%;
+     background-color: rgba(0, 0, 0, 0.4);
+ }
+
+ .modal-content {
+     background-color: #fefefe;
+     margin: 15% auto;
+     padding: 20px;
+     border: 1px solid #888;
+     width: 50%;
+     border-radius: 5px;
+ }
+
+ .modal-header {
+     display: flex;
+     justify-content: space-between;
+     align-items: center;
+     margin-bottom: 15px;
+ }
+
+ .modal-title {
+     margin: 0;
+ }
+
+ .close {
+     color: #aaa;
+     font-size: 28px;
+     font-weight: bold;
+     cursor: pointer;
+ }
+
+ .close:hover {
+     color: black;
+ }
+
+ /* Модальное окно добавления Equipment в Set */
+ .equipment-grid-table,
+ .set-equipment-table-body {
+     display: grid;
+     grid-template-columns: 80px 100px 150px 1fr 80px 60px;
+     gap: 1px;
+     background-color: #ddd;
+     border: 1px solid #ddd;
+     max-height: 60vh;
+     overflow-y: auto;
+ }
+
+ .equipment-grid-table .quantity-input {
+     width: 70px;
+     padding: 4px;
+     border: 1px solid #ddd;
+     border-radius: 4px;
+     text-align: center;
+ }
+
+ .set-equipment-table-body {
+     grid-column: 1 / 7;
+ }
+
+ .equipment-grid-table .grid-header {
+     background-color: #f2f2f2;
+     padding: 12px 5px;
+     font-weight: bold;
+     text-align: left;
+     position: sticky;
+     top: 0;
+     z-index: 1;
+ }
+
+ .equipment-grid-table .grid-cell {
+     background-color: white;
+     padding: 5px 5px;
+     word-break: break-word;
+ }
+
+ .equipment-grid-table .grid-row {
+     display: contents;
+ }
+
+ .equipment-grid-table .grid-row:hover .grid-cell {
+     background-color: #f5f5f5;
+     cursor: pointer;
+ }
+
+ .equipment-grid-table .grid-row.selected .grid-cell {
+     background-color: #e0e0ff;
+ }
+
+ .loading {
+     padding: 20px;
+     text-align: center;
+     font-style: italic;
+     color: #666;
+ }
+
+ .error {
+     padding: 20px;
+     text-align: center;
+     color: red;
+ }
+
+ @media (max-width: 768px) {
+     .equipment-grid-table {
+         grid-template-columns: 1fr 1fr;
+     }
+
+     .equipment-grid-table .grid-header:nth-child(n+3),
+     .equipment-grid-table .grid-cell:nth-child(n+3) {
+         display: none;
+     }
+ }
+
+ /* Формы */
+ .form-group {
+     margin-bottom: 15px;
+ }
+
+ .form-group label {
+     display: block;
+     margin-bottom: 5px;
+     font-weight: bold;
+ }
+
+ .form-group input,
+ .form-group textarea {
+     width: 100%;
+     padding: 8px;
+     box-sizing: border-box;
+     border: 1px solid #ddd;
+     border-radius: 4px;
+ }
+
+ .form-group textarea {
+     min-height: 100px;
+     resize: vertical;
+ }
+
+ .modal-footer {
+     display: flex;
+     justify-content: flex-end;
+     gap: 10px;
+     margin-top: 20px;
+ }
+
+ .add-tag1 {
+     background-color: #e6f7ff;
+     cursor: pointer;
+     text-align: center;
+     font-weight: bold;
+ }
+
+ .add-tag1:hover {
+     background-color: #ccefff;
+ }
+
+ /* Таблица */
+ .caseTableHeader,
+ .caseTableBod,
+ .equipment {
+     display: grid;
+     /* Обновлённая сетка с правильным количеством колонок */
+     grid-template-columns:
+         var(--column-num-width)
+         /* 1. № */
+         var(--column-pos-name-width)
+         /* 2. Поз. обозначение */
+         var(--column-description-width)
+         /* 3. Описание */
+         var(--column-DI-width) var(--column-DO-width) var(--column-AI-width) var(--column-AO-width) var(--column-AIR-width) var(--column-RTD-width) var(--column-WT-width)
+         /* 4-10. I/O PLC (7 подзаголовков) */
+         var(--column-AC-DC-width) var(--column-I-width) var(--column-U-width) var(--column-P-width) var(--column-TS-width)
+         /* 11-15. Параметры электропитания (5 подзаголовков) */
+         var(--column-type-width)
+         /* 16. Тип */
+         var(--column-art-width)
+         /* 17. Артикул */
+         var(--column-name-width)
+         /* 18. Название */
+         var(--column-company-width)
+         /* 19. Производитель */
+         var(--column-quantity-width)
+         /* 20. Количество */
+         var(--column-unit-width)
+         /* 21. Ед. изм. */
+         var(--column-note-width);
+     /* 22. Примечание */
+ }
+
+
+
+
+
+ .caseTableHeader {
+     grid-template-rows: auto auto;
+ }
+
+ /* Основные заголовки первого уровня */
+ .caseTableHeader>.header {
+     grid-row: 1 / 3;
+     background-color: #f0f0f0;
+     display: flex;
+     align-items: center;
+     justify-content: center;
+ }
+
+
+ /* I/O PLC - занимает 7 колонок (с 4 по 10) */
+ .header-group-IO {
+     text-align: center;
+     grid-column: 4 / 11;
+     grid-row: 1 / 3;
+     background-color: #f0f0f0;
+     display: grid;
+     grid-template-columns: repeat(7, 1fr);
+     align-items: center;
+     justify-content: center;
+
+ }
+
+ /* Параметры электропитания - занимает 5 колонок (с 11 по 15) */
+ .header-group-IU {
+     text-align: center;
+     grid-column: 11 / 16;
+     grid-row: 1 / 3;
+     background-color: #f0f0f0;
+     display: grid;
+     grid-template-columns: repeat(5, 1fr);
+ }
+
+ /* Вложенные заголовки сигналы (первый уровень) */
+ .header-top-IO {
+     text-align: center;
+     grid-column: 1 / 8;
+     grid-row: 1;
+ }
+
+ /* Вложенные заголовки параметры (первый уровень) */
+ .header-top-IU {
+     text-align: center;
+     grid-column: 1 / 6;
+     grid-row: 1;
+ }
+
+ /* Вложенные заголовки (второй уровень) */
+ .header-sub {
+     align-self: end;
+     grid-row: 2;
+     font-weight: normal;
+     font-size: 0.9em;
+     padding: 3px;
+ }
+
+ /* Основные ячейки таблицы*/
+ .cell {
+     background-color: #ffffff;
+     display: flex;
+     align-items: center;
+     justify-content: center;
+ }
+
+ /* Отступы слева в таблице*/
+ .tag2-row-text,
+ .tag2-add-row-text {
+     padding-left: 20px;
+ }
+
+ .set-row-text,
+ .set-add-row-text {
+     padding-left: 40px;
+ }
+
+ .set-equipment-add-row {
+     padding-left: 60px;
+ }
+
+ /* Рамка ячеек*/
+ .caseTableHeader,
+ .caseTableBody {
+     border: 1px solid #000000;
+ }
+
+ .caseTableBody {
+     border-left: 1px solid #000000;
+     border-right: 1px solid #000000;
+     border-bottom: 1px solid #000000;
+ }
+
+ .header-full:not(:first-child),
+ .header-group-IU .header-sub:nth-child(n+3),
+ .header-group-IO .header-sub:nth-child(n+3),
+ .header-group-IU,
+ .header-group-IO {
+     border-left: 1px solid #000000;
+ }
+
+ .header-sub {
+     border-top: 1px solid #000000;
+ }
+
+ .cell,
+ .tag1-row,
+ .tag2-row,
+ .set-row,
+ .set-equipment-row,
+ .tag1-add-row,
+ .tag2-add-row,
+ .set-add-row,
+ .set-equipment-add-row {
+     border: 1px solid #000000;
+ }
+
+
+
+
+
+
+ /* Позиционирование простых заголовков */
+ .caseTableHeader>.header:nth-child(1),
+ .num {
+     grid-column: 1;
+ }
+
+ .caseTableHeader>.header:nth-child(2),
+ .pos {
+     grid-column: 2;
+ }
+
+ .caseTableHeader>.header:nth-child(3) {
+     grid-column: 3;
+ }
+
+ .caseTableHeader>.header:nth-child(6) {
+     grid-column: 16;
+ }
+
+ .caseTableHeader>.header:nth-child(7) {
+     grid-column: 17;
+ }
+
+ .caseTableHeader>.header:nth-child(8) {
+     grid-column: 18;
+ }
+
+ .caseTableHeader>.header:nth-child(9) {
+     grid-column: 19;
+ }
+
+ .caseTableHeader>.header:nth-child(10) {
+     grid-column: 20;
+ }
+
+ .caseTableHeader>.header:nth-child(11) {
+     grid-column: 21;
+ }
+
+ .caseTableHeader>.header:nth-child(12) {
+     grid-column: 22;
+ }
