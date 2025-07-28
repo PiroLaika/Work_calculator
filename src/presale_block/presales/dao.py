@@ -4,13 +4,17 @@ from sqlalchemy.orm import load_only, selectinload
 from src.dao.base import BaseDAO
 from src.database import async_session_maker
 from src.presale_block.presales.models import PreSale
-from src.presale_block.presales.schemas import SPreSaleBasicResponse, SPreSaleFullResponse
+from src.presale_block.presales.schemas import (
+    SPreSaleBasicResponse,
+    SPreSaleFullResponse,
+)
 from src.presale_block.cases.models import Case
 from src.presale_block.tag1.models import Tag1
 from src.presale_block.tag2.models import Tag2
 from src.presale_block.sets.models import Set
 from src.presale_block.set_equipments.models import SetEquipment
 from src.equipment_block.equipments.models import Equipment
+from src.equipment_block.types.models import Type
 
 class PreSalesDAO(BaseDAO):
     model = PreSale
@@ -30,7 +34,7 @@ class PreSalesDAO(BaseDAO):
             return result_s
 
     @classmethod
-    async def find_full_data(cls, presale_id: int) :#-> SPreSaleFullResponse | None:
+    async def find_full_data(cls, presale_id: int):  # -> SPreSaleFullResponse | None:
         async with async_session_maker() as session:
             query = (
                 select(cls.model)
@@ -40,13 +44,29 @@ class PreSalesDAO(BaseDAO):
                     .selectinload(Tag1.tag2s)
                     .selectinload(Tag2.sets)
                     .selectinload(Set.set_equipments)
-                    .joinedload(SetEquipment.equipment).load_only(Equipment.id, Equipment.art, Equipment.name,Equipment.company_id, Equipment.type_id, Equipment.unit_id)                 
-                                    
+                    .joinedload(SetEquipment.equipment).load_only(Equipment.id, Equipment.art, Equipment.name)                    
+                    .joinedload(Equipment.company)
                 )
-
+                .options(
+                    selectinload(cls.model.cases)
+                    .selectinload(Case.tag1s)
+                    .selectinload(Tag1.tag2s)
+                    .selectinload(Tag2.sets)
+                    .selectinload(Set.set_equipments)
+                    .joinedload(SetEquipment.equipment).load_only(Equipment.id, Equipment.art, Equipment.name)
+                    .joinedload(Equipment.unit)
+                )
+                .options(
+                    selectinload(cls.model.cases)
+                    .selectinload(Case.tag1s)
+                    .selectinload(Tag1.tag2s)
+                    .selectinload(Tag2.sets)
+                    .selectinload(Set.set_equipments)
+                    .joinedload(SetEquipment.equipment).load_only(Equipment.id, Equipment.art, Equipment.name)                    
+                    .joinedload(Equipment.type).load_only(Type.id, Type.description, Type.name) 
+                )
                 .filter(cls.model.id == presale_id)
             )
-            
 
             result = await session.execute(query)
             result_dao = result.scalar_one_or_none()

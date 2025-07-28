@@ -817,12 +817,12 @@ document.addEventListener('DOMContentLoaded', function () {
                                                 <div class="cell"></div>
                                                 <div class="cell"></div>
                                                 <div class="cell"></div>
-                                                <div class="cell"></div>
+                                                <div class="cell">${set_equipment.equipment.type.name || ''}</div>
                                                 <div class="cell">${set_equipment.equipment.art || ''}</div>
                                                 <div class="cell">${set_equipment.equipment.name || ''}</div>
-                                                <div class="cell"></div>                                            
+                                                <div class="cell">${set_equipment.equipment.company.short_name || ''}</div>                                            
                                                 <div class="cell">${set_equipment.quantity || ''}</div>                                                
-                                                <div class="cell"></div>
+                                                <div class="cell">${set_equipment.equipment.unit.short_name || ''}</div>
                                                 <div class="cell"></div>
                                         </div>
                                 `;
