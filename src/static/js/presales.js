@@ -778,7 +778,8 @@ document.addEventListener('DOMContentLoaded', function () {
                         `;
                         tag1Row.appendChild(tag2Row);
 
-                        // Создаем строки Set 
+                        // Создаем строки Set
+                        var i = 1
                         if (tag2.sets && tag2.sets.length > 0) {
                             tag2.sets.forEach(set => {
                                 const setRow = document.createElement('div');
@@ -800,9 +801,10 @@ document.addEventListener('DOMContentLoaded', function () {
                                         setEquipmentRow.className = 'set-equipment-row';
                                         setEquipmentRow.dataset.setId = set.id;
                                         setEquipmentRow.style.display = 'block';
+                                        
                                         setEquipmentRow.innerHTML = `
                                             <div class="equipment">
-                                                <div class="cell num"></div>
+                                                <div class="cell num">${i || ''}</div>
                                                 <div class="cell pos">${tag1.pos_name || ''}.${tag2.pos_name || ''}.${set.pos_name || ''}</div>
                                                 <div class="cell"></div>
                                                 <div class="cell"></div>
@@ -825,7 +827,8 @@ document.addEventListener('DOMContentLoaded', function () {
                                                 <div class="cell">${set_equipment.equipment.unit.short_name || ''}</div>
                                                 <div class="cell"></div>
                                         </div>
-                                `;
+                                        `;
+                                        i = i + 1; // Увеличение счетчика
                                         setRow.appendChild(setEquipmentRow);
                                     });
                                 }

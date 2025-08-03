@@ -1,137 +1,53 @@
 <!DOCTYPE html>
-<html lang="ru">
+<html>
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Таблица оборудования</title>
-    <style>
-        body {
-            font-family: Arial, sans-serif;
-            margin: 20px;
-        }
-        
-        .grid-table {
-            display: grid;
-            grid-template-columns: 80px 100px 80px 1fr 60px;
-            gap: 1px;
-            background-color: #ddd;
-            border: 1px solid #ddd;
-            margin-top: 20px;
-        }
-        
-        .grid-header {
-            background-color: #f2f2f2;
-            padding: 12px 15px;
-            font-weight: bold;
-            text-align: left;
-            position: sticky;
-            top: 0;
-        }
-        
-        .grid-cell {
-            background-color: white;
-            padding: 10px 15px;
-            word-break: break-word;
-        }
-        
-        .loading {
-            padding: 20px;
-            text-align: center;
-            font-style: italic;
-            color: #666;
-        }
-        
-        .error {
-            padding: 20px;
-            text-align: center;
-            color: red;
-        }
-        
-        @media (max-width: 768px) {
-            .grid-table {
-                grid-template-columns: 1fr 1fr;
-            }
-            
-            .grid-header:nth-child(n+3) {
-                display: none;
-            }
-            
-            .grid-cell:nth-child(n+3) {
-                grid-column: span 1;
-            }
-        }
-    </style>
+  <style>
+    #custom-menu {
+      display: none;
+      position: absolute;
+      background: white;
+      border: 1px solid #ccc;
+      box-shadow: 2px 2px 5px rgba(0,0,0,0.2);
+      z-index: 1000;
+    }
+    #custom-menu button {
+      display: block;
+      width: 100%;
+      padding: 8px 16px;
+      text-align: left;
+      border: none;
+      background: none;
+    }
+    #custom-menu button:hover {
+      background: #f0f0f0;
+    }
+  </style>
 </head>
 <body>
-    <h1>Список оборудования</h1>
-    <div id="loading" class="loading">Загрузка данных...</div>
-    <div id="error" class="error" style="display: none;"></div>
-    <div id="table-container"></div>
+  <div id="content">Кликните правой кнопкой где-нибудь здесь</div>
+  
+  <div id="custom-menu">
+    <button onclick="alert('Опция 1')">Опция 1</button>
+    <button onclick="alert('Опция 2')">Опция 2</button>
+    <button onclick="alert('Опция 3')">Опция 3</button>
+  </div>
 
-    <script>
-        document.addEventListener('DOMContentLoaded', function() {
-            const loadingElement = document.getElementById('loading');
-            const errorElement = document.getElementById('error');
-            const tableContainer = document.getElementById('table-container');
-            
-            fetch('http://127.0.0.1:8000/equipment/list_full/')
-                .then(response => {
-                    if (!response.ok) {
-                        throw new Error('Ошибка сети: ' + response.status);
-                    }
-                    return response.json();
-                })
-                .then(data => {
-                    loadingElement.style.display = 'none';
-                    
-                    if (!Array.isArray(data)) {
-                        throw new Error('Ожидался массив данных');
-                    }
-                    
-                    if (data.length === 0) {
-                        tableContainer.innerHTML = '<p>Нет данных для отображения</p>';
-                        return;
-                    }
-                    
-                    // Создаем таблицу
-                    const table = document.createElement('div');
-                    table.className = 'grid-table';
-                    
-                    // Добавляем заголовки
-                    table.innerHTML = `
-                        <div class="grid-header">ID</div>
-                        <div class="grid-header">Артикул</div>
-                        <div class="grid-header">Произв.</div>
-                        <div class="grid-header">Наименование</div>
-                        <div class="grid-header">Ед.</div>
-                    `;
-                    
-                    // Добавляем строки с данными
-                    data.forEach(item => {
-                        // Преобразуем все значения в строки и обрабатываем вложенные объекты
-                        const companyName = item.company ? String(item.company.short_name) : '';
-                        const unitName = item.unit ? String(item.unit.short_name) : '';
-                        
-                        const row = `
-                            <div class="grid-cell">${String(item.id)}</div>
-                            <div class="grid-cell">${String(item.art)}</div>
-                            <div class="grid-cell">${companyName}</div>
-                            <div class="grid-cell">${String(item.name)}</div>
-                            <div class="grid-cell">${unitName}</div>
-                        `;
-                        
-                        table.innerHTML += row;
-                    });
-                    
-                    tableContainer.appendChild(table);
-                })
-                .catch(error => {
-                    loadingElement.style.display = 'none';
-                    errorElement.style.display = 'block';
-                    errorElement.textContent = 'Ошибка при загрузке данных: ' + error.message;
-                    console.error('Ошибка:', error);
-                });
-        });
-    </script>
+  <script>
+    document.addEventListener('contextmenu', function(e) {
+      e.preventDefault();
+      
+      const customMenu = document.getElementById('custom-menu');
+      customMenu.style.display = 'block';
+      customMenu.style.left = e.clientX + 'px';
+      customMenu.style.top = e.clientY + 'px';
+    });
+
+    document.addEventListener('click', function(e) {
+      const customMenu = document.getElementById('custom-menu');
+      if (e.button !== 2 && customMenu.style.display === 'block') {
+        customMenu.style.display = 'none';
+      }
+    });
+  </script>
 </body>
 </html>
