@@ -14,7 +14,7 @@ class Property(Base):
     name: Mapped[str_uniq]
     description: Mapped[str_null_true]
     
-    types: Mapped[list['Type']] = relationship('Type', lazy="raise", secondary="typepropertys", back_populates="properties")# type: ignore
+    type_propertys: Mapped[list["TypeProperty"]] = relationship("TypeProperty", lazy="raise", back_populates="property")  # type: ignore
 
     def __repr__(self):
         return f"{self.__class__.__name__}(id={self.id}, name={self.name!r}, description={self.description!r})"

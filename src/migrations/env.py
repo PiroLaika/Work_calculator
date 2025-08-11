@@ -7,7 +7,7 @@ from sqlalchemy.ext.asyncio import async_engine_from_config
 
 from alembic import context
 
-
+from src.equipment_block.type_propertys.models import TypeProperty
 from src.database import Base, DATABASE_URL
 from src.users.models import User
 from src.presale_block.presales.models import PreSale
@@ -16,10 +16,14 @@ from src.presale_block.tag1.models import Tag1
 from src.presale_block.tag2.models import Tag2
 from src.presale_block.sets.models import Set
 from src.presale_block.set_equipments.models import SetEquipment
+from src.presale_block.presets.models import Preset
+from src.presale_block.preset_equipment.models import PresetEquipment
+from src.presale_block.set_patterns.models import SetPattern
+from src.presale_block.pattern_types.models import PatternType
 from src.equipment_block.equipments.models import Equipment
 from src.equipment_block.companys.models import Company
 from src.equipment_block.units.models import Unit
-from src.equipment_block.type_propertys.models import TypeProperty
+
 from src.equipment_block.types.models import Type
 from src.equipment_block.type_groups.models import TypeGroup
 from src.equipment_block.propertys.models import Property

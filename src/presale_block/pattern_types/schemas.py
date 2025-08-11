@@ -4,7 +4,7 @@ from src.equipment_block.types.schemas import STypeBasicResponse
 class SPatternTypeBase(BaseModel):
 
     pattern_id: int = Field(..., description="ID сборки")
-    type_id: int = Field(..., description="ID оборудования")
+    type_property_id: int = Field(..., description="ID сочетания тип-свойство")
         
     
 

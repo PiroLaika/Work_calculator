@@ -9,7 +9,7 @@ class STypePropertyBase(BaseModel):
     
 
 class STypePropertyResponse(STypePropertyBase):
-    pass
+    id: int = Field(..., description="ID")
 
 
 class STypePropertyAdd(STypePropertyBase):

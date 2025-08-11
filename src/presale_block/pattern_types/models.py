@@ -11,9 +11,8 @@ class PatternType(Base):
 
     id: Mapped[int] = mapped_column(primary_key=True, autoincrement=True)
     pattern_id: Mapped[int] = mapped_column(ForeignKey("setpatterns.id"))
-
-    type_id: Mapped[int] = mapped_column(ForeignKey("types.id"))
-    type: Mapped['Type'] = relationship("Type", lazy="raise") # type: ignore
+    type_property_id: Mapped[int] = mapped_column(ForeignKey("typepropertys.id"))
+    
 
     def __repr__(self):
-        return f"{self.__class__.__name__}(id={self.id}, pattern_id={self.pattern_id}, type_id={self.type_id})"
+        return f"{self.__class__.__name__}(id={self.id}, pattern_id={self.pattern_id}, type_property_id={self.type_property_id})"
