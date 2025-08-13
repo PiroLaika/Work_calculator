@@ -9,7 +9,7 @@ from src.database import Base,int_pk
 class PatternType(Base):
     __table_args__ = {'extend_existing': True}
 
-    id: Mapped[int] = mapped_column(primary_key=True, autoincrement=True)
+    id: Mapped[int_pk]
     pattern_id: Mapped[int] = mapped_column(ForeignKey("setpatterns.id"))
     type_property_id: Mapped[int] = mapped_column(ForeignKey("typepropertys.id"))
     

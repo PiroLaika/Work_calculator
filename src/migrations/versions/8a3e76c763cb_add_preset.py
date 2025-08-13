@@ -1,8 +1,8 @@
-"""add presets
+"""add preset
 
-Revision ID: e4d6fef3e339
+Revision ID: 8a3e76c763cb
 Revises: 0d2b5b97c0ed
-Create Date: 2025-08-12 00:01:01.408004
+Create Date: 2025-08-13 12:30:38.330754
 
 """
 from typing import Sequence, Union
@@ -12,7 +12,7 @@ import sqlalchemy as sa
 
 
 # revision identifiers, used by Alembic.
-revision: str = 'e4d6fef3e339'
+revision: str = '8a3e76c763cb'
 down_revision: Union[str, None] = '0d2b5b97c0ed'
 branch_labels: Union[str, Sequence[str], None] = None
 depends_on: Union[str, Sequence[str], None] = None
@@ -40,28 +40,24 @@ def upgrade() -> None:
     op.create_table('patterntypes',
     sa.Column('id', sa.Integer(), autoincrement=True, nullable=False),
     sa.Column('pattern_id', sa.Integer(), nullable=False),
-    sa.Column('type_property_id', sa.Integer(), nullable=False),
     sa.Column('created_at', sa.DateTime(), server_default=sa.text('now()'), nullable=False),
     sa.Column('updated_at', sa.DateTime(), server_default=sa.text('now()'), nullable=False),
     sa.ForeignKeyConstraint(['pattern_id'], ['setpatterns.id'], ),
-    sa.ForeignKeyConstraint(['type_property_id'], ['typepropertys.id'], ),
     sa.PrimaryKeyConstraint('id')
     )
     op.create_table('presetequipments',
     sa.Column('id', sa.Integer(), autoincrement=True, nullable=False),
     sa.Column('preset_id', sa.Integer(), nullable=False),
-    sa.Column('type_property_id', sa.Integer(), nullable=False),
     sa.Column('equipment_id', sa.Integer(), nullable=False),
     sa.Column('created_at', sa.DateTime(), server_default=sa.text('now()'), nullable=False),
     sa.Column('updated_at', sa.DateTime(), server_default=sa.text('now()'), nullable=False),
     sa.ForeignKeyConstraint(['equipment_id'], ['equipments.id'], ),
     sa.ForeignKeyConstraint(['preset_id'], ['presets.id'], ),
-    sa.ForeignKeyConstraint(['type_property_id'], ['typepropertys.id'], ),
     sa.PrimaryKeyConstraint('id')
     )
-    op.add_column('presales', sa.Column('preset_id', sa.Integer(), nullable=False))
+    op.add_column('presales', sa.Column('preset_id', sa.Integer(), nullable=True))
     op.create_foreign_key(None, 'presales', 'presets', ['preset_id'], ['id'])
-    op.add_column('typepropertys', sa.Column('id', sa.Integer(), autoincrement=True, nullable=False))
+    op.add_column('typepropertys', sa.Column('id', sa.Integer(), autoincrement=True, nullable=True))
     # ### end Alembic commands ###
 
 
