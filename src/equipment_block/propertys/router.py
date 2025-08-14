@@ -20,7 +20,7 @@ async def get_all_basic_propertys() -> list[SPropertyBasicResponse]:
 async def add_company(property: SPropertyAdd) -> dict:
     check = await PropertysDAO.add(**property.model_dump())
     if check:
-        return  {"message": F'Свойство "{check.name}" успешно добавлено'}
+        return  {"message": f'Свойство "{check.name}" успешно добавлено'}
     else:
         return {"message": "Ошибка при добавлении свойства!"}
 

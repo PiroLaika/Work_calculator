@@ -17,7 +17,7 @@ from src.presale_block.tag2.models import Tag2
 from src.presale_block.sets.models import Set
 from src.presale_block.set_equipments.models import SetEquipment
 from src.presale_block.presets.models import Preset
-from src.presale_block.preset_equipment.models import PresetEquipment
+from src.presale_block.preset_equipments.models import PresetEquipment
 from src.presale_block.set_patterns.models import SetPattern
 from src.presale_block.pattern_types.models import PatternType
 from src.equipment_block.equipments.models import Equipment

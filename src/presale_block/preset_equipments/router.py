@@ -1,6 +1,6 @@
 from fastapi import APIRouter, Depends
-from src.presale_block.preset_equipment.dao import PresetEquipmentDAO
-from src.presale_block.preset_equipment.schemas import SPresetEquipmentAdd
+from src.presale_block.preset_equipments.dao import PresetEquipmentDAO
+from src.presale_block.preset_equipments.schemas import SPresetEquipmentAdd
 
 router = APIRouter(prefix="/preset_equipment", tags=["Работа с оборудованием для пресета"])
 

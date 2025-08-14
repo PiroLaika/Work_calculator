@@ -15,6 +15,6 @@ async def get_all_groups() -> list[STypePropertyResponse]:
 async def add_group(type_property: STypePropertyAdd) -> dict:
     check = await TypePropertyDAO.add(**type_property.model_dump())
     if check:
-        return  {"message": F'Связка тип - свойство успешно добавлена'}
+        return {"message": F'Связка тип - свойство успешно добавлена'}
     else:
         return {"message": "Ошибка при добавлении!"}

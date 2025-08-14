@@ -10,6 +10,11 @@ from src.presale_block.tag1.router import router as router_tag1
 from src.presale_block.tag2.router import router as router_tag2
 from src.presale_block.sets.router import router as router_set
 from src.presale_block.set_equipments.router import router as router_set_equipment
+from src.presale_block.set_patterns.router import router as router_set_patterns
+from src.presale_block.pattern_types.router import router as router_pattern_types
+from src.presale_block.presets.router import router as router_presets
+from src.presale_block.preset_equipments.router import router as router_preset_equipments
+
 from src.equipment_block.equipments.router import router as router_equipments
 from src.equipment_block.companys.router import router as router_companys
 from src.equipment_block.units.router import router as router_units
@@ -42,6 +47,10 @@ app.include_router(router_tag1)
 app.include_router(router_tag2)
 app.include_router(router_set)
 app.include_router(router_set_equipment)
+app.include_router(router_set_patterns)
+app.include_router(router_pattern_types)
+app.include_router(router_presets)
+app.include_router(router_preset_equipments)
 
 app.include_router(router_equipments)
 app.include_router(router_companys)
