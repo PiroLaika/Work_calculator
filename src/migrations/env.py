@@ -23,6 +23,7 @@ from src.presale_block.pattern_types.models import PatternType
 from src.equipment_block.equipments.models import Equipment
 from src.equipment_block.companys.models import Company
 from src.equipment_block.units.models import Unit
+from src.equipment_block.characteristics.models import Characteristic
 
 from src.equipment_block.types.models import Type
 from src.equipment_block.type_groups.models import TypeGroup
