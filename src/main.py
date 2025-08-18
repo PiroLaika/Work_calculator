@@ -1,6 +1,7 @@
 from fastapi import FastAPI
 from fastapi.staticfiles import StaticFiles
 from fastapi.middleware.cors import CORSMiddleware
+from fastapi.templating import Jinja2Templates
 
 from src.users.router import router as router_users
 from src.pages.router import router as router_pages
@@ -36,9 +37,6 @@ app.add_middleware(
     allow_methods=["*"],  # Разрешенные методы (GET, POST и т.д.)
     allow_headers=["*"],  # Разрешенные заголовки
 )
-
-
-
 
 app.include_router(router_users)
 app.include_router(router_pages)
