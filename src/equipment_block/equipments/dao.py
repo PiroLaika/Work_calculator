@@ -3,7 +3,7 @@ from sqlalchemy.orm import load_only, selectinload, joinedload
 
 from src.dao.base import BaseDAO
 from src.database import async_session_maker
-from src.equipment_block.equipments.models import Equipment
+from src.equipment_block.equipments.models import Equipment, Characteristic
 from src.equipment_block.equipments.schemas import SEquipmentBasicResponse
 
 
@@ -45,3 +45,5 @@ class EquipmentsDAO(BaseDAO):
             )
             return result_s
     
+class CharacteristicsDAO(BaseDAO):
+    model = Characteristic

@@ -16,6 +16,7 @@ from src.presale_block.set_equipments.models import SetEquipment
 from src.equipment_block.equipments.models import Equipment
 from src.equipment_block.types.models import Type
 
+
 class PreSalesDAO(BaseDAO):
     model = PreSale
 
@@ -44,7 +45,8 @@ class PreSalesDAO(BaseDAO):
                     .selectinload(Tag1.tag2s)
                     .selectinload(Tag2.sets)
                     .selectinload(Set.set_equipments)
-                    .joinedload(SetEquipment.equipment).load_only(Equipment.id, Equipment.art, Equipment.name)                    
+                    .joinedload(SetEquipment.equipment)
+                    .load_only(Equipment.id, Equipment.art, Equipment.name)
                     .joinedload(Equipment.company)
                 )
                 .options(
@@ -53,7 +55,8 @@ class PreSalesDAO(BaseDAO):
                     .selectinload(Tag1.tag2s)
                     .selectinload(Tag2.sets)
                     .selectinload(Set.set_equipments)
-                    .joinedload(SetEquipment.equipment).load_only(Equipment.id, Equipment.art, Equipment.name)
+                    .joinedload(SetEquipment.equipment)
+                    .load_only(Equipment.id, Equipment.art, Equipment.name)
                     .joinedload(Equipment.unit)
                 )
                 .options(
@@ -62,8 +65,20 @@ class PreSalesDAO(BaseDAO):
                     .selectinload(Tag1.tag2s)
                     .selectinload(Tag2.sets)
                     .selectinload(Set.set_equipments)
-                    .joinedload(SetEquipment.equipment).load_only(Equipment.id, Equipment.art, Equipment.name)                    
-                    .joinedload(Equipment.type).load_only(Type.id, Type.description, Type.name) 
+                    .joinedload(SetEquipment.equipment)
+                    .load_only(Equipment.id, Equipment.art, Equipment.name)
+                    .joinedload(Equipment.characteristic)
+                )
+                .options(
+                    selectinload(cls.model.cases)
+                    .selectinload(Case.tag1s)
+                    .selectinload(Tag1.tag2s)
+                    .selectinload(Tag2.sets)
+                    .selectinload(Set.set_equipments)
+                    .joinedload(SetEquipment.equipment)
+                    .load_only(Equipment.id, Equipment.art, Equipment.name)
+                    .joinedload(Equipment.type)
+                    .load_only(Type.id, Type.description, Type.name)
                 )
                 .filter(cls.model.id == presale_id)
             )

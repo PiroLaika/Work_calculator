@@ -20,15 +20,15 @@ from src.presale_block.presets.models import Preset
 from src.presale_block.preset_equipments.models import PresetEquipment
 from src.presale_block.set_patterns.models import SetPattern
 from src.presale_block.pattern_types.models import PatternType
-from src.equipment_block.equipments.models import Equipment
-from src.equipment_block.companys.models import Company
-from src.equipment_block.units.models import Unit
-from src.equipment_block.characteristics.models import Characteristic
+
 
 from src.equipment_block.types.models import Type
 from src.equipment_block.type_groups.models import TypeGroup
 from src.equipment_block.propertys.models import Property
-
+from src.equipment_block.equipments.models import Equipment
+from src.equipment_block.companys.models import Company
+from src.equipment_block.units.models import Unit
+from src.equipment_block.equipments.models import Characteristic
 
 
 config = context.config

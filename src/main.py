@@ -23,6 +23,7 @@ from src.equipment_block.type_groups.router import router as router_type_groups
 from src.equipment_block.propertys.router import router as router_propertys
 from src.equipment_block.type_propertys.router import router as router_type_propertys
 
+
 app = FastAPI()
 
 app.mount('/static', StaticFiles(directory='src/static'), 'static')
@@ -59,6 +60,7 @@ app.include_router(router_types)
 app.include_router(router_type_groups)
 app.include_router(router_propertys)
 app.include_router(router_type_propertys)
+
 
 #uvicorn src.main:app --reload
 #ssh dsse@192.168.1.52
