@@ -549,19 +549,19 @@ document.addEventListener('DOMContentLoaded', function () {
     // Обработчик клика по строкам таблицы Tag1 для разворачивания Tag2
 
     caseTableBody.addEventListener('click', function (e) {
-        const gridItem = e.target.closest('.tag1-row');
-
-        // Останавливаем обработку если кликнули по tag2-row
-        if (e.target.closest('.tag2-row')) {
-            return;
-        }
+        const gridItem = e.target.closest('.tag1-text');
 
         if (gridItem) {
-            Array.from(gridItem.children).forEach(child => {
-                if (child.nodeName === 'DIV') {  // Проверяем имя тега
-                    child.style.display = child.style.display === 'none' ? '' : 'none';
+            // Находим родительский контейнер tag1-group
+            const tag1Group = gridItem.closest('.tag1-group');
+            if (tag1Group) {
+                // Находим тело tag1-body внутри этого контейнера
+                const tag1Body = tag1Group.querySelector('.tag1-body');
+                if (tag1Body) {
+                    // Переключаем видимость tag1-body
+                    tag1Body.style.display = tag1Body.style.display === 'none' ? '' : 'none';
                 }
-            });
+            }
 
             const indicator = gridItem.querySelector('.tag1-toggle');
             if (indicator) {
@@ -571,20 +571,21 @@ document.addEventListener('DOMContentLoaded', function () {
     });
 
     // Обработчик клика по строкам таблицы Tag2 для разворачивания Set
-    caseTableBody.addEventListener('click', function (e) {
-        const gridItem = e.target.closest('.tag2-row');
 
-        // Останавливаем обработку если кликнули по tag2-row
-        if (e.target.closest('.set-row')) {
-            return;
-        }
+    caseTableBody.addEventListener('click', function (e) {
+        const gridItem = e.target.closest('.tag2-text');
 
         if (gridItem) {
-            Array.from(gridItem.children).forEach(child => {
-                if (child.nodeName === 'DIV') {  // Проверяем имя тега
-                    child.style.display = child.style.display === 'none' ? '' : 'none';
+            // Находим родительский контейнер tag2-group
+            const tag2Group = gridItem.closest('.tag2-group');
+            if (tag2Group) {
+                // Находим тело tag2-body внутри этого контейнера
+                const tag2Body = tag2Group.querySelector('.tag2-body');
+                if (tag2Body) {
+                    // Переключаем видимость tag2-body
+                    tag2Body.style.display = tag2Body.style.display === 'none' ? '' : 'none';
                 }
-            });
+            }
 
             const indicator = gridItem.querySelector('.tag2-toggle');
             if (indicator) {
@@ -594,20 +595,21 @@ document.addEventListener('DOMContentLoaded', function () {
     });
 
     // Обработчик клика по строкам таблицы set для разворачивания Set equipment
-    caseTableBody.addEventListener('click', function (e) {
-        const gridItem = e.target.closest('.set-row');
 
-        // Останавливаем обработку если кликнули по set-row
-        if (e.target.closest('.set-equipment-row')) {
-            return;
-        }
+    caseTableBody.addEventListener('click', function (e) {
+        const gridItem = e.target.closest('.set-text');
 
         if (gridItem) {
-            Array.from(gridItem.children).forEach(child => {
-                if (child.nodeName === 'DIV') {  // Проверяем имя тега
-                    child.style.display = child.style.display === 'none' ? '' : 'none';
+            // Находим родительский контейнер set-group
+            const setGroup = gridItem.closest('.set-group');
+            if (setGroup) {
+                // Находим тело set-body внутри этого контейнера
+                const setBody = setGroup.querySelector('.set-body');
+                if (setBody) {
+                    // Переключаем видимость set-body
+                    setBody.style.display = setBody.style.display === 'none' ? '' : 'none';
                 }
-            });
+            }
 
             const indicator = gridItem.querySelector('.set-toggle');
             if (indicator) {
@@ -749,50 +751,117 @@ document.addEventListener('DOMContentLoaded', function () {
         //currentCaseName.textContent = caseItem.short_name;
         caseTableBody.innerHTML = '';
 
+        // Создаем строку Tag1
         if (caseItem.tag1s && caseItem.tag1s.length > 0) {
             caseItem.tag1s.forEach(tag1 => {
-                // Создаем строку Tag1
+
+                const tag1Group = document.createElement('div');
+                tag1Group.className = 'tag1-group';
+                caseTableBody.appendChild(tag1Group);
+
                 const tag1Row = document.createElement('div');
                 tag1Row.className = 'tag1-row';
-                tag1Row.dataset.tag1Id = tag1.id;
-                tag1Row.innerHTML = `
-                    <p class="tag1-row-text">
+                tag1Group.appendChild(tag1Row);
+
+                const tag1CheckBox = document.createElement('div');
+                tag1CheckBox.className = 'tag1-check-box cell';
+                tag1CheckBox.dataset.tag1Id = tag1.id;
+                tag1CheckBox.innerHTML = `
+                    <label>
+                        <input type="checkbox" class="tag1-checkbox">
+                    </label>
+                `;
+                tag1Row.appendChild(tag1CheckBox);
+
+                const tag1Text = document.createElement('div');
+                tag1Text.className = 'tag1-text';
+                tag1Text.dataset.tag1Id = tag1.id;
+                tag1Text.innerHTML = `
+                        <p class="tag1-row-text">
                         <span class="tag1-toggle">▽</span>
                         ${tag1.pos_name || ''}${tag1.description ? ` - ${tag1.description}` : ''}
-                    </p>
-                `;
-                caseTableBody.appendChild(tag1Row);
+                        </p>
+                    `;
+                tag1Row.appendChild(tag1Text);
+
+                const tag1Body = document.createElement('div');
+                tag1Body.className = 'tag1-body';
+                tag1Group.appendChild(tag1Body);
 
                 // Создаем строки Tag2 
                 if (tag1.tag2s && tag1.tag2s.length > 0) {
                     tag1.tag2s.forEach(tag2 => {
+
+                        const tag2Group = document.createElement('div');
+                        tag2Group.className = 'tag2-group';
+                        tag1Body.appendChild(tag2Group);
+
                         const tag2Row = document.createElement('div');
                         tag2Row.className = 'tag2-row';
-                        tag2Row.dataset.tag1Id = tag1.id;
-                        tag2Row.style.display = 'block';
-                        tag2Row.innerHTML = `
-                            <p class="tag2-row-text">
-                                <span class="tag2-toggle">▽</span>
-                                ${tag2.pos_name || ''}${tag2.description ? ` - ${tag2.description}` : ''}
-                            </p>
+                        tag2Group.appendChild(tag2Row);
+
+                        const tag2CheckBox = document.createElement('div');
+                        tag2CheckBox.className = 'tag2-check-box cell';
+                        tag2CheckBox.dataset.tag2Id = tag2.id;
+                        tag2CheckBox.innerHTML = `
+                            <label>
+                                <input type="checkbox" class="tag2-checkbox">
+                            </label>
                         `;
-                        tag1Row.appendChild(tag2Row);
+                        tag2Row.appendChild(tag2CheckBox);
+
+                        const tag2Text = document.createElement('div');
+                        tag2Text.className = 'tag2-text';
+                        tag2Text.dataset.tag2Id = tag2.id;
+                        tag2Text.innerHTML = `
+                        <p class="tag2-row-text">
+                        <span class="tag2-toggle">▽</span>
+                        ${tag2.pos_name || ''}${tag2.description ? ` - ${tag2.description}` : ''}
+                        </p>
+                    `;
+                        tag2Row.appendChild(tag2Text);
+
+                        const tag2Body = document.createElement('div');
+                        tag2Body.className = 'tag2-body';
+                        tag2Group.appendChild(tag2Body);
 
                         // Создаем строки Set
                         var i = 1
                         if (tag2.sets && tag2.sets.length > 0) {
                             tag2.sets.forEach(set => {
+
+                                const setGroup = document.createElement('div');
+                                setGroup.className = 'set-group';
+                                tag2Body.appendChild(setGroup);
+
                                 const setRow = document.createElement('div');
                                 setRow.className = 'set-row';
-                                setRow.dataset.tag2Id = tag2.id;
-                                setRow.style.display = 'block';
-                                setRow.innerHTML = `
+                                setGroup.appendChild(setRow);
+
+                                const setCheckBox = document.createElement('div');
+                                setCheckBox.className = 'set-check-box cell';
+                                setCheckBox.dataset.setId = set.id;
+                                setCheckBox.innerHTML = `
+                                    <label>
+                                        <input type="checkbox" class="set-checkbox">
+                                    </label>
+                                `;
+                                setRow.appendChild(setCheckBox);
+
+                                const setText = document.createElement('div');
+                                setText.className = 'set-text';
+                                setText.dataset.setId = set.id;
+                                setText.innerHTML = `
                                     <p class="set-row-text">
                                         <span class="set-toggle">▽</span>
-                                        ${set.pos_name || ''}${set.name ? ` - ${set.name}` : ''}
+                                        ${tag1.pos_name ? `${tag1.pos_name}.` : ''}${tag2.pos_name ? `${tag2.pos_name}.` : ''}${set.pos_name || ''}${set.name ? ` - ${set.name}` : ''}
                                     </p>
                                 `;
-                                tag2Row.appendChild(setRow);
+                                setRow.appendChild(setText);
+
+                                const setBody = document.createElement('div');
+                                setBody.className = 'set-body';
+                                setGroup.appendChild(setBody);
 
                                 // Создаем строки Set_equipment 
                                 if (set.set_equipments && set.set_equipments.length > 0) {
@@ -801,18 +870,22 @@ document.addEventListener('DOMContentLoaded', function () {
                                         setEquipmentRow.className = 'set-equipment-row';
                                         setEquipmentRow.dataset.setId = set.id;
                                         setEquipmentRow.style.display = 'block';
-                                        
+
                                         setEquipmentRow.innerHTML = `
                                             <div class="equipment">
+                                                <div class="cell cell-check-box">             
+                                                    <label>
+                                                        <input type="checkbox" class="set-equipment-checkbox">
+                                                    </label>
+                                                </div>
                                                 <div class="cell num">${i || ''}</div>
-                                                <div class="cell pos">${tag1.pos_name || ''}.${tag2.pos_name || ''}.${set.pos_name || ''}</div>
                                                 <div class="cell"></div>
                                                 <div class="cell">${set_equipment.equipment.characteristic.DI || ''}</div>
                                                 <div class="cell">${set_equipment.equipment.characteristic.DO || ''}</div>
                                                 <div class="cell">${set_equipment.equipment.characteristic.AI || ''}</div>
                                                 <div class="cell">${set_equipment.equipment.characteristic.AO || ''}</div>
                                                 <div class="cell">${set_equipment.equipment.characteristic.AIR || ''}</div>
-                                                <div class="cell">${set_equipment.equipment.characteristic.RTD || ''}</div>                                                
+                                                <div class="cell">${set_equipment.equipment.characteristic.RTD || ''}</div>
                                                 <div class="cell">${set_equipment.equipment.characteristic.WT || ''}</div>
                                                 <div class="cell">${set_equipment.equipment.characteristic.PS || ''}</div>
                                                 <div class="cell">${set_equipment.equipment.characteristic.I || ''}</div>
@@ -822,88 +895,145 @@ document.addEventListener('DOMContentLoaded', function () {
                                                 <div class="cell">${set_equipment.equipment.type.name || ''}</div>
                                                 <div class="cell">${set_equipment.equipment.art || ''}</div>
                                                 <div class="cell">${set_equipment.equipment.name || ''}</div>
-                                                <div class="cell">${set_equipment.equipment.company.short_name || ''}</div>                                            
-                                                <div class="cell">${set_equipment.quantity || ''}</div>                                                
+                                                <div class="cell">${set_equipment.equipment.company.short_name || ''}</div>
+                                                <div class="cell">${set_equipment.quantity || ''}</div>
                                                 <div class="cell">${set_equipment.equipment.unit.short_name || ''}</div>
-                                                <div class="cell"></div>
+                                                
                                         </div>
                                         `;
                                         i = i + 1; // Увеличение счетчика
-                                        setRow.appendChild(setEquipmentRow);
+                                        setBody.appendChild(setEquipmentRow);
                                     });
                                 }
 
                                 // Строка добавления Set_equipment
-                                const addRowSetEquipment = document.createElement('div');
-                                addRowSetEquipment.id = 'set-equipment-add-row';
-                                addRowSetEquipment.className = 'set-equipment-add-row';
-                                addRowSetEquipment.dataset.setId = set.id;
-                                addRowSetEquipment.style.display = 'block';
-                                addRowSetEquipment.onclick = (e) => {
+
+                                const addRowSetEquipmentGroup = document.createElement('div');
+                                addRowSetEquipmentGroup.className = 'set-equipment-add-row-group';
+                                setBody.appendChild(addRowSetEquipmentGroup);
+
+                                const addRowSetEquipmentCheckBox = document.createElement('div');
+                                addRowSetEquipmentCheckBox.className = 'set-equipment-add-row-check-box';
+                                addRowSetEquipmentGroup.appendChild(addRowSetEquipmentCheckBox);
+
+                                const addRowSetEquipmentText = document.createElement('div');
+                                addRowSetEquipmentText.id = 'set-equipment-add-row';
+                                addRowSetEquipmentText.className = 'set-equipment-add-row';
+                                addRowSetEquipmentText.dataset.setId = set.id;
+                                addRowSetEquipmentText.style.display = 'block';
+                                addRowSetEquipmentText.onclick = (e) => {
                                     e.stopPropagation();
                                     document.getElementById('addSetEquipmentModal').style.display = 'block';
                                     currentSetId = set.id;
                                     loadEquipmentData();
                                 };
-                                addRowSetEquipment.innerHTML = '<p class="set-equipment-add-row-text">+ Добавить новое оборудование</p>';
-                                setRow.appendChild(addRowSetEquipment);
+                                addRowSetEquipmentText.innerHTML = '<p class="set-equipment-add-row-text">+ Добавить новое оборудование</p>';
+                                addRowSetEquipmentGroup.appendChild(addRowSetEquipmentText);
 
                             });
                         }
 
                         // Строка добавления Set
-                        const addRowSet = document.createElement('div');
-                        addRowSet.className = 'set-add-row';
-                        addRowSet.dataset.tag2Id = tag2.id;
-                        addRowSet.style.display = 'block';
-                        addRowSet.onclick = (e) => {
+
+                        const addRowSetGroup = document.createElement('div');
+                        addRowSetGroup.className = 'set-add-row-group';
+                        tag2Body.appendChild(addRowSetGroup);
+
+                        const addRowSetCheckBox = document.createElement('div');
+                        addRowSetCheckBox.className = 'set-add-row-check-box';
+                        addRowSetGroup.appendChild(addRowSetCheckBox);
+
+                        const addRowSetText = document.createElement('div');
+                        addRowSetText.className = 'set-add-row';
+                        addRowSetText.dataset.tag2Id = tag2.id;
+                        addRowSetText.style.display = 'block';
+                        addRowSetText.onclick = (e) => {
                             e.stopPropagation();
                             document.getElementById('addSetModal').style.display = 'block';
                             currentTag2Id = tag2.id;
                         };
-                        addRowSet.innerHTML = '<p class="set-add-row-text">+ Добавить новую сборку</p>';
-                        tag2Row.appendChild(addRowSet);
+                        addRowSetText.innerHTML = '<p class="set-add-row-text">+ Добавить новую сборку</p>';
+                        addRowSetGroup.appendChild(addRowSetText);
                     });
                 }
 
                 // Строка добавления Tag2
-                const addRowTag2 = document.createElement('div');
-                addRowTag2.className = 'tag2-add-row';
-                addRowTag2.dataset.tag1Id = tag1.id;
-                addRowTag2.style.display = 'block';
-                addRowTag2.onclick = (e) => {
+
+                const addRowTag2Group = document.createElement('div');
+                addRowTag2Group.className = 'tag2-add-row-group';
+                tag1Body.appendChild(addRowTag2Group);
+
+                const addRowTag2CheckBox = document.createElement('div');
+                addRowTag2CheckBox.className = 'tag2-add-row-check-box';
+                addRowTag2Group.appendChild(addRowTag2CheckBox);
+
+                const addRowTag2Text = document.createElement('div');
+                addRowTag2Text.className = 'tag2-add-row';
+                addRowTag2Text.dataset.tag1Id = tag1.id;
+                addRowTag2Text.style.display = 'block';
+                addRowTag2Text.onclick = (e) => {
                     e.stopPropagation();
                     document.getElementById('addTag2Modal').style.display = 'block';
                     currentTag1Id = tag1.id;
                 };
-                addRowTag2.innerHTML = '<p class="tag2-add-row-text">+ Добавить новую зону 2</p>';
-                tag1Row.appendChild(addRowTag2);
+                addRowTag2Text.innerHTML = '<p class="tag2-add-row-text">+ Добавить новую зону 2</p>';
+                addRowTag2Group.appendChild(addRowTag2Text);
             });
 
 
             // Строка добавления Tag1
-            const addRow = document.createElement('div');
-            addRow.id = 'addTag1Row';
-            addRow.className = 'tag1-add-row';
-            addRow.onclick = () => {
+
+            const addRowTag1Group = document.createElement('div');
+            addRowTag1Group.className = 'tag1-add-row-group';
+            caseTableBody.appendChild(addRowTag1Group);
+
+            const addRowTag1CheckBox = document.createElement('div');
+            addRowTag1CheckBox.className = 'tag1-add-row-check-box';
+            addRowTag1Group.appendChild(addRowTag1CheckBox);
+
+            const addRowText = document.createElement('div');
+            addRowText.id = 'addTag1Row';
+            addRowText.className = 'tag1-add-row';
+            addRowText.onclick = () => {
                 document.getElementById('addTag1Modal').style.display = 'block';
             };
-            addRow.innerHTML = '<p class="tag1-add-row-text">+ Добавить новую зону 1</p>';
-            caseTableBody.appendChild(addRow);
+            addRowText.innerHTML = '<p class="tag1-add-row-text">+ Добавить новую зону 1</p>';
+            addRowTag1Group.appendChild(addRowText);
 
             caseTable.style.display = 'block';
         } else {
             // Пустая таблица
-            caseTableBody.innerHTML = `
-            <div class="empty-row">Нет данных о компонентах</div>`;
-            const addRow = document.createElement('div');
-            addRow.id = 'addTag1Row';
-            addRow.className = 'tag1-add-row';
-            addRow.onclick = () => {
+
+            const emptyGroup = document.createElement('div');
+            emptyGroup.className = 'empty-row-group';
+            caseTableBody.appendChild(emptyGroup);
+
+            const emptyCheckBox = document.createElement('div');
+            emptyCheckBox.className = 'empty-row-check-box';
+            emptyGroup.appendChild(emptyCheckBox);
+
+            const emptyText = document.createElement('div');
+            emptyText.className = 'empty-row';
+            emptyText.innerHTML = `
+            <p class="empty-row-text">Нет данных о компонентах</p>`;
+            emptyGroup.appendChild(emptyText);
+
+            const addRowTag1Group = document.createElement('div');
+            addRowTag1Group.className = 'tag1-add-row-group';
+            caseTableBody.appendChild(addRowTag1Group);
+
+            const addRowTag1CheckBox = document.createElement('div');
+            addRowTag1CheckBox.className = 'tag1-add-row-check-box';
+            addRowTag1Group.appendChild(addRowTag1CheckBox);
+
+            const addRowText = document.createElement('div');
+            addRowText.id = 'addTag1Row';
+            addRowText.className = 'tag1-add-row';
+            addRowText.onclick = () => {
                 document.getElementById('addTag1Modal').style.display = 'block';
             };
-            addRow.innerHTML = '<p class="tag1-add-row-text">+ Добавить новую зону 1</p>';
-            caseTableBody.appendChild(addRow);
+            addRowText.innerHTML = '<p class="tag1-add-row-text">+ Добавить новую зону 1</p>';
+            addRowTag1Group.appendChild(addRowText);
 
             caseTable.style.display = 'block';
         }

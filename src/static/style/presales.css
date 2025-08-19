@@ -1,7 +1,7 @@
  /* Переменные страницы */
  :root {
+     --column-check-box-width: 1fr;
      --column-num-width: 1fr;
-     --column-pos-name-width: 4fr;
      --column-description-width: 8fr;
 
      --column-DI-width: 1fr;
@@ -24,7 +24,7 @@
      --column-company-width: 4fr;
      --column-quantity-width: 1fr;
      --column-unit-width: 2fr;
-     --column-note-width: 6fr;
+
  }
 
  /* Основные стили */
@@ -317,15 +317,22 @@
 
  /* Таблица */
  .caseTableHeader,
- .caseTableBod,
+ .tag1-row,
+ .tag2-row,
+ .set-row,
+ .set-equipment-add-row-group,
+ .set-add-row-group,
+ .tag2-add-row-group,
+ .tag1-add-row-group,
+ .empty-row-group,
  .equipment {
      display: grid;
      /* Обновлённая сетка с правильным количеством колонок */
      grid-template-columns:
+         var(--column-check-box-width)
+         /* 1. Check box */
          var(--column-num-width)
-         /* 1. № */
-         var(--column-pos-name-width)
-         /* 2. Поз. обозначение */
+         /* 2. № */
          var(--column-description-width)
          /* 3. Описание */
          var(--column-DI-width) var(--column-DO-width) var(--column-AI-width) var(--column-AO-width) var(--column-AIR-width) var(--column-RTD-width) var(--column-WT-width)
@@ -344,8 +351,7 @@
          /* 20. Количество */
          var(--column-unit-width)
          /* 21. Ед. изм. */
-         var(--column-note-width);
-     /* 22. Примечание */
+
  }
 
 
@@ -409,6 +415,19 @@
      padding: 3px;
  }
 
+ /* Строки таблицы без занимающие все кроме чекбоксов */
+ .tag1-text,
+ .tag2-text,
+ .set-text,
+ .set-equipment-add-row,
+ .set-add-row,
+ .tag2-add-row,
+ .tag1-add-row,
+ .empty-row {
+     grid-column: 2 / 22;
+ }
+
+
  /* Основные ячейки таблицы*/
  .cell {
      background-color: #ffffff;
@@ -428,10 +447,9 @@
      padding-left: 40px;
  }
 
- .set-equipment-add-row {
+ .set-equipment-add-row-text {
      padding-left: 60px;
  }
-
 
 
  /* Рамка ячеек*/
@@ -457,29 +475,46 @@
      border-top: 1px solid #000000;
  }
 
- .tag1-row-text,
- .tag2-row-text,
- .set-row-text,
+ .tag1-row,
+ .tag2-row,
+ .set-row,
  .set-equipment-row,
- .tag2-add-row,
- .set-add-row,
- .set-equipment-add-row {
+ .set-equipment-add-row-group,
+ .set-add-row-group,
+ .tag2-add-row-group,
+ .empty-row-group {
      border-bottom: 1px solid #000000;
  }
 
- .cell:not(:first-child) {
+ .cell:not(:first-child),
+ .tag1-text,
+ .tag2-text,
+ .set-text,
+ .set-equipment-add-row-text,
+ .set-add-row-text,
+ .tag2-add-row-text,
+ .tag1-add-row-text,
+ .empty-row-text {
      border-left: 1px solid #000000;
  }
 
 
  /* Позиционирование простых заголовков */
  .caseTableHeader>.header:nth-child(1),
- .num {
+ .cell-check-box,
+ .tag1-check-box,
+ .tag2-check-box,
+ .set-check-box,
+ .set-equipment-add-row-check-box,
+ .set-add-row-check-box,
+ .tag2-add-row-check-box,
+ .tag1-add-row-check-box,
+ .empty-row-check-box {
      grid-column: 1;
  }
 
  .caseTableHeader>.header:nth-child(2),
- .pos {
+ .num {
      grid-column: 2;
  }
 
