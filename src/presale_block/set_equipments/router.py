@@ -7,7 +7,7 @@ router = APIRouter(prefix="/set_equipment", tags=["Работа с оборуд�
 
 @router.post("/add/")
 async def add_set_equipment(set_equipment: SSetEquipmentAdd) -> dict:
-    check = await SetEquipmentDAO.add(**set_equipment.model_dump())
+    check = await SetEquipmentDAO.add(set_equipment)
     if check:
         return {"message": f'Ооборудованияе в сборку успешно добавлено!'}
     else:

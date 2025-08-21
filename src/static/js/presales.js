@@ -2,7 +2,7 @@ document.addEventListener('DOMContentLoaded', function () {
     // Основные элементы интерфейса
     const dropdown = document.getElementById('presalesDropdown');
     const detailsContainer = document.getElementById('detailsContainer');
-    const calculationName = document.getElementById('calculationName');
+
     const calculationDescription = document.getElementById('calculationDescription');
     const caseButtonsContainer = document.getElementById('caseButtonsContainer');
     const currentCaseName = document.getElementById('currentCaseName');
@@ -11,6 +11,7 @@ document.addEventListener('DOMContentLoaded', function () {
     const caseTableBody = document.getElementById('caseTableBody');
 
     // Элементы модального окна добавления расчета
+    const presetDropdown = document.getElementById('presetsDropdown');
     const addPresaleBtn = document.getElementById('addPresaleBtn');
     const addPresaleModal = document.getElementById('addPresaleModal');
     const closeModal = document.querySelector('.close');
@@ -70,10 +71,64 @@ document.addEventListener('DOMContentLoaded', function () {
     let currentTag1Id = null;
     let currentTag2Id = null;
     let currentSetId = null;
+
+
+
     // Обработчики для модального окна добавления расчета
     addPresaleBtn.addEventListener('click', function () {
         addPresaleModal.style.display = 'block';
+        loadPresetsList();
     });
+
+    // Функция для загрузки списка шаблонов для выпадающего списка
+    async function loadPresetsList() {
+        try {
+
+            const response = await fetch('http://127.0.0.1:8000/preset/list/');
+
+            if (!response.ok) {
+                throw new Error(`Ошибка HTTP: ${response.status}`);
+            }
+
+            const data = await response.json();
+            populatePresetsDropdown(data);
+
+        } catch (error) {
+            console.error('Ошибка при загрузке списка шаблонов:', error);
+            showPresetsDropdownError(error);
+        }
+    }
+    function populatePresetsDropdown(data) {
+        presetDropdown.innerHTML = '';
+
+        // Добавляем первоначальную опцию
+        const defaultPresetsOption = document.createElement('option');
+        defaultPresetsOption.value = '';
+        defaultPresetsOption.textContent = 'Выберите шаблон';
+        defaultPresetsOption.disabled = true;
+        defaultPresetsOption.selected = true;
+        presetDropdown.appendChild(defaultPresetsOption);
+
+        // Сортируем и добавляем расчеты
+        data.sort((a, b) => a.id - b.id).forEach(item => {
+            const option = document.createElement('option');
+            option.value = item.id;
+            option.textContent = `${item.name}`;
+            option.dataset.description = item.description || '';
+            presetDropdown.appendChild(option);
+        });
+    }
+
+    function showPresetsDropdownError(error) {
+        presetDropdown.innerHTML = '';
+        const option = document.createElement('option');
+        option.value = '';
+        option.textContent = 'Ошибка загрузки данных';
+        option.disabled = true;
+        option.selected = true;
+        option.classList.add('error');
+        presetDropdown.appendChild(option);
+    }
 
     function closePresaleModal() {
         addPresaleModal.style.display = 'none';
@@ -85,14 +140,19 @@ document.addEventListener('DOMContentLoaded', function () {
     cancelPresaleBtn.addEventListener('click', closePresaleModal);
 
 
-
     // Отправка формы
     submitPresaleBtn.addEventListener('click', async function () {
         const name = presaleNameInput.value.trim();
         const description = presaleDescriptionInput.value.trim();
+        const preset_id = presetDropdown.value;
 
         if (!name) {
             alert('Пожалуйста, введите название расчета');
+            return;
+        }
+
+        if (!preset_id) {
+            alert('Пожалуйста, выберите шаблон');
             return;
         }
 
@@ -106,7 +166,8 @@ document.addEventListener('DOMContentLoaded', function () {
                 headers: { 'Content-Type': 'application/json' },
                 body: JSON.stringify({
                     name: name,
-                    description: description || null
+                    description: description || null,
+                    preset_id: preset_id
                 })
             });
 
@@ -129,6 +190,9 @@ document.addEventListener('DOMContentLoaded', function () {
             submitPresaleBtn.textContent = 'Подтвердить';
         }
     });
+
+
+
 
     // Обработчики для модального окна добавления шкафа
     addCaseBtn.addEventListener('click', function () {
@@ -192,8 +256,8 @@ document.addEventListener('DOMContentLoaded', function () {
         }
     });
 
-    // Обработчики для модального окна добавления tag1
 
+    // Обработчики для модального окна добавления tag1
 
     closeTag1Modal.addEventListener('click', function () {
         addTag1Modal.style.display = 'none';
@@ -618,6 +682,11 @@ document.addEventListener('DOMContentLoaded', function () {
         }
     });
 
+
+
+
+
+
     // Функция для загрузки списка расчетов для выпадающего списка
     async function loadPresalesList() {
         try {
@@ -701,7 +770,6 @@ document.addEventListener('DOMContentLoaded', function () {
 
     function displayCalculationDetails(data) {
         // Заполняем основную информацию
-        calculationName.textContent = `${data.id} - ${data.name}`;
         calculationDescription.textContent = data.description || 'Описание отсутствует';
 
         // Заполняем кнопки шкафов
@@ -880,18 +948,18 @@ document.addEventListener('DOMContentLoaded', function () {
                                                 </div>
                                                 <div class="cell num">${i || ''}</div>
                                                 <div class="cell"></div>
-                                                <div class="cell">${set_equipment.equipment.characteristic.DI || ''}</div>
-                                                <div class="cell">${set_equipment.equipment.characteristic.DO || ''}</div>
-                                                <div class="cell">${set_equipment.equipment.characteristic.AI || ''}</div>
-                                                <div class="cell">${set_equipment.equipment.characteristic.AO || ''}</div>
-                                                <div class="cell">${set_equipment.equipment.characteristic.AIR || ''}</div>
-                                                <div class="cell">${set_equipment.equipment.characteristic.RTD || ''}</div>
-                                                <div class="cell">${set_equipment.equipment.characteristic.WT || ''}</div>
-                                                <div class="cell">${set_equipment.equipment.characteristic.PS || ''}</div>
-                                                <div class="cell">${set_equipment.equipment.characteristic.I || ''}</div>
-                                                <div class="cell">${set_equipment.equipment.characteristic.U || ''}</div>
-                                                <div class="cell">${set_equipment.equipment.characteristic.P || ''}</div>
-                                                <div class="cell">${set_equipment.equipment.characteristic.type || ''}</div>
+                                                <div class="cell">${set_equipment.DI || ''}</div>
+                                                <div class="cell">${set_equipment.DO || ''}</div>
+                                                <div class="cell">${set_equipment.AI || ''}</div>
+                                                <div class="cell">${set_equipment.AO || ''}</div>
+                                                <div class="cell">${set_equipment.AIR || ''}</div>
+                                                <div class="cell">${set_equipment.RTD || ''}</div>
+                                                <div class="cell">${set_equipment.WT || ''}</div>
+                                                <div class="cell">${set_equipment.PS || ''}</div>
+                                                <div class="cell">${set_equipment.I || ''}</div>
+                                                <div class="cell">${set_equipment.U || ''}</div>
+                                                <div class="cell">${set_equipment.P || ''}</div>
+                                                <div class="cell">${set_equipment.type || ''}</div>
                                                 <div class="cell">${set_equipment.equipment.type.name || ''}</div>
                                                 <div class="cell">${set_equipment.equipment.art || ''}</div>
                                                 <div class="cell">${set_equipment.equipment.name || ''}</div>
@@ -1043,7 +1111,6 @@ document.addEventListener('DOMContentLoaded', function () {
     function showDetailsError(error) {
         detailsContainer.style.display = 'block';
         caseTable.style.display = 'none';
-        calculationName.textContent = 'Ошибка загрузки';
         calculationDescription.textContent = '';
         caseButtonsContainer.innerHTML = `<div>Ошибка: ${error.message}</div>`;
         // Добавляем кнопку "+" в конец

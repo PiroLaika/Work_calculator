@@ -1,7 +1,6 @@
 from pydantic import BaseModel, Field
 
 from src.equipment_block.propertys.schemas import SPropertyBasicResponse
-from src.equipment_block.equipments.schemas import SEquipmentBasicResponse
 from src.equipment_block.type_groups.schemas import STypeGroupBasicResponse
 
 class STypeBase(BaseModel):
@@ -16,7 +15,7 @@ class STypeBasicResponse(STypeBase):
 class STypeFullResponse(STypeBase):
     id: int = Field(..., description="ID еденицы измерения")
     properties: list[SPropertyBasicResponse] = Field(..., description="Свойства типа оборудования")
-    equipments: list[SEquipmentBasicResponse] = Field(..., description="Оборудование входящее в тип")
+    equipments: list['SEquipmentBasicResponse'] = Field(..., description="Оборудование входящее в тип") # type: ignore
     group: STypeGroupBasicResponse = Field(..., description="Группа тип")
 
 class STypeAdd(STypeBase):

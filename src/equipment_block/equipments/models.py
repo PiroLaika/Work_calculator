@@ -2,7 +2,7 @@ from __future__ import annotations
 
 from sqlalchemy import ForeignKey
 from sqlalchemy.orm import Mapped, relationship, mapped_column
-from src.database import Base, int_pk, str_null_true
+from src.database import Base, int_pk, str_null_true, int_null_true
 
 
 
@@ -25,7 +25,7 @@ class Equipment(Base):
     characteristic: Mapped['Characteristic'] = relationship("Characteristic", lazy="raise") # type: ignore
 
     def __repr__(self):
-        return f"{self.__class__.__name__}(id={self.id}, art={self.art!r}, name={self.name!r}, company_id={self.company_id}, unit_id={self.unit_id}, type_id={self.type_id}, characteristics_id={self.characteristics_id})"
+        return f"{self.__class__.__name__}(id={self.id}, art={self.art!r}, name={self.name!r}, company_id={self.company_id}, unit_id={self.unit_id}, type_id={self.type_id})"
 
 
 class Characteristic(Base):
@@ -33,20 +33,20 @@ class Characteristic(Base):
 
     id: Mapped[int_pk]
 
-    DI: Mapped[int]
-    DO: Mapped[int]
-    AI: Mapped[int]
-    AO: Mapped[int]
-    RTD: Mapped[int]
-    AIR: Mapped[int]
-    WT: Mapped[int]
-    protocol: Mapped[str]
+    DI: Mapped[int_null_true]
+    DO: Mapped[int_null_true]
+    AI: Mapped[int_null_true]
+    AO: Mapped[int_null_true]
+    RTD: Mapped[int_null_true]
+    AIR: Mapped[int_null_true]
+    WT: Mapped[int_null_true]
+    protocol: Mapped[str_null_true]
 
-    PS: Mapped[str]
-    U: Mapped[int]
-    I: Mapped[int]
-    P: Mapped[int]
-    type: Mapped[str]
+    PS: Mapped[str_null_true]
+    U: Mapped[int_null_true]
+    I: Mapped[int_null_true]
+    P: Mapped[int_null_true]
+    type: Mapped[str_null_true]
 
 
     equipment_id: Mapped[int] = mapped_column(ForeignKey("equipments.id"), nullable=False)

@@ -10,3 +10,5 @@ class SPresetAdd(SPresetBase):
 class SPresetReturn(SPresetBase):
     id: int = Field(..., description="ID пресета")
 
+class SPreSetBasicResponse(SPresetReturn):
+    id: int = Field(..., description="ID пресета")

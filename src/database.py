@@ -38,7 +38,7 @@ updated_at = Annotated[datetime, mapped_column(
 )]
 str_uniq = Annotated[str, mapped_column(unique=True, index=True, nullable=False)]
 str_null_true = Annotated[str, mapped_column(nullable=True, default=None)]
-
+int_null_true = Annotated[int, mapped_column(nullable=True, default=None)]
 
 class Base(AsyncAttrs, DeclarativeBase):
     __abstract__ = True    
