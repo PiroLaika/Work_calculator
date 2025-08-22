@@ -12,8 +12,6 @@ class Type(Base):
     name: Mapped[str_uniq]
     description: Mapped[str_null_true]
 
-    equipments: Mapped[list["Equipment"]] = relationship("Equipment", lazy="raise", back_populates="type")  # type: ignore
-
     group_id: Mapped[int] = mapped_column(ForeignKey("typegroups.id"), nullable=False)
     group: Mapped["TypeGroup"] = relationship("TypeGroup", lazy="raise", back_populates="types")  # type: ignore
 

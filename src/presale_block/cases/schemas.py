@@ -13,3 +13,8 @@ class SCaseReturn(SCaseBase):
     id: int = Field(..., description="ID шкафа")
     presale_id: int = Field(..., description="ID расчета, в который входит шкаф")
     tag1s: list[STag1Return] = Field(..., description="Tag1 шкафа")
+
+class SCaseUpdate(BaseModel):
+    id: int = Field(..., description="ID шкафа")
+    short_name: str | None = Field(None, description="Сокращенное название шкафа")
+    full_name: str | None = Field(None, description="Полное название шкафа")

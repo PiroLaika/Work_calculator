@@ -24,7 +24,7 @@ class PreSalesDAO(BaseDAO):
     async def find_basic_presales(cls) -> list[SPreSaleBasicResponse]:
         async with async_session_maker() as session:
             query = select(cls.model).options(
-                load_only(cls.model.id, cls.model.name, cls.model.description)
+                load_only(cls.model.id, cls.model.preset_id, cls.model.name, cls.model.description)
             )
             result = await session.execute(query)
             result_dao = result.scalars().all()

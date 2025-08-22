@@ -13,7 +13,7 @@ async def get_all_basic_presales() -> list[SPreSaleBasicResponse]:
 
 @router.get("/get/{presale_id}/", summary="Получить полный расчет по id")
 async def get_presale(presale_id:int) :#-> SPreSaleFullResponse | None:
-    presale = await PreSalesDAO.find_full_data(presale_id=presale_id)
+    presale = await PreSalesDAO.find_full_data(presale_id=presale_id) 
     return presale
 
 @router.post("/add/")
@@ -25,14 +25,25 @@ async def add_presale(presale: SPreSaleAdd) -> dict:
         return {"message": "Ошибка при добавлении расчета!"}
 
 
-# @router.put("/update/")
-# async def update_presale(presale: SPreSaleUpdate) -> dict:
-#     check = await PreSalesDAO.update(filter_by={'id': presale.id},
-#                                    values={'presale_name':presale.presale_name, 'presale_description':presale.presale_description})
-#     if check:
-#         return {"message": "Описание расчет успешно обновлен!", "presale": presale}
-#     else:
-#         return {"message": "Ошибка при обновлении описания расчета!"}
+@router.put("/update/")
+async def update_presale(data: SPreSaleUpdate) -> dict:
+    update_values = data.model_dump(
+        exclude={'id'}, 
+        exclude_none=True
+    )
+    
+    if not update_values:
+        return {"message": "Нет данных для обновления!"}
+    
+    check = await PreSalesDAO.update(
+        filter_by={'id': data.id},
+        **update_values
+    )
+
+    if check:
+        return {"message": "Описание расчета успешно обновлено!", "data": data}
+    else:
+        return {"message": "Ошибка при обновлении описания расчета!"}
 
 
 #@router.delete("/delete/{major_id}")

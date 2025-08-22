@@ -15,3 +15,7 @@ class SPresetEquipmentAdd(SPresetEquipmentBase):
 class SPresetEquipmentReturn(SPresetEquipmentBase):
     id: int = Field(..., description="ID")
 
+class SPresetEquipmentUpdate(BaseModel):
+    id: int = Field(..., description="ID")
+    type_property_id: int | None = Field(None, description="ID сочетания тип-свойство")
+    equipment_id: int | None = Field(None, description="ID оборудования")

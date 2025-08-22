@@ -15,15 +15,25 @@ class SEquipmentBasicResponse(SEquipmentBase):
     company_id: int = Field(..., description="ID компаниипроизводителя")
     unit_id: int = Field(..., description="ID едениц измерения")
     type_id: int = Field(..., description="ID типа")
-
+    characteristic_id: int | None = Field(description="ID характеристик")
+    popularity: int = Field(..., description="Количество использований")
 
 class SEquipmentAdd(SEquipmentBase):
     company_id: int = Field(..., description="ID компаниипроизводителя")
     unit_id: int = Field(..., description="ID едениц измерения")
     type_id: int = Field(..., description="ID типа")
 
-
+class SEquipmenUpdate(BaseModel):
+    id: int = Field(..., description="ID расчета")
+    art: str | None = Field(None, description="Артикул оборудования")
+    name: str | None = Field(None, description="Название оборудования")
+    company_id: int | None = Field(None, description="ID компаниипроизводителя")
+    unit_id: int | None = Field(None, description="ID едениц измерения")
+    type_id: int | None = Field(None, description="ID типа")
+    characteristic_id: int | None = Field(None, description="ID характеристик")
     
+
+
 class SCharacteristicBase(BaseModel):   
     DI: int | None = Field(None, description="DI оборудования")
     DO: int | None = Field(None, description="DO оборудования")
@@ -38,24 +48,7 @@ class SCharacteristicBase(BaseModel):
     U: int | None = Field(None, description="DI оборудования")
     I: int | None = Field(None, description="DI оборудования")
     P: int | None = Field(None, description="DI оборудования")
-
-    type: str | None = Field(None, description="Протокол оборудования")
-    equipment_id: int = Field(..., description="ID оборудования")
-
-class SCharacteristicOnly(BaseModel):   
-    DI: int | None = Field(None, description="DI оборудования")
-    DO: int | None = Field(None, description="DO оборудования")
-    AI: int | None = Field(None, description="AI оборудования")
-    AO: int | None = Field(None, description="AO оборудования")
-    RTD: int | None = Field(None, description="RTD оборудования")
-    AIR: int | None = Field(None, description="AIR оборудования")
-    WT: int | None = Field(None, description="WT оборудования")
-    protocol: str | None = Field(None, description="Протокол оборудования")
-
-    PS: str | None = Field(None, description="Протокол оборудования")
-    U: int | None = Field(None, description="DI оборудования")
-    I: int | None = Field(None, description="DI оборудования")
-    P: int | None = Field(None, description="DI оборудования")
+    type: str | None = Field(None, description="Звезда, треугольник")
 
 class SCharacteristicResponse(SCharacteristicBase):
     id: int = Field(..., description="ID характеристик")
@@ -63,10 +56,13 @@ class SCharacteristicResponse(SCharacteristicBase):
 class SCharacteristicAdd(SCharacteristicBase):
     pass
 
-
+class SEquipmentCharacteristicOnlyResponse(SEquipmentBasicResponse):
+    characteristic: SCharacteristicBase | None = Field(description="Характеристики оборудования")
 
 class SEquipmentFullResponse(SEquipmentBasicResponse):
     company: SCompanyBasicResponse = Field(..., description="Производитель оборудования")
     unit: SUnitResponse = Field(..., description="Еденицы измерения")
-    type: STypeBasicResponse = Field(..., description="Тип оборудования")
+    type: STypeBasicResponse = Field(..., description="Тип оборудования")  # type: ignore
     characteristic: SCharacteristicResponse = Field(description="Характеристики оборудования")
+
+    

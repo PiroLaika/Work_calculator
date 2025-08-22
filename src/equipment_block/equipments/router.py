@@ -1,7 +1,7 @@
 from fastapi import APIRouter, Depends
 
 from src.equipment_block.equipments.dao import EquipmentsDAO, CharacteristicsDAO
-from src.equipment_block.equipments.schemas import SEquipmentAdd, SEquipmentBasicResponse, SCharacteristicAdd, SCharacteristicResponse
+from src.equipment_block.equipments.schemas import SEquipmentAdd, SEquipmentBasicResponse, SCharacteristicAdd, SEquipmenUpdate
 
 
 router = APIRouter(prefix='/equipment', tags=['Работа с оборудованием'])
@@ -25,19 +25,30 @@ async def get_all_basic_equipments():# -> list[SEquipmentBasicResponse]:
 async def add_equipment(equipment: SEquipmentAdd) -> dict:
     check = await EquipmentsDAO.add(**equipment.model_dump())
     if check:
-        return  {"message": F'Оборудование "{check.name}" успешно добавлено'}
+        return  {"message": f'Оборудование "{check.name}" успешно добавлено'}
     else:
         return {"message": "Ошибка при добавлении оборудования!"}
 
 
-#@router.put("/update/")
-#async def update_presale(presale: SPreSaleUpdate) -> dict:
-#    check = await PreSalesDAO.update(filter_by={'id': presale.id},
-#                                   values={'presale_name':presale.presale_name, 'presale_description':presale.presale_description})
-#    if check:
-#        return {"message": "Описание расчет успешно обновлен!", "presale": presale}
-#    else:
-#        return {"message": "Ошибка при обновлении описания расчета!"}
+@router.put("/update/")
+async def update_equipment(data: SEquipmenUpdate) -> dict:
+    update_values = data.model_dump(
+        exclude={'id'}, 
+        exclude_none=True
+    )
+    
+    if not update_values:
+        return {"message": "Нет данных для обновления!"}
+    
+    check = await EquipmentsDAO.update(
+        filter_by={'id': data.id},
+        **update_values
+    )
+
+    if check:
+        return {"message": "Описание оборудования успешно обновлено!", "data": data}
+    else:
+        return {"message": "Ошибка при обновлении описания оборудования!"}
 
 
 #@router.delete("/delete/{major_id}")
@@ -55,7 +66,7 @@ async def add_equipment(equipment: SEquipmentAdd) -> dict:
 async def add_characteristics(characteristics: SCharacteristicAdd) -> dict:
     check = await CharacteristicsDAO.add(**characteristics.model_dump())
     if check:
-        return  {"message": F'Характеристики успешно добавлены'}
+        return  {"message": 'Характеристики успешно добавлены'}
     else:
         return {"message": "Ошибка при добавлении характеристик!"}
 

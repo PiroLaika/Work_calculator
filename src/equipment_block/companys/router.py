@@ -1,7 +1,7 @@
 from fastapi import APIRouter, Depends
 
 from src.equipment_block.companys.dao import CompanysDAO
-from src.equipment_block.companys.schemas import SCompanyAdd, SCompanyBasicResponse
+from src.equipment_block.companys.schemas import SCompanyAdd, SCompanyBasicResponse, SCompanyUpdate
 
 
 router = APIRouter(prefix='/company', tags=['Работа с компаниями'])
@@ -25,14 +25,25 @@ async def add_company(company: SCompanyAdd) -> dict:
         return {"message": "Ошибка при добавлении компании!"}
 
 
-#@router.put("/update/")
-#async def update_presale(presale: SPreSaleUpdate) -> dict:
-#    check = await PreSalesDAO.update(filter_by={'id': presale.id},
-#                                   values={'presale_name':presale.presale_name, 'presale_description':presale.presale_description})
-#    if check:
-#        return {"message": "Описание расчет успешно обновлен!", "presale": presale}
-#    else:
-#        return {"message": "Ошибка при обновлении описания расчета!"}
+@router.put("/update/")
+async def update_company(data: SCompanyUpdate) -> dict:
+    update_values = data.model_dump(
+        exclude={'id'}, 
+        exclude_none=True
+    )
+    
+    if not update_values:
+        return {"message": "Нет данных для обновления!"}
+    
+    check = await CompanysDAO.update(
+        filter_by={'id': data.id},
+        **update_values
+    )
+
+    if check:
+        return {"message": "Описание компании успешно обновлено!", "data": data}
+    else:
+        return {"message": "Ошибка при обновлении описания компании!"}
 
 
 #@router.delete("/delete/{major_id}")

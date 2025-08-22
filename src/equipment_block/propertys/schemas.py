@@ -13,3 +13,8 @@ class SPropertyBasicResponse(SPropertyBase):
 
 class SPropertyAdd(SPropertyBase):
     pass
+
+class SPropertyUpdate(BaseModel):
+    id: int = Field(..., description="ID свойства")
+    name: str | None = Field(None, description="Наименование свойства")
+    description: str | None = Field(None, description="Описание свойства")

@@ -12,3 +12,9 @@ class SPresetReturn(SPresetBase):
 
 class SPreSetBasicResponse(SPresetReturn):
     id: int = Field(..., description="ID пресета")
+
+
+class SPresetUpdate(BaseModel):
+    id: int = Field(..., description="ID пресета")
+    name: str | None = Field(None, description="Название пресета")
+    description: str | None = Field(None, description="Описание пресета")

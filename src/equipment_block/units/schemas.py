@@ -14,3 +14,8 @@ class SUnitResponse(SUnitBase):
 
 class SUnitAdd(SUnitBase):
     pass
+
+class SUnitUpdate(BaseModel):
+    id: int = Field(..., description="ID еденицы измерения")
+    short_name: str | None = Field(None, description="Сокращенное наименование еденицы измерения")
+    full_name: str | None = Field(None, description="Полное наименование еденицы измерения")

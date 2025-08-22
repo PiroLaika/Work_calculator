@@ -20,3 +20,7 @@ class SSetEquipmentReturnForPresale(SSetEquipmentBase):
     id: int = Field(..., description="ID")
     equipment: list[SEquipmentBasicResponse] = Field(..., description="Оборудование")
     
+class SSetEquipmentUpdate(BaseModel):
+    id: int = Field(..., description="ID")
+    equipment_id: int | None = Field(None, description="ID оборудования")
+    quantity: int | None = Field(None, description="Количество оборудования")

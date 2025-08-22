@@ -1,7 +1,7 @@
 from fastapi import APIRouter, Depends
 
 from src.equipment_block.units.dao import UnitsDAO
-from src.equipment_block.units.schemas import SUnitAdd, SUnitResponse
+from src.equipment_block.units.schemas import SUnitAdd, SUnitResponse, SUnitUpdate
 
 
 router = APIRouter(prefix='/unit', tags=['Работа с еденицами измерения'])
@@ -18,3 +18,23 @@ async def add_unit(unit: SUnitAdd) -> dict:
         return  {"message": F'Еденица измерения "{check.short_name}" успешно добавлена'}
     else:
         return {"message": "Ошибка при добавлении еденицы измерения!"}
+    
+@router.put("/update/")
+async def update_unit(data: SUnitUpdate) -> dict:
+    update_values = data.model_dump(
+        exclude={'id'}, 
+        exclude_none=True
+    )
+    
+    if not update_values:
+        return {"message": "Нет данных для обновления!"}
+    
+    check = await UnitsDAO.update(
+        filter_by={'id': data.id},
+        **update_values
+    )
+
+    if check:
+        return {"message": "Описание ед. измерения успешно обновлено!", "data": data}
+    else:
+        return {"message": "Ошибка при обновлении описания ед. измерения!"}
