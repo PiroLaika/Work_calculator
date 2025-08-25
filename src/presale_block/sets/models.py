@@ -15,8 +15,8 @@ class Set(Base):
     pos_name: Mapped[str]
     quantity: Mapped[int] = mapped_column(default=1)
 
-    tag2_id: Mapped[int] = mapped_column(ForeignKey("tag2s.id"), nullable=False)
-    tag2: Mapped['Tag2'] = relationship("Tag2", lazy="raise", back_populates="sets") # type: ignore
+    area_id: Mapped[int] = mapped_column(ForeignKey("areas.id"), nullable=False)
+    area: Mapped['Area'] = relationship("Area", lazy="raise", back_populates="sets") # type: ignore
     
     set_equipments: Mapped[list["SetEquipment"]] = relationship("SetEquipment", lazy="raise")  # type: ignore
 

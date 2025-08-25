@@ -12,8 +12,7 @@ from src.database import Base, DATABASE_URL
 from src.users.models import User
 from src.presale_block.presales.models import PreSale
 from src.presale_block.cases.models import Case
-from src.presale_block.tag1.models import Tag1
-from src.presale_block.tag2.models import Tag2
+from src.presale_block.areas.models import Area
 from src.presale_block.sets.models import Set
 from src.presale_block.set_equipments.models import SetEquipment
 from src.presale_block.presets.models import Preset

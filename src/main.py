@@ -7,8 +7,7 @@ from src.users.router import router as router_users
 from src.pages.router import router as router_pages
 from src.presale_block.cases.router import router as router_cases
 from src.presale_block.presales.router import router as router_presales
-from src.presale_block.tag1.router import router as router_tag1
-from src.presale_block.tag2.router import router as router_tag2
+from src.presale_block.areas.router import router as router_area
 from src.presale_block.sets.router import router as router_set
 from src.presale_block.set_equipments.router import router as router_set_equipment
 from src.presale_block.set_patterns.router import router as router_set_patterns
@@ -42,8 +41,7 @@ app.include_router(router_users)
 app.include_router(router_pages)
 app.include_router(router_cases)
 app.include_router(router_presales)
-app.include_router(router_tag1)
-app.include_router(router_tag2)
+app.include_router(router_area)
 app.include_router(router_set)
 app.include_router(router_set_equipment)
 app.include_router(router_set_patterns)

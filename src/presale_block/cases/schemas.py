@@ -1,6 +1,6 @@
 from pydantic import BaseModel, Field
 
-from src.presale_block.tag1.schemas import STag1Return
+from src.presale_block.areas.schemas import SAreaReturn
 
 class SCaseBase(BaseModel):
     short_name: str = Field(..., description="Сокращенное название шкафа")
@@ -12,7 +12,7 @@ class SCaseAdd(SCaseBase):
 class SCaseReturn(SCaseBase):
     id: int = Field(..., description="ID шкафа")
     presale_id: int = Field(..., description="ID расчета, в который входит шкаф")
-    tag1s: list[STag1Return] = Field(..., description="Tag1 шкафа")
+    areas: list[SAreaReturn] = Field(..., description="Зоны шкафа")
 
 class SCaseUpdate(BaseModel):
     id: int = Field(..., description="ID шкафа")
