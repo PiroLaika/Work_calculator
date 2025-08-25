@@ -1,3 +1,5 @@
+import uvicorn
+
 from fastapi import FastAPI
 from fastapi.staticfiles import StaticFiles
 from fastapi.middleware.cors import CORSMiddleware
@@ -56,6 +58,9 @@ app.include_router(router_types)
 app.include_router(router_type_groups)
 app.include_router(router_propertys)
 app.include_router(router_type_propertys)
+
+if __name__ == "__main__":
+    uvicorn.run("src.main:app --reload", host="0.0.0.0")
 
 
 #uvicorn src.main:app --reload

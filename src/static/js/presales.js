@@ -529,9 +529,9 @@ document.addEventListener('DOMContentLoaded', function () {
 
     // Обработчик кнопки "Добавить" в модальном окне
     document.querySelector('.confirm-add-equipment').addEventListener('click', async function () {
+        const submitButton = this;
+        const originalButtonText = submitButton.textContent;
         try {
-            const submitButton = this;
-            const originalButtonText = submitButton.textContent;
             submitButton.disabled = true;
             submitButton.textContent = 'Добавление...';
 
