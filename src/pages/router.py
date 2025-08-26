@@ -6,7 +6,7 @@ from src.users.router import get_me
 
 router = APIRouter(prefix='/pages', tags=['Фронтенд'])
 templates = Jinja2Templates(directory='src/templates')
-
+site = Jinja2Templates(directory='Dsse-site2')
 
 @router.get('/profile')
 async def get_profile_html(request: Request, profile=Depends(get_me)):
@@ -47,3 +47,7 @@ async def get_templates_html(request: Request):
 @router.get('/warehouse')
 async def get_warehouse_html(request: Request):
     return templates.TemplateResponse(name='warehouse.html', context={'request': request})
+
+@router.get('/site')
+async def get_warehouse_html(request: Request):
+    return site.TemplateResponse(name='index.html', context={'request': request})

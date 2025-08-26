@@ -3,7 +3,6 @@ import uvicorn
 from fastapi import FastAPI
 from fastapi.staticfiles import StaticFiles
 from fastapi.middleware.cors import CORSMiddleware
-from fastapi.templating import Jinja2Templates
 
 from src.users.router import router as router_users
 from src.pages.router import router as router_pages
@@ -11,7 +10,6 @@ from src.presale_block.cases.router import router as router_cases
 from src.presale_block.presales.router import router as router_presales
 from src.presale_block.areas.router import router as router_area
 from src.presale_block.sets.router import router as router_set
-from src.presale_block.set_equipments.router import router as router_set_equipment
 from src.presale_block.set_patterns.router import router as router_set_patterns
 from src.presale_block.pattern_types.router import router as router_pattern_types
 from src.presale_block.presets.router import router as router_presets
@@ -24,7 +22,6 @@ from src.equipment_block.types.router import router as router_types
 from src.equipment_block.type_groups.router import router as router_type_groups
 from src.equipment_block.propertys.router import router as router_propertys
 from src.equipment_block.type_propertys.router import router as router_type_propertys
-
 
 app = FastAPI()
 
@@ -45,7 +42,6 @@ app.include_router(router_cases)
 app.include_router(router_presales)
 app.include_router(router_area)
 app.include_router(router_set)
-app.include_router(router_set_equipment)
 app.include_router(router_set_patterns)
 app.include_router(router_pattern_types)
 app.include_router(router_presets)
@@ -60,7 +56,7 @@ app.include_router(router_propertys)
 app.include_router(router_type_propertys)
 
 if __name__ == "__main__":
-    uvicorn.run("src.main:app --reload", host="0.0.0.0")
+    uvicorn.run("src.main:app", host="0.0.0.0", port=8000)
 
 
 #uvicorn src.main:app --reload

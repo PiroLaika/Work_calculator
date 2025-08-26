@@ -2,7 +2,7 @@ from fastapi import APIRouter, Depends
 from src.presale_block.areas.dao import AreasDAO
 from src.presale_block.areas.schemas import SAreaAdd
 
-router = APIRouter(prefix='/tag1', tags=['Работа с tag1'])
+router = APIRouter(prefix='/area', tags=['Работа с зонами'])
 
 @router.post("/add/")
 async def add_area(data: SAreaAdd) -> dict:

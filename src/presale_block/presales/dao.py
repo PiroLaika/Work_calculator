@@ -11,7 +11,7 @@ from src.presale_block.presales.schemas import (
 from src.presale_block.cases.models import Case
 from src.presale_block.areas.models import Area
 from src.presale_block.sets.models import Set
-from src.presale_block.set_equipments.models import SetEquipment
+from src.presale_block.sets.models import SetEquipment
 from src.equipment_block.equipments.models import Equipment
 from src.equipment_block.types.models import Type
 
@@ -40,9 +40,8 @@ class PreSalesDAO(BaseDAO):
                 select(cls.model)
                 .options(
                     selectinload(cls.model.cases)
-                    .selectinload(Case.tag1s)
-                    .selectinload(Tag1.tag2s)
-                    .selectinload(Tag2.sets)
+                    .selectinload(Case.areas)
+                    .selectinload(Area.sets)
                     .selectinload(Set.set_equipments)
                     .joinedload(SetEquipment.equipment)
                     .load_only(Equipment.id, Equipment.art, Equipment.name)
@@ -50,9 +49,8 @@ class PreSalesDAO(BaseDAO):
                 )
                 .options(
                     selectinload(cls.model.cases)
-                    .selectinload(Case.tag1s)
-                    .selectinload(Tag1.tag2s)
-                    .selectinload(Tag2.sets)
+                    .selectinload(Case.areas)
+                    .selectinload(Area.sets)
                     .selectinload(Set.set_equipments)
                     .joinedload(SetEquipment.equipment)
                     .load_only(Equipment.id, Equipment.art, Equipment.name)
@@ -60,9 +58,8 @@ class PreSalesDAO(BaseDAO):
                 )
                 .options(
                     selectinload(cls.model.cases)
-                    .selectinload(Case.tag1s)
-                    .selectinload(Tag1.tag2s)
-                    .selectinload(Tag2.sets)
+                    .selectinload(Case.areas)
+                    .selectinload(Area.sets)
                     .selectinload(Set.set_equipments)
                     .joinedload(SetEquipment.equipment)
                     .load_only(Equipment.id, Equipment.art, Equipment.name)
@@ -70,9 +67,8 @@ class PreSalesDAO(BaseDAO):
                 )
                 .options(
                     selectinload(cls.model.cases)
-                    .selectinload(Case.tag1s)
-                    .selectinload(Tag1.tag2s)
-                    .selectinload(Tag2.sets)
+                    .selectinload(Case.areas)
+                    .selectinload(Area.sets)
                     .selectinload(Set.set_equipments)
                     .joinedload(SetEquipment.equipment)
                     .load_only(Equipment.id, Equipment.art, Equipment.name)

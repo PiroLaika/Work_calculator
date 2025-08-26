@@ -1,0 +1,19 @@
+
+# Игнорировать виртуальное окружение
+.venv/
+
+# Игнорировать файлы Python кэша
+__pycache__/
+**/__pycache__/
+
+# Игнорировать Git
+.git/
+.gitignore
+
+alembic.ini
+README.md
+Dockerfile
+docker-compose.yml
+
+fastapi_container.tar
+fastapi_image.tar

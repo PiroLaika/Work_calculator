@@ -1,6 +1,8 @@
+version: '3.8'
+
 services:
   postgres:
-    image: postgres:latest
+    image: postgres:15-alpine
     container_name: DSSE_RnD_DB_cont
     environment:
       POSTGRES_USER: admin
@@ -10,29 +12,40 @@ services:
     ports:
       - "5433:5432"
     volumes:
-      - /DSSE-storage/pgdata:/var/lib/postgresql/data/pgdata
-    deploy:
-      resources:
-        limits:
-          cpus: '0.50'
-          memory: 512M
-        reservations:
-          cpus: '0.25'
-          memory: 256M
-    command: >
-      postgres -c max_connections=1000
-               -c shared_buffers=256MB
-               -c effective_cache_size=768MB
-               -c maintenance_work_mem=64MB
-               -c checkpoint_completion_target=0.7
-               -c wal_buffers=16MB
-               -c default_statistics_target=100
+      - pgdata:/var/lib/postgresql/data/pgdata
+    networks:
+      - DSSE_RnD
     healthcheck:
-      test: [ "CMD-SHELL", "pg_isready -U admin  -d DSSE_RnD_DB" ]
+      test: ["CMD-SHELL", "pg_isready -U admin -d DSSE_RnD_DB"]
       interval: 30s
       timeout: 10s
       retries: 5
     restart: unless-stopped
-    tty: true
-    stdin_open: true
 
+  fastapi_app:
+    container_name: DSSE_RnD_fastapi_cont
+    image: fastapi_image
+    ports:
+      - "8001:8000"
+    networks:
+      - DSSE_RnD
+    restart: unless-stopped
+    depends_on:
+      postgres:
+        condition: service_healthy
+    environment:
+      - DB_HOST=postgres
+      - DB_PORT=5432
+      - DB_NAME=DSSE_RnD_DB
+      - DB_USER=admin
+      - DB_PASSWORD=123456
+      - SECRET_KEY=gV64m9aIzFG4qpgVphvQbPQrtAO0nM-7YwwOvu0XPt5KJOjAy4AfgLkqJXYEt
+      - ALGORITHM=HS256
+
+volumes:
+  pgdata:
+    driver: local
+
+networks:
+  DSSE_RnD:
+    driver: bridge

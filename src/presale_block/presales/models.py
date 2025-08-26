@@ -17,5 +17,7 @@ class PreSale(Base):
     preset_id: Mapped[int] = mapped_column(ForeignKey("presets.id"), nullable=False)
     preset: Mapped['Preset'] = relationship("Preset", lazy="raise") # type: ignore
 
+
+
     def __repr__(self):
         return f"{self.__class__.__name__}(id={self.id}, name={self.name!r}, description={self.description!r}, preset_id={self.preset_id})"

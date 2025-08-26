@@ -304,26 +304,24 @@
      margin-top: 20px;
  }
 
- .add-tag1 {
+ .add-area {
      background-color: #e6f7ff;
      cursor: pointer;
      text-align: center;
      font-weight: bold;
  }
 
- .add-tag1:hover {
+ .add-area:hover {
      background-color: #ccefff;
  }
 
  /* Таблица */
  .caseTableHeader,
- .tag1-row,
- .tag2-row,
+ .area-row,
  .set-row,
  .set-equipment-add-row-group,
  .set-add-row-group,
- .tag2-add-row-group,
- .tag1-add-row-group,
+ .area-add-row-group,
  .empty-row-group,
  .equipment {
      display: grid;
@@ -416,13 +414,11 @@
  }
 
  /* Строки таблицы без занимающие все кроме чекбоксов */
- .tag1-text,
- .tag2-text,
+ .area-text,
  .set-text,
  .set-equipment-add-row,
  .set-add-row,
- .tag2-add-row,
- .tag1-add-row,
+ .area-add-row,
  .empty-row {
      grid-column: 2 / 22;
  }
@@ -437,11 +433,6 @@
  }
 
  /* Отступы слева в таблице*/
- .tag2-row-text,
- .tag2-add-row-text {
-     padding-left: 20px;
- }
-
  .set-row-text,
  .set-add-row-text {
      padding-left: 40px;
@@ -475,25 +466,22 @@
      border-top: 1px solid #000000;
  }
 
- .tag1-row,
- .tag2-row,
+ .area-row,
  .set-row,
  .set-equipment-row,
  .set-equipment-add-row-group,
  .set-add-row-group,
- .tag2-add-row-group,
+ .area-add-row-group:not(:last-child),
  .empty-row-group {
      border-bottom: 1px solid #000000;
  }
 
  .cell:not(:first-child),
- .tag1-text,
- .tag2-text,
+ .area-text,
  .set-text,
  .set-equipment-add-row-text,
  .set-add-row-text,
- .tag2-add-row-text,
- .tag1-add-row-text,
+ .area-add-row-text,
  .empty-row-text {
      border-left: 1px solid #000000;
  }
@@ -502,13 +490,11 @@
  /* Позиционирование простых заголовков */
  .caseTableHeader>.header:nth-child(1),
  .cell-check-box,
- .tag1-check-box,
- .tag2-check-box,
+ .area-check-box,
  .set-check-box,
  .set-equipment-add-row-check-box,
  .set-add-row-check-box,
- .tag2-add-row-check-box,
- .tag1-add-row-check-box,
+ .area-add-row-check-box,
  .empty-row-check-box {
      grid-column: 1;
  }

@@ -14,13 +14,13 @@ class Area(Base):
     description: Mapped[str_null_true]
 
     path: Mapped[str] = mapped_column(default="")
-    parent_id: Mapped[int] = mapped_column(ForeignKey("areas.id"), nullable=False)
-    parent: Mapped["PreSale"] = relationship("PreSale", remote_side=[id], back_populates="children", lazy="raise")  # type: ignore
+    parent_id: Mapped[int] = mapped_column(ForeignKey("areas.id"), nullable=True)
+    parent: Mapped["Area | None"] = relationship("Area", remote_side="Area.id", foreign_keys=[parent_id], back_populates="childrens", lazy="raise")  # type: ignore
 
-    childrens: Mapped[list["PreSale"]] = relationship("PreSale", back_populates="parent", lazy="raise")  # type: ignore
+    childrens: Mapped[list["Area"]] = relationship("Area", back_populates="parent", lazy="raise")  # type: ignore
 
-    case_id: Mapped[int] = mapped_column(ForeignKey("cases.id"), nullable=False)
-    case: Mapped["Case"] = relationship("Case", lazy="raise", back_populates="tag1s")  # type: ignore
+    case_id: Mapped[int] = mapped_column(ForeignKey("cases.id"), nullable=True)
+    case: Mapped["Case"] = relationship("Case", lazy="raise", back_populates="areas")  # type: ignore
 
     sets: Mapped[list["Set"]] = relationship("Set", lazy="raise", back_populates="area")  # type: ignore
 

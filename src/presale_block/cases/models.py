@@ -1,6 +1,6 @@
 from __future__ import annotations
 
-from sqlalchemy import text, ForeignKey
+from sqlalchemy import ForeignKey
 from sqlalchemy.orm import Mapped, relationship, mapped_column
 from src.database import Base, int_pk
 

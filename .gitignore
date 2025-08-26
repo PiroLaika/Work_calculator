@@ -7,3 +7,6 @@
 # Игнорирование скомпилированных файлов Python
 __pycache__/
 **/__pycache__/
+
+fastapi_container.tar
+fastapi_image.tar

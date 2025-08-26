@@ -11,4 +11,6 @@ WORKDIR /app
 COPY --from=builder /app/dependencies /app/dependencies
 COPY . .
 
-CMD ["python", "main.py"]
+ENV PYTHONPATH=/app:/app/dependencies
+
+CMD ["python", "src/main.py"]
