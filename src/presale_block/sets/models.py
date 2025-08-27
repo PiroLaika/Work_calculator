@@ -13,14 +13,16 @@ class Set(Base):
     pos_name: Mapped[str]
     quantity: Mapped[int] = mapped_column(default=1)
 
-    area_id: Mapped[int] = mapped_column(ForeignKey("areas.id"), nullable=False)
+    area_id: Mapped[int] = mapped_column(ForeignKey("areas.id"), nullable=True)
     area: Mapped['Area'] = relationship("Area", lazy="raise", back_populates="sets") # type: ignore
-    
+
+    case_id: Mapped[int] = mapped_column(ForeignKey("cases.id"), nullable=True)
+    case: Mapped['Case'] = relationship("Case", lazy="raise", back_populates="sets") # type: ignore
+
     set_equipments: Mapped[list["SetEquipment"]] = relationship("SetEquipment", lazy="raise")  # type: ignore
 
     def __repr__(self):
-        return f"{self.__class__.__name__}(id={self.id}, name={self.name!r}, pos_name={self.pos_name!r}, quantity={self.quantity!r})"
-
+        return f"{self.__class__.__name__}(id={self.id}, name={self.name!r}, pos_name={self.pos_name!r}, quantity={self.quantity!r}, area_id={self.area_id}, case_id={self.case_id})"
 
 
 class SetEquipment(Base):

@@ -60,6 +60,7 @@ document.addEventListener('DOMContentLoaded', function () {
 
     // Переменные для хранения значений
     let currentAreaId = null;
+    let currentCaseId = null;
     let currentSetId = null;
 
 
@@ -323,8 +324,8 @@ document.addEventListener('DOMContentLoaded', function () {
         const nameSet = set_nameInput.value.trim();
 
         // Используем сохранённый currentAreaId
-        if (!currentAreaId) {
-            alert('Не выбран родительский компонент (area)');
+        if (!currentAreaId && !currentCaseId) {
+            alert('Не выбран родительский компонент (area) или (case)');
             return;
         }
 
@@ -334,7 +335,7 @@ document.addEventListener('DOMContentLoaded', function () {
         }
 
         try {
-            const response = await fetch('/set/add/', {
+            const response = await fetch('/set/add_set/', {
                 method: 'POST',
                 headers: {
                     'Content-Type': 'application/json',
@@ -342,7 +343,8 @@ document.addEventListener('DOMContentLoaded', function () {
                 body: JSON.stringify({
                     pos_name: posNameSet,
                     name: nameSet,
-                    area_id: parseInt(currentAreaId) // Используем сохранённый ID
+                    area_id: parseInt(currentAreaId), // Используем сохранённый ID
+                    case_id: parseInt(currentCaseId) // Используем сохранённый ID
                 })
             });
 
@@ -480,7 +482,7 @@ document.addEventListener('DOMContentLoaded', function () {
                 throw new Error('Не указана текущая сборка');
             }
 
-            const response = await fetch('/set_equipment/add/', {
+            const response = await fetch('/set/add_set_equipment/', {
                 method: 'POST',
                 headers: {
                     'Content-Type': 'application/json',
@@ -716,237 +718,286 @@ document.addEventListener('DOMContentLoaded', function () {
         }
     }
 
+
+    //Создание таблицы ТЗ
+
     // Функция создания таблицы
     function displayCaseTable(caseItem) {
         caseTableBody.innerHTML = '';
+        let i = 1;
 
-        // Создаем строку Area
-        if (caseItem.areas && caseItem.areas.length > 0) {
-            caseItem.areas.forEach(area => {
-
-                const areaGroup = document.createElement('div');
-                areaGroup.className = 'area-group';
-                caseTableBody.appendChild(areaGroup);
-
-                const areaRow = document.createElement('div');
-                areaRow.className = 'area-row';
-                areaGroup.appendChild(areaRow);
-
-                const areaCheckBox = document.createElement('div');
-                areaCheckBox.className = 'area-check-box cell';
-                areaCheckBox.dataset.areaId = area.id;
-                areaCheckBox.innerHTML = `
-                    <label>
-                        <input type="checkbox" class="area-checkbox">
-                    </label>
-                `;
-                areaRow.appendChild(areaCheckBox);
-
-                const areaText = document.createElement('div');
-                areaText.className = 'area-text';
-                areaText.dataset.areaId = area.id;
-                areaText.innerHTML = `
-                        <p class="area-row-text">
-                        <span class="area-toggle">▽</span>
-                        ${area.pos_name || ''}${area.name ? ` - ${area.name}` : ''}
-                        </p>
-                    `;
-                areaRow.appendChild(areaText);
-
-                const areaBody = document.createElement('div');
-                areaBody.className = 'area-body';
-                areaGroup.appendChild(areaBody);
-
-                var i = 1
-                if (area.sets && area.sets.length > 0) {
-                    area.sets.forEach(set => {
-
-                        const setGroup = document.createElement('div');
-                        setGroup.className = 'set-group';
-                        areaBody.appendChild(setGroup);
-
-                        const setRow = document.createElement('div');
-                        setRow.className = 'set-row';
-                        setGroup.appendChild(setRow);
-
-                        const setCheckBox = document.createElement('div');
-                        setCheckBox.className = 'set-check-box cell';
-                        setCheckBox.dataset.setId = set.id;
-                        setCheckBox.innerHTML = `
-                                    <label>
-                                        <input type="checkbox" class="set-checkbox">
-                                    </label>
-                                `;
-                        setRow.appendChild(setCheckBox);
-
-                        const setText = document.createElement('div');
-                        setText.className = 'set-text';
-                        setText.dataset.setId = set.id;
-                        setText.innerHTML = `
-                                    <p class="set-row-text">
-                                        <span class="set-toggle">▽</span>
-                                        ${area.pos_name ? `${area.pos_name}.` : ''}${set.pos_name || ''}${set.name ? ` - ${set.name}` : ''}
-                                    </p>
-                                `;
-                        setRow.appendChild(setText);
-
-                        const setBody = document.createElement('div');
-                        setBody.className = 'set-body';
-                        setGroup.appendChild(setBody);
-
-                        // Создаем строки Set_equipment 
-                        if (set.set_equipments && set.set_equipments.length > 0) {
-                            set.set_equipments.forEach(set_equipment => {
-                                const setEquipmentRow = document.createElement('div');
-                                setEquipmentRow.className = 'set-equipment-row';
-                                setEquipmentRow.dataset.setId = set.id;
-                                setEquipmentRow.style.display = 'block';
-
-                                setEquipmentRow.innerHTML = `
-                                            <div class="equipment">
-                                                <div class="cell cell-check-box">             
-                                                    <label>
-                                                        <input type="checkbox" class="set-equipment-checkbox">
-                                                    </label>
-                                                </div>
-                                                <div class="cell num">${i || ''}</div>
-                                                <div class="cell"></div>
-                                                <div class="cell">${set_equipment.DI || ''}</div>
-                                                <div class="cell">${set_equipment.DO || ''}</div>
-                                                <div class="cell">${set_equipment.AI || ''}</div>
-                                                <div class="cell">${set_equipment.AO || ''}</div>
-                                                <div class="cell">${set_equipment.AIR || ''}</div>
-                                                <div class="cell">${set_equipment.RTD || ''}</div>
-                                                <div class="cell">${set_equipment.WT || ''}</div>
-                                                <div class="cell">${set_equipment.PS || ''}</div>
-                                                <div class="cell">${set_equipment.I || ''}</div>
-                                                <div class="cell">${set_equipment.U || ''}</div>
-                                                <div class="cell">${set_equipment.P || ''}</div>
-                                                <div class="cell">${set_equipment.type || ''}</div>
-                                                <div class="cell">${set_equipment.equipment.type.name || ''}</div>
-                                                <div class="cell">${set_equipment.equipment.art || ''}</div>
-                                                <div class="cell">${set_equipment.equipment.name || ''}</div>
-                                                <div class="cell">${set_equipment.equipment.company.short_name || ''}</div>
-                                                <div class="cell">${set_equipment.quantity || ''}</div>
-                                                <div class="cell">${set_equipment.equipment.unit.short_name || ''}</div>
-                                                
-                                        </div>
-                                        `;
-                                i = i + 1; // Увеличение счетчика
-                                setBody.appendChild(setEquipmentRow);
-                            });
-                        }
-
-                        // Строка добавления Set_equipment
-
-                        const addRowSetEquipmentGroup = document.createElement('div');
-                        addRowSetEquipmentGroup.className = 'set-equipment-add-row-group';
-                        setBody.appendChild(addRowSetEquipmentGroup);
-
-                        const addRowSetEquipmentCheckBox = document.createElement('div');
-                        addRowSetEquipmentCheckBox.className = 'set-equipment-add-row-check-box';
-                        addRowSetEquipmentGroup.appendChild(addRowSetEquipmentCheckBox);
-
-                        const addRowSetEquipmentText = document.createElement('div');
-                        addRowSetEquipmentText.id = 'set-equipment-add-row';
-                        addRowSetEquipmentText.className = 'set-equipment-add-row';
-                        addRowSetEquipmentText.dataset.setId = set.id;
-                        addRowSetEquipmentText.style.display = 'block';
-                        addRowSetEquipmentText.onclick = (e) => {
-                            e.stopPropagation();
-                            document.getElementById('addSetEquipmentModal').style.display = 'block';
-                            currentSetId = set.id;
-                            loadEquipmentData();
-                        };
-                        addRowSetEquipmentText.innerHTML = '<p class="set-equipment-add-row-text">+ Добавить новое оборудование</p>';
-                        addRowSetEquipmentGroup.appendChild(addRowSetEquipmentText);
-
-                    });
-                }
-
-                // Строка добавления Set
-
-                const addRowSetGroup = document.createElement('div');
-                addRowSetGroup.className = 'set-add-row-group';
-                areaBody.appendChild(addRowSetGroup);
-
-                const addRowSetCheckBox = document.createElement('div');
-                addRowSetCheckBox.className = 'set-add-row-check-box';
-                addRowSetGroup.appendChild(addRowSetCheckBox);
-
-                const addRowSetText = document.createElement('div');
-                addRowSetText.className = 'set-add-row';
-                addRowSetText.dataset.areaId = area.id;
-                addRowSetText.style.display = 'block';
-                addRowSetText.onclick = (e) => {
-                    e.stopPropagation();
-                    document.getElementById('addSetModal').style.display = 'block';
-                    currentAreaId = area.id;
-                };
-                addRowSetText.innerHTML = '<p class="set-add-row-text">+ Добавить новую сборку</p>';
-                addRowSetGroup.appendChild(addRowSetText);
-            });
-
-
-            // Строка добавления зоны
-
-            const addRowAreaGroup = document.createElement('div');
-            addRowAreaGroup.className = 'area-add-row-group';
-            caseTableBody.appendChild(addRowAreaGroup);
-
-            const addRowAreaCheckBox = document.createElement('div');
-            addRowAreaCheckBox.className = 'area-add-row-check-box';
-            addRowAreaGroup.appendChild(addRowAreaCheckBox);
-
-            const addAreaRowText = document.createElement('div');
-            addAreaRowText.id = 'addAreaRow';
-            addAreaRowText.className = 'area-add-row';
-            addAreaRowText.onclick = () => {
-                document.getElementById('addAreaModal').style.display = 'block';
-            };
-            addAreaRowText.innerHTML = '<p class="area-add-row-text">+ Добавить новую зону</p>';
-            addRowAreaGroup.appendChild(addAreaRowText);
-
-            caseTable.style.display = 'block';
-
-        } else {
+        if (!(caseItem.sets && caseItem.sets.length > 0) && !(caseItem.areas && caseItem.areas.length > 0)) {
             // Пустая таблица
+            createEmptyTable(caseTableBody, caseItem);
+        } else {
+            // Обрабатываем sets верхнего уровня
+            if (caseItem.sets && caseItem.sets.length > 0) {
+                caseItem.sets.forEach(set => {
+                    createSetGroup(set, caseTableBody, i);
+                    i += set.set_equipments ? set.set_equipments.length : 0;
+                });
+            }
 
-            const emptyGroup = document.createElement('div');
-            emptyGroup.className = 'empty-row-group';
-            caseTableBody.appendChild(emptyGroup);
 
-            const emptyCheckBox = document.createElement('div');
-            emptyCheckBox.className = 'empty-row-check-box';
-            emptyGroup.appendChild(emptyCheckBox);
+            // Добавляем кнопку добавления Set
+            createAddSetRow(caseTableBody, caseItem.id, null);
 
-            const emptyText = document.createElement('div');
-            emptyText.className = 'empty-row';
-            emptyText.innerHTML = `
-            <p class="empty-row-text">Нет данных о компонентах</p>`;
-            emptyGroup.appendChild(emptyText);
+            // Обрабатываем areas
+            if (caseItem.areas && caseItem.areas.length > 0) {
+                caseItem.areas.forEach(area => {
+                    createAreaGroup(area, caseTableBody, i);
+                    // Обновляем счетчик на основе оборудования в area
+                    i = updateCounterFromArea(area, i);
+                });
 
-            const addRowAreaGroup = document.createElement('div');
-            addRowAreaGroup.className = 'area-add-row-group';
-            caseTableBody.appendChild(addRowAreaGroup);
+                // Добавляем кнопку добавления Area
+                createAddAreaRow(caseTableBody);
+            }
 
-            const addRowAreaCheckBox = document.createElement('div');
-            addRowAreaCheckBox.className = 'area-add-row-check-box';
-            addRowAreaGroup.appendChild(addRowAreaCheckBox);
-
-            const addAreaRowText = document.createElement('div');
-            addAreaRowText.id = 'addAreaRow';
-            addAreaRowText.className = 'area-add-row';
-            addAreaRowText.onclick = () => {
-                document.getElementById('addAreaModal').style.display = 'block';
-            };
-            addAreaRowText.innerHTML = '<p class="area-add-row-text">+ Добавить новую зону</p>';
-            addRowAreaGroup.appendChild(addAreaRowText);
-
-            caseTable.style.display = 'block';
         }
+        caseTable.style.display = 'block';
     }
 
+    // Функция создания группы Set
+    function createSetGroup(set, parentElement, startCounter, areaPosName = '') {
+
+        const setGroup = document.createElement('div');
+        setGroup.className = 'set-group';
+        parentElement.appendChild(setGroup);
+
+        // Создаем строку Set
+        const setRow = createSetRow(set, areaPosName);
+        setGroup.appendChild(setRow);
+
+        const setBody = document.createElement('div');
+        setBody.className = 'set-body';
+        setGroup.appendChild(setBody);
+
+        let counter = startCounter;
+
+        // Обрабатываем оборудование внутри set
+        if (set.set_equipments && set.set_equipments.length > 0) {
+            set.set_equipments.forEach(set_equipment => {
+                createSetEquipmentRow(set_equipment, setBody, counter);
+                counter++;
+            });
+        }
+
+        // Добавляем кнопку добавления оборудования
+        createAddSetEquipmentRow(setBody, set.id);
+
+        return counter;
+
+    }
+
+    // Функция создания строки Set
+    function createSetRow(set, areaPosName = '') {
+        const setRow = document.createElement('div');
+        setRow.className = 'set-row';
+
+        const prefix = areaPosName ? `${areaPosName}.` : '';
+
+        setRow.innerHTML = `
+        <div class="set-check-box cell" data-set-id="${set.id}">
+            <label><input type="checkbox" class="set-checkbox"></label>
+        </div>
+        <div class="set-text" data-set-id="${set.id}">
+            <p class="set-row-text">
+                <span class="set-toggle">▽</span>
+                ${prefix}${set.pos_name || ''}${set.name ? ` - ${set.name}` : ''}
+            </p>
+        </div>
+        `;
+
+        return setRow;
+    }
+
+    // Функция создания группы Area
+    function createAreaGroup(area, parentElement, startCounter) {
+
+        const areaGroup = document.createElement('div');
+        areaGroup.className = 'area-group';
+        parentElement.appendChild(areaGroup);
+
+        // Создаем строку Area
+        const areaRow = createAreaRow(area);
+        areaGroup.appendChild(areaRow);
+
+        const areaBody = document.createElement('div');
+        areaBody.className = 'area-body';
+        areaGroup.appendChild(areaBody);
+
+        let counter = startCounter;
+
+        // Обрабатываем sets внутри area
+        if (area.sets && area.sets.length > 0) {
+            area.sets.forEach(set => {
+                createSetGroup(set, areaBody, counter, area.pos_name);
+                counter += set.set_equipments ? set.set_equipments.length : 0;
+            });
+        }
+
+        // Добавляем кнопку добавления Set внутри area
+        createAddSetRow(areaBody, null, area.id);
+
+        return counter;
+
+    }
+
+    // Функция создания строки Area
+    function createAreaRow(area) {
+        const areaRow = document.createElement('div');
+        areaRow.className = 'area-row';
+
+        areaRow.innerHTML = `
+        <div class="area-check-box cell" data-area-id="${area.id}">
+            <label><input type="checkbox" class="area-checkbox"></label>
+        </div>
+        <div class="area-text" data-area-id="${area.id}">
+            <p class="area-row-text">
+                <span class="area-toggle">▽</span>
+                ${area.pos_name || ''}${area.name ? ` - ${area.name}` : ''}
+            </p>
+        </div>
+    `;
+
+        return areaRow;
+    }
+
+    // Функция создания строки оборудования
+    function createSetEquipmentRow(set_equipment, parentElement, counter) {
+        const setEquipmentRow = document.createElement('div');
+        setEquipmentRow.className = 'set-equipment-row';
+        setEquipmentRow.dataset.setId = set_equipment.set_id || '';
+        setEquipmentRow.style.display = 'block';
+
+        setEquipmentRow.innerHTML = `
+        <div class="equipment">
+            <div class="cell cell-check-box">             
+                <label><input type="checkbox" class="set-equipment-checkbox"></label>
+            </div>
+            <div class="cell num">${counter || ''}</div>
+            <div class="cell"></div>
+            <div class="cell">${set_equipment.DI || ''}</div>
+            <div class="cell">${set_equipment.DO || ''}</div>
+            <div class="cell">${set_equipment.AI || ''}</div>
+            <div class="cell">${set_equipment.AO || ''}</div>
+            <div class="cell">${set_equipment.AIR || ''}</div>
+            <div class="cell">${set_equipment.RTD || ''}</div>
+            <div class="cell">${set_equipment.WT || ''}</div>
+            <div class="cell">${set_equipment.PS || ''}</div>
+            <div class="cell">${set_equipment.I || ''}</div>
+            <div class="cell">${set_equipment.U || ''}</div>
+            <div class="cell">${set_equipment.P || ''}</div>
+            <div class="cell">${set_equipment.type || ''}</div>
+            <div class="cell">${set_equipment.equipment?.type?.name || ''}</div>
+            <div class="cell">${set_equipment.equipment?.art || ''}</div>
+            <div class="cell">${set_equipment.equipment?.name || ''}</div>
+            <div class="cell">${set_equipment.equipment?.company?.short_name || ''}</div>
+            <div class="cell">${set_equipment.quantity || ''}</div>
+            <div class="cell">${set_equipment.equipment?.unit?.short_name || ''}</div>
+        </div>
+        `;
+
+        parentElement.appendChild(setEquipmentRow);
+    }
+
+    // Функция создания кнопки добавления Area
+    function createAddAreaRow(parentElement) {
+        const addRowGroup = document.createElement('div');
+        addRowGroup.className = 'area-add-row-group';
+
+        addRowGroup.innerHTML = `
+        <div class="area-add-row-check-box"></div>
+        <div id="addAreaRow" class="area-add-row">
+            <p class="area-add-row-text">+ Добавить новую зону</p>
+        </div>
+        `;
+
+        const addButton = addRowGroup.querySelector('.area-add-row');
+        addButton.onclick = () => {
+            document.getElementById('addAreaModal').style.display = 'block';
+        };
+
+        parentElement.appendChild(addRowGroup);
+    }
+
+    // Функция создания кнопки добавления Set
+    function createAddSetRow(parentElement, caseId, areaId) {
+        const addRowGroup = document.createElement('div');
+        addRowGroup.className = 'set-add-row-group';
+
+        addRowGroup.innerHTML = `
+        <div class="set-add-row-check-box"></div>
+        <div class="set-add-row" data-case-id="${caseId || ''}" 
+             data-area-id="${areaId || ''}" style="display:block">
+            <p class="set-add-row-text">+ Добавить новую сборку</p>
+        </div>
+        `;
+
+        const addButton = addRowGroup.querySelector('.set-add-row');
+        addButton.onclick = (e) => {
+            e.stopPropagation();
+            document.getElementById('addSetModal').style.display = 'block';
+            currentCaseId = caseId;
+            currentAreaId = areaId;
+        };
+
+        parentElement.appendChild(addRowGroup);
+    }
+
+    // Функция создания кнопки добавления оборудования
+    function createAddSetEquipmentRow(parentElement, setId) {
+        const addRowGroup = document.createElement('div');
+        addRowGroup.className = 'set-equipment-add-row-group';
+
+        addRowGroup.innerHTML = `
+        <div class="set-equipment-add-row-check-box"></div>
+        <div id="set-equipment-add-row" class="set-equipment-add-row" 
+             data-set-id="${setId}" style="display:block">
+            <p class="set-equipment-add-row-text">+ Добавить новое оборудование</p>
+        </div>
+        `;
+
+        const addButton = addRowGroup.querySelector('.set-equipment-add-row');
+        addButton.onclick = (e) => {
+            e.stopPropagation();
+            document.getElementById('addSetEquipmentModal').style.display = 'block';
+            currentSetId = setId;
+            loadEquipmentData();
+        };
+
+        parentElement.appendChild(addRowGroup);
+    }
+
+    // Функция для пустой таблицы
+    function createEmptyTable(parentElement, caseItem) {
+        const emptyGroup = document.createElement('div');
+        emptyGroup.className = 'empty-row-group';
+        emptyGroup.innerHTML = `
+        <div class="empty-row-check-box"></div>
+        <div class="empty-row">
+            <p class="empty-row-text">Нет данных о компонентах</p>
+        </div>
+        `;
+        parentElement.appendChild(emptyGroup);
+
+        createAddSetRow(parentElement, caseItem.id, null);
+        createAddAreaRow(parentElement);
+    }
+
+    // Вспомогательная функция для подсчета оборудования в area
+    function updateCounterFromArea(area, startCounter) {
+        let counter = startCounter;
+
+        if (area.sets && area.sets.length > 0) {
+            area.sets.forEach(set => {
+                counter += set.set_equipments ? set.set_equipments.length : 0;
+            });
+        }
+
+        return counter;
+    }
 
     function showDetailsError(error) {
         detailsContainer.style.display = 'block';

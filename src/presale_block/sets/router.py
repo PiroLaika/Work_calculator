@@ -5,7 +5,7 @@ from src.presale_block.sets.schemas import SSetAdd, SSetUpdate, SSetEquipmentAdd
 router = APIRouter(prefix="/set", tags=["Работа с сборками оборудования"])
 
 
-@router.post("/add/")
+@router.post("/add_set/")
 async def add_set(set: SSetAdd) -> dict:
     check = await SetDAO.add(**set.model_dump())
     if check:
@@ -13,7 +13,7 @@ async def add_set(set: SSetAdd) -> dict:
     else:
         return {"message": "Ошибка при добавлении сборки!"}
 
-@router.put("/update/")
+@router.put("/update_set/")
 async def update_set(data: SSetUpdate) -> dict:
     update_values = data.model_dump(
         exclude={'id'}, 
@@ -35,7 +35,7 @@ async def update_set(data: SSetUpdate) -> dict:
     
 
 
-@router.post("/add/")
+@router.post("/add_set_equipment/")
 async def add_set_equipment(set_equipment: SSetEquipmentAdd) -> dict:
     check = await SetEquipmentDAO.add(set_equipment)
     if check:
@@ -43,7 +43,7 @@ async def add_set_equipment(set_equipment: SSetEquipmentAdd) -> dict:
     else:
         return {"message": "Ошибка при добавлении оборудования в сборку!"}
     
-@router.put("/update/")
+@router.put("/update_set_equipment/")
 async def update_set_equipment(data: SSetEquipmentUpdate) -> dict:
     update_values = data.model_dump(
         exclude={'id'}, 
