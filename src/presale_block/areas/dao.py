@@ -8,6 +8,11 @@ from src.dao.base import BaseDAO
 from src.presale_block.areas.models import Area
 
 
+from src.presale_block.areas.models import Area
+from src.presale_block.sets.models import Set
+from src.presale_block.sets.models import SetEquipment
+from src.equipment_block.equipments.models import Equipment
+
 class AreasDAO(BaseDAO):
     model = Area
 
@@ -16,25 +21,25 @@ class AreasDAO(BaseDAO):
         async with async_session_maker() as session:
             # Создаем рекурсивный CTE
             area_alias = aliased(Area, name="area_alias")
-
+            
             # Базовый случай
             base_query = select(Area).where(Area.id == area_id)
-
+            
             # Рекурсивный случай
-            recursive_query = select(Area).join(
-                area_alias, Area.parent_id == area_alias.id
-            )
-
+            recursive_query = select(Area).join(area_alias, Area.parent_id == area_alias.id)
+            
             # Объединяем в CTE
-            cte = base_query.union_all(recursive_query).cte(
-                recursive=True, name="area_tree"
-            )
-
-            # Получаем все ID областей из дерева
+            cte = base_query.union_all(recursive_query).cte(recursive=True, name="area_tree")
+            
+            # Финальный запрос
             area_tree_alias = aliased(Area, cte)
-            area_query = select(area_tree_alias.id)
-
-            area_result = await session.execute(area_query)
-            area_ids = [area_id for (area_id,) in area_result.all()]
-
-            return area_ids
+            query = select(area_tree_alias).options(
+                selectinload(area_tree_alias.childrens),
+                # Дополнительные опции загрузки, если нужны
+                selectinload(area_tree_alias.sets)
+            )
+            
+            
+            result = await session.execute(query)
+            areas = result.scalars().all()
+            return areas
