@@ -1,5 +1,5 @@
 from sqlalchemy import select
-from sqlalchemy.orm import load_only, selectinload, aliased
+from sqlalchemy.orm import load_only, selectinload, joinedload
 
 from src.dao.base import BaseDAO
 from src.database import async_session_maker
@@ -39,51 +39,75 @@ class PreSalesDAO(BaseDAO):
             return result_s
 
     @classmethod
-    async def find_full_data(cls, presale_id: int):  # -> SPreSaleFullResponse | None:
+    async def find_full_data(cls, presale_id: int) -> dict[str, any] | None:
+        """
+        Основной метод класса - получает полное дерево данных для PreSale
+        """
         async with async_session_maker() as session:
-            area_alias = aliased(Area, name="area_alias")
+            presale = await cls._get_with_immediate_relations(session, presale_id)
+            if not presale:
+                return None
+            
+            await cls._load_cases_tree(session, presale)
+            return presale
+            return cls._to_dict_with_full_tree(presale)
 
-            # Подзапрос для получения всех area_id из cases
-            area_ids_query = (
-                select(Area.id)  # Выбираем только ID
-                .join(Case.areas)  # Соединяем с cases через areas
-                .join(cls.model.cases)  # Соединяем с моделью через cases
-                .distinct()  # Убираем дубликаты
-)
-            area_ids_result = await session.execute(area_ids_query)
-            area_ids = [row[0] for row in area_ids_result.all()]            
+    @classmethod
+    async def _get_with_immediate_relations(cls, session, presale_id: int) -> PreSale | None:
+        """
+        Вспомогательный метод класса - загружает PreSale с непосредственными связями
+        """
+        query = select(cls.model).where(cls.model.id == presale_id).options(
+            selectinload(cls.model.cases).selectinload(Case.areas),
+            selectinload(cls.model.cases).selectinload(Case.sets),
+            joinedload(cls.model.preset)
+        )
+        
+        result = await session.execute(query)
+        return result.scalar_one_or_none()
+
+    @classmethod
+    async def _load_cases_tree(cls, session, presale: 'PreSale') -> None:
+        """
+        Вспомогательный метод класса - загружает дерево cases
+        """
+        for case in presale.cases:
+            for area in case.areas:
+                await cls._load_tree_recursively(session, area)
+
+    @classmethod
+    async def _load_tree_recursively(cls, session, area: 'Area') -> None:
+        """
+        Вспомогательный метод для рекурсивной загрузки дерева areas
+        """
+        await session.refresh(area, ['childrens', 'sets'])
+        
+        if area.childrens:
+            for child in area.childrens:
+                await cls._load_tree_recursively(session, child)
+
+'''
+    @classmethod
+    def _to_dict_with_full_tree(cls, presale: 'PreSale') -> dict[str, any]:
+        """
+        Преобразует PreSale с полным деревом в словарь
+        """
+        return {
+            'id': presale.id,
+            'name': presale.name,
+            'description': presale.description,
+            'preset': {
+                'id': presale.preset.id,
+                'name': presale.preset.name
+            } if presale.preset else None,
+            'cases': [Case._to_dict_with_full_tree(case) for case in presale.cases]
+        }
+'''
 
 
-            # Базовый случай - области из подзапроса
-            base_query = select(Area).where(Area.id.in_(area_ids))
 
-            # Рекурсивный случай
-            recursive_query = select(Area).join(
-                area_alias, Area.parent_id == area_alias.id
-            )
 
-            # Объединяем в CTE
-            cte = base_query.union_all(recursive_query).cte(
-                recursive=True, name="area_tree"
-            )
 
-            area_tree_alias = aliased(Area, cte)
-
-            query = select(cls.model).options(
-                selectinload(cls.model.cases)
-                .selectinload(Case.areas)
-                .selectinload(area_tree_alias)
-                .options(
-                    selectinload(area_tree_alias.childrens),
-                    # Дополнительные опции загрузки, если нужны
-                    selectinload(area_tree_alias.sets)
-
-                )
-            )
-
-            result = await session.execute(query)
-            areas = result.scalars().all()
-            return areas
     # @classmethod
     # async def find_full_data(cls, presale_id: int):  # -> SPreSaleFullResponse | None:
     #     async with async_session_maker() as session:

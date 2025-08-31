@@ -19,27 +19,22 @@ class AreasDAO(BaseDAO):
     @classmethod
     async def get_area_with_all_childrens(cls, area_id: int):
         async with async_session_maker() as session:
-            # Создаем рекурсивный CTE
-            area_alias = aliased(Area, name="area_alias")
-            
-            # Базовый случай
-            base_query = select(Area).where(Area.id == area_id)
-            
-            # Рекурсивный случай
-            recursive_query = select(Area).join(area_alias, Area.parent_id == area_alias.id)
-            
-            # Объединяем в CTE
-            cte = base_query.union_all(recursive_query).cte(recursive=True, name="area_tree")
-            
-            # Финальный запрос
-            area_tree_alias = aliased(Area, cte)
-            query = select(area_tree_alias).options(
-                selectinload(area_tree_alias.childrens),
-                # Дополнительные опции загрузки, если нужны
-                selectinload(area_tree_alias.sets)
+            # Получаем корневую область с предзагруженными детьми
+            base_query = select(Area).where(Area.id == area_id).options(
+                selectinload(Area.childrens).selectinload(Area.sets),
+                selectinload(Area.sets)
             )
             
+            result = await session.execute(base_query)
+            root_area = result.scalar_one()
             
-            result = await session.execute(query)
-            areas = result.scalars().all()
-            return areas
+            # Рекурсивно загружаем всех потомков
+            async def load_children_recursively(area):
+                if area.childrens:
+                    # Загружаем sets для каждого ребенка
+                    for child in area.childrens:
+                        await session.refresh(child, ['sets', 'childrens'])
+                        await load_children_recursively(child)
+            
+            await load_children_recursively(root_area)
+            return [root_area]
