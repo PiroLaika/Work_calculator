@@ -19,22 +19,33 @@ class AreasDAO(BaseDAO):
     @classmethod
     async def get_area_with_all_childrens(cls, area_id: int):
         async with async_session_maker() as session:
-            # Получаем корневую область с предзагруженными детьми
-            base_query = select(Area).where(Area.id == area_id).options(
-                selectinload(Area.childrens).selectinload(Area.sets),
-                selectinload(Area.sets)
+            # Рекурсивный CTE для получения всех дочерних областей
+            area_cte = (
+                select(Area.id)
+                .where(Area.id == area_id)
+                .cte(recursive=True)
             )
             
-            result = await session.execute(base_query)
-            root_area = result.scalar_one()
+            area_cte_alias = area_cte.alias()
+            children = select(Area.id).where(Area.parent_id == area_cte_alias.c.id)
+            area_cte = area_cte.union_all(children)
             
-            # Рекурсивно загружаем всех потомков
-            async def load_children_recursively(area):
-                if area.childrens:
-                    # Загружаем sets для каждого ребенка
-                    for child in area.childrens:
-                        await session.refresh(child, ['sets', 'childrens'])
-                        await load_children_recursively(child)
+            # Загружаем все области с их sets и set_equipments
+            query = (
+                select(Area)
+                .join(area_cte, Area.id == area_cte.c.id)
+                .options(
+                    selectinload(Area.sets).selectinload(Set.set_equipments),
+                    selectinload(Area.childrens)
+                )
+                .order_by(Area.id)
+            )
             
-            await load_children_recursively(root_area)
+            result = await session.execute(query)
+            areas = result.scalars().all()
+            
+            # Строим дерево областей
+            area_map = {area.id: area for area in areas}
+            root_area = area_map[area_id]
+            
             return [root_area]
