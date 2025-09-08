@@ -71,15 +71,22 @@ class PreSalesDAO(BaseDAO):
                 all_areas.extend(case.areas)
             all_areas.extend(all_descendants)
 
+            # Собираем ID всех case
+            case_ids = [
+                case.id for case in result_dao.cases
+            ]
 
+            # Собираем ID всех areas
+            area_ids = [
+                area.id for area in all_areas
+            ]
 
-
-            # Получаем всех set, которые относятся к areas и presale
-            all_sets = await SetDAO._get_all_set_by_area_ids_and_presale_id(
-                session, root_areas_ids, presale_id
+            # Получаем всех set, которые относятся к areas и cases
+            all_sets = await SetDAO._get_all_set_by_area_ids_and_case_ids(
+                session, area_ids, case_ids
             )
 
-            print(all_sets)
+            
 
             # Строим дерево
             area_tree = AreasDAO._build_tree(all_areas)
@@ -87,6 +94,7 @@ class PreSalesDAO(BaseDAO):
             return {
                 "presale": result_dao,
                 "area_tree": area_tree,
+                "sets":all_sets
             }
 
    

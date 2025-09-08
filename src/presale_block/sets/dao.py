@@ -1,5 +1,5 @@
 
-from sqlalchemy import select, update
+from sqlalchemy import select, update, or_
 from sqlalchemy.orm import joinedload
 from sqlalchemy.exc import SQLAlchemyError 
 
@@ -12,6 +12,17 @@ from src.equipment_block.equipments.schemas import SEquipmentCharacteristicOnlyR
 
 class SetDAO(BaseDAO):
     model = Set
+
+    @classmethod            
+    async def _get_all_set_by_area_ids_and_case_ids(cls, session, area_ids: list[int], case_ids: list[int]) -> list[Set]:
+        if not area_ids and not case_ids:
+            return []
+
+        query = select(cls.model).filter(or_(cls.model.area_id.in_(area_ids), cls.model.case_id.in_(case_ids)))
+
+        result = await session.execute(query)
+        return result.scalars().all()
+
 
 class SetEquipmentDAO(BaseDAO):
     model = SetEquipment
@@ -57,3 +68,4 @@ class SetEquipmentDAO(BaseDAO):
                     await session.rollback()
                     raise e
                 return new_instance
+
