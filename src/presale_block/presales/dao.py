@@ -12,7 +12,6 @@ from src.presale_block.presales.schemas import (
 from src.presale_block.cases.dao import CasesDAO
 from src.presale_block.areas.dao import AreasDAO
 from src.presale_block.sets.dao import SetDAO
-from src.presale_block.areas.schemas import SAreaReturn
 
 from src.presale_block.sets.models import SetEquipment
 from src.equipment_block.equipments.models import Equipment
@@ -43,43 +42,44 @@ class PreSalesDAO(BaseDAO):
 
     @classmethod
     async def find_full_data(cls, presale_id: int):
-        async with async_session_maker() as session:
-            query = (
-                select(cls.model)
-                .options(selectinload(cls.model.cases).selectinload(CasesDAO.model.areas))
-                .filter(cls.model.id == presale_id)
-            )
+        async with async_session_maker() as session:            
+            # получаем presale с root зоной
+            presale_with_root_area = await PreSalesDAO._get_presale_with_root_area(session, presale_id)
+            presale_with_root_area = presale_with_root_area
 
-            result = await session.execute(query)
-            result_dao = result.scalar_one_or_none()
-
-            if not result_dao:
+            if not presale_with_root_area:
                 return None
 
             # Собираем ID всех root areas
             root_areas_ids = [
-                area.id for case in result_dao.cases for area in case.areas
+                area.id for case in presale_with_root_area.cases for area in case.areas
             ]
 
             # Получаем всех потомков areas через path
             all_descendants = await AreasDAO._get_all_descendants_by_path(
                 session, root_areas_ids
             )
-
+            
             # Включаем также root areas в общий список
             all_areas = []
-            for case in result_dao.cases:
+            for case in presale_with_root_area.cases:                
                 all_areas.extend(case.areas)
             all_areas.extend(all_descendants)
 
+            # all_areas_validate = []
+            # for area in all_areas:
+            #     all_areas_validate.append(SPreSaleFullResponse.model_validate(
+            # area, from_attributes=True
+            # ))
+
             # Собираем ID всех case
             case_ids = [
-                case.id for case in result_dao.cases
+                case.id for case in presale_with_root_area.cases
             ]
 
             # Собираем ID всех areas
             area_ids = [
-                area.id for area in all_areas_validate
+                area.id for area in all_areas
             ]
 
             # Получаем всех set, которые относятся к areas и cases
@@ -90,17 +90,28 @@ class PreSalesDAO(BaseDAO):
             # Добавлем set в area
             areas_with_sets = AreasDAO._insert_sets_in_areas(all_areas, all_sets)
 
+            print(areas_with_sets)
 
             # Строим дерево
             area_tree = AreasDAO._build_tree(areas_with_sets)
 
             return {
-                "presale": result_dao,
+                "presale": presale_with_root_area,
                 "area_tree": area_tree,
                 "sets":all_sets
             }
 
-   
+    @classmethod
+    async def _get_presale_with_root_area(cls, session, presale_id: int) -> PreSale | None: 
+        query = (
+            select(cls.model)
+            .options(selectinload(cls.model.cases).selectinload(CasesDAO.model.areas))
+            .filter(cls.model.id == presale_id)
+        )
+
+        result = await session.execute(query)
+        return result.scalar_one_or_none()
+
 
     # @classmethod
     # async def find_full_data(cls, presale_id: int):  # -> SPreSaleFullResponse | None:

@@ -19,7 +19,6 @@ class SPreSaleFullResponse(SPreSaleBase):
 class SPreSaleAdd(SPreSaleBase):
     pass
 
-
 class SPreSaleUpdate(BaseModel):
     id: int = Field(..., description="ID расчета")
     name: str | None = Field(None, description="Название расчета")
@@ -29,3 +28,4 @@ class SPreSaleUpdate(BaseModel):
 class SPreSaleFilter(BaseModel):
     id: int | None = Field(None, description="ID расчета")
     name: str | None = Field(None, description="Название расчета")
+

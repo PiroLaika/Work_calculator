@@ -21,3 +21,4 @@ class SCaseUpdate(BaseModel):
     id: int = Field(..., description="ID шкафа")
     short_name: str | None = Field(None, description="Сокращенное название шкафа")
     full_name: str | None = Field(None, description="Полное название шкафа")
+

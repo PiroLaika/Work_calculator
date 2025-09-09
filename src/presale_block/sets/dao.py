@@ -1,6 +1,6 @@
 
 from sqlalchemy import select, update, or_
-from sqlalchemy.orm import joinedload
+from sqlalchemy.orm import joinedload, load_only
 from sqlalchemy.exc import SQLAlchemyError 
 
 from src.dao.base import BaseDAO
@@ -18,7 +18,14 @@ class SetDAO(BaseDAO):
         if not area_ids and not case_ids:
             return []
 
-        query = select(cls.model).filter(or_(cls.model.area_id.in_(area_ids), cls.model.case_id.in_(case_ids)))
+        query = select(cls.model).options(load_only(cls.model.id,
+                                                    cls.model.area_id,
+                                                    cls.model.case_id,
+                                                    cls.model.name,
+                                                    cls.model.pos_name,
+                                                    cls.model.quantity
+                                            )
+                                ).filter(or_(cls.model.area_id.in_(area_ids), cls.model.case_id.in_(case_ids)))
 
         result = await session.execute(query)
         return result.scalars().all()

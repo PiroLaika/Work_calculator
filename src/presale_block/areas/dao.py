@@ -1,18 +1,12 @@
 from sqlalchemy import select, or_
-from sqlalchemy.orm import selectinload, aliased
+from sqlalchemy.orm import selectinload, make_transient
 
 from src.dao.base import BaseDAO
 from src.database import async_session_maker
 
 from src.dao.base import BaseDAO
 from src.presale_block.areas.models import Area
-
-
-from src.presale_block.areas.models import Area
 from src.presale_block.sets.models import Set
-from src.presale_block.sets.models import SetEquipment
-from src.equipment_block.equipments.models import Equipment
-
 
 class AreasDAO(BaseDAO):
     model = Area
@@ -77,6 +71,7 @@ class AreasDAO(BaseDAO):
         result = await session.execute(query)
         return result.scalars().all()
 
+
     @classmethod
     def _build_tree(cls, areas: list[Area]) -> list[dict]:
         if not areas:
@@ -130,13 +125,40 @@ class AreasDAO(BaseDAO):
         
         if not sets:
             return areas
-        
+
         result_areas =[]
         for area in areas:
-            area_copy = area.copy() if hasattr(area, 'copy') else area
-            for set in sets:
-                if set.area_id and set.area_id == area_copy.id:
-                    area_copy.sets.append(set)
-                result_areas.append(area_copy)
-        
+            new_area = Area(
+                id=area.id,
+                name=area.name,
+                pos_name=area.pos_name,
+                description=area.description,
+                case_id=area.case_id,
+                path=area.path,
+                parent_id=area.parent_id
+            )
+            new_area.sets = []
+            new_area.childrens = []
+
+
+
+            # Добавляем sets из переданного списка
+            for set_obj in sets:
+                if set_obj.area_id and set_obj.area_id == area.id:
+                    # Создаем полную копию Set с set_equipments
+                    new_set = Set(
+                        id=set_obj.id,
+                        name=set_obj.name,
+                        pos_name=set_obj.pos_name,
+                        quantity=set_obj.quantity,
+                        area_id=set_obj.area_id,
+                        case_id=set_obj.case_id,
+                    )
+                    
+               
+                    new_area.sets.append(new_set)
+            
+            result_areas.append(new_area)
+            
         return result_areas
+            
