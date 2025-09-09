@@ -122,3 +122,21 @@ class AreasDAO(BaseDAO):
                 )
 
         return node
+
+    @classmethod
+    def _insert_sets_in_areas(cls, areas: list[Area], sets: list[Set]) -> list[Area]:
+        if not areas:
+            return []
+        
+        if not sets:
+            return areas
+        
+        result_areas =[]
+        for area in areas:
+            area_copy = area.copy() if hasattr(area, 'copy') else area
+            for set in sets:
+                if set.area_id and set.area_id == area_copy.id:
+                    area_copy.sets.append(set)
+                result_areas.append(area_copy)
+        
+        return result_areas

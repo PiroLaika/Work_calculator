@@ -24,6 +24,7 @@ class SetDAO(BaseDAO):
         return result.scalars().all()
 
 
+
 class SetEquipmentDAO(BaseDAO):
     model = SetEquipment
 

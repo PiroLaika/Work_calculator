@@ -12,6 +12,7 @@ from src.presale_block.presales.schemas import (
 from src.presale_block.cases.dao import CasesDAO
 from src.presale_block.areas.dao import AreasDAO
 from src.presale_block.sets.dao import SetDAO
+from src.presale_block.areas.schemas import SAreaReturn
 
 from src.presale_block.sets.models import SetEquipment
 from src.equipment_block.equipments.models import Equipment
@@ -78,7 +79,7 @@ class PreSalesDAO(BaseDAO):
 
             # Собираем ID всех areas
             area_ids = [
-                area.id for area in all_areas
+                area.id for area in all_areas_validate
             ]
 
             # Получаем всех set, которые относятся к areas и cases
@@ -86,10 +87,12 @@ class PreSalesDAO(BaseDAO):
                 session, area_ids, case_ids
             )
 
-            
+            # Добавлем set в area
+            areas_with_sets = AreasDAO._insert_sets_in_areas(all_areas, all_sets)
+
 
             # Строим дерево
-            area_tree = AreasDAO._build_tree(all_areas)
+            area_tree = AreasDAO._build_tree(areas_with_sets)
 
             return {
                 "presale": result_dao,
