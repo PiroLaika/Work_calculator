@@ -6,7 +6,7 @@ from sqlalchemy.exc import SQLAlchemyError
 from src.dao.base import BaseDAO
 from src.database import async_session_maker
 from src.presale_block.sets.models import Set, SetEquipment
-from src.presale_block.sets.schemas import SSetEquipmentAdd
+from src.presale_block.sets.schemas import SSetEquipmentAdd, SSetBasicReturn
 from src.equipment_block.equipments.dao import EquipmentsDAO
 from src.equipment_block.equipments.schemas import SEquipmentCharacteristicOnlyResponse
 
@@ -14,7 +14,7 @@ class SetDAO(BaseDAO):
     model = Set
 
     @classmethod            
-    async def _get_all_set_by_area_ids_and_case_ids(cls, session, area_ids: list[int], case_ids: list[int]) -> list[Set]:
+    async def _get_all_set_by_area_ids_and_case_ids(cls, session, area_ids: list[int], case_ids: list[int]) -> list[SSetBasicReturn]:
         if not area_ids and not case_ids:
             return []
 
@@ -28,9 +28,16 @@ class SetDAO(BaseDAO):
                                 ).filter(or_(cls.model.area_id.in_(area_ids), cls.model.case_id.in_(case_ids)))
 
         result = await session.execute(query)
-        return result.scalars().all()
+        result_sets = result.scalars().all()
 
+        #Приобразуем Sets в Pydantic модель
+        sets_validate = []
+        for set in result_sets:
+            sets_validate.append(SSetBasicReturn.model_validate(
+        set, from_attributes=True
+        ))
 
+        return sets_validate
 
 class SetEquipmentDAO(BaseDAO):
     model = SetEquipment

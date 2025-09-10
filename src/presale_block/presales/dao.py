@@ -7,6 +7,7 @@ from src.presale_block.presales.models import PreSale
 from src.presale_block.presales.schemas import (
     SPreSaleBasicResponse,
     SPreSaleFullResponse,
+    SPreSaleWithRootAreaResponse
 )
 
 from src.presale_block.cases.dao import CasesDAO
@@ -44,8 +45,7 @@ class PreSalesDAO(BaseDAO):
     async def find_full_data(cls, presale_id: int):
         async with async_session_maker() as session:            
             # получаем presale с root зоной
-            presale_with_root_area = await PreSalesDAO._get_presale_with_root_area(session, presale_id)
-            presale_with_root_area = presale_with_root_area
+            presale_with_root_area = await PreSalesDAO._get_presale_with_root_area(session, presale_id)            
 
             if not presale_with_root_area:
                 return None
@@ -65,12 +65,6 @@ class PreSalesDAO(BaseDAO):
             for case in presale_with_root_area.cases:                
                 all_areas.extend(case.areas)
             all_areas.extend(all_descendants)
-
-            # all_areas_validate = []
-            # for area in all_areas:
-            #     all_areas_validate.append(SPreSaleFullResponse.model_validate(
-            # area, from_attributes=True
-            # ))
 
             # Собираем ID всех case
             case_ids = [
@@ -102,7 +96,7 @@ class PreSalesDAO(BaseDAO):
             }
 
     @classmethod
-    async def _get_presale_with_root_area(cls, session, presale_id: int) -> PreSale | None: 
+    async def _get_presale_with_root_area(cls, session, presale_id: int) -> SPreSaleWithRootAreaResponse | None: 
         query = (
             select(cls.model)
             .options(selectinload(cls.model.cases).selectinload(CasesDAO.model.areas))
@@ -110,8 +104,14 @@ class PreSalesDAO(BaseDAO):
         )
 
         result = await session.execute(query)
-        return result.scalar_one_or_none()
+        result_presale =  result.scalar_one_or_none()
+    
+        #Приобразуем Presale в Pydantic модель
+        result_presale_model = SPreSaleWithRootAreaResponse.model_validate(
+            result_presale, from_attributes=True
+        )
 
+        return result_presale_model
 
     # @classmethod
     # async def find_full_data(cls, presale_id: int):  # -> SPreSaleFullResponse | None:

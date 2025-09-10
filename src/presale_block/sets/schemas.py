@@ -33,7 +33,7 @@ class SSetEquipmentAdd(SSetEquipmentBase):
     pass
 
 
-class SSetEquipmentReturn(SSetEquipmentBase):
+class SSetEquipmentBasicReturn(SSetEquipmentBase):
     id: int = Field(..., description="ID")
 
 
@@ -52,3 +52,7 @@ class SSetEquipmentUpdate(BaseModel):
 class SSetReturn(SSetBase):
     id: int = Field(..., description="ID сборки оборудования")
     set_equipments: list[SSetEquipmentReturnForPresale] = Field(..., description="Оборудование сборки")
+
+class SSetBasicReturn(SSetBase):
+    id: int = Field(..., description="ID сборки оборудования")
+

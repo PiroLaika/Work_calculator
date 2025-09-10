@@ -1,12 +1,13 @@
 from sqlalchemy import select, or_
 from sqlalchemy.orm import selectinload, make_transient
 
-from src.dao.base import BaseDAO
+
 from src.database import async_session_maker
 
 from src.dao.base import BaseDAO
 from src.presale_block.areas.models import Area
 from src.presale_block.sets.models import Set
+from src.presale_block.areas.schemas import SAreaBasicReturn, SAreaWithBasicSetReturn
 
 class AreasDAO(BaseDAO):
     model = Area
@@ -44,7 +45,7 @@ class AreasDAO(BaseDAO):
     @classmethod
     async def _get_all_descendants_by_path(
         cls, session, area_ids: list[int]
-    ) -> list[Area]:
+    ) -> list[SAreaBasicReturn]:
         if not area_ids:
             return []
 
@@ -69,7 +70,17 @@ class AreasDAO(BaseDAO):
         query = select(Area).filter(or_(*conditions))
 
         result = await session.execute(query)
-        return result.scalars().all()
+        area_result = result.scalars().all()
+        
+    
+        #Приобразуем Area в Pydantic модель
+        areas_validate = []
+        for area in area_result:
+            areas_validate.append(SAreaBasicReturn.model_validate(
+        area, from_attributes=True
+        ))
+            
+        return areas_validate
 
 
     @classmethod
@@ -102,10 +113,10 @@ class AreasDAO(BaseDAO):
             "name": area.name,
             "pos_name": area.pos_name,
             "description": area.description,
-            "path": area.path,
-            "level": area.level,
+            "path": area.path,            
             "parent_id": area.parent_id,
             "case_id": area.case_id,
+            "sets": area.sets,
             "children": [],
         }
 
@@ -119,7 +130,7 @@ class AreasDAO(BaseDAO):
         return node
 
     @classmethod
-    def _insert_sets_in_areas(cls, areas: list[Area], sets: list[Set]) -> list[Area]:
+    def _insert_sets_in_areas(cls, areas: list[SAreaBasicReturn], sets: list[Set]) -> list[SAreaWithBasicSetReturn]:
         if not areas:
             return []
         
@@ -128,37 +139,20 @@ class AreasDAO(BaseDAO):
 
         result_areas =[]
         for area in areas:
-            new_area = Area(
-                id=area.id,
-                name=area.name,
-                pos_name=area.pos_name,
-                description=area.description,
-                case_id=area.case_id,
-                path=area.path,
-                parent_id=area.parent_id
-            )
-            new_area.sets = []
-            new_area.childrens = []
-
-
-
+            if not hasattr(area, 'sets'):
+                area_dict = area.model_dump()
+                area_dict['sets'] = []
             # Добавляем sets из переданного списка
-            for set_obj in sets:
-                if set_obj.area_id and set_obj.area_id == area.id:
-                    # Создаем полную копию Set с set_equipments
-                    new_set = Set(
-                        id=set_obj.id,
-                        name=set_obj.name,
-                        pos_name=set_obj.pos_name,
-                        quantity=set_obj.quantity,
-                        area_id=set_obj.area_id,
-                        case_id=set_obj.case_id,
-                    )
-                    
-               
-                    new_area.sets.append(new_set)
+            for set in sets:
+                if set.area_id and set.area_id == area_dict['id']:               
+                    area_dict['sets'].append(set)            
+            result_areas.append(area_dict)         
+
+        #Приобразуем Area в Pydantic модель
+        areas_validate = []
+        for area in result_areas:
+            areas_validate.append(SAreaWithBasicSetReturn.model_validate(
+        area, from_attributes=True
+        ))
             
-            result_areas.append(new_area)
-            
-        return result_areas
-            
+        return areas_validate

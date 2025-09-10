@@ -1,6 +1,6 @@
 from pydantic import BaseModel, Field
 
-from src.presale_block.sets.schemas import SSetReturn
+from src.presale_block.sets.schemas import SSetReturn, SSetBasicReturn
 
 from typing_extensions import Self
 
@@ -10,7 +10,8 @@ class SAreaBase(BaseModel):
     description: str | None = Field(None, description="Описание зоны")
     case_id: int | None = Field(None, description="ID шкафа, в который входит зона")
     parent_id: int | None = Field(None, description="ID родительской зоны")
-    
+    path: str | None = Field(None, description="Materialize path зоны")
+
 class SAreaAdd(SAreaBase):
     pass
 
@@ -18,6 +19,11 @@ class SAreaReturn(SAreaBase):
     id: int = Field(..., description="ID зоны")
     sets: list[SSetReturn] = Field(..., description="Set входящие в зону")
     children: list[Self] = Field(..., description="Area входящие в данную area")
+
+class SAreaWithBasicSetReturn(SAreaBase):
+    id: int = Field(..., description="ID зоны")
+    sets: list[SSetBasicReturn] = Field(..., description="Set входящие в зону")
+
 
 class SAreaBasicReturn(SAreaBase):
     id: int = Field(..., description="ID зоны")
