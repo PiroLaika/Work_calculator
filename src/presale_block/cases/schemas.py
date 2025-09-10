@@ -1,7 +1,7 @@
 from pydantic import BaseModel, Field
 
 from src.presale_block.areas.schemas import SAreaReturn, SAreaBasicReturn
-from src.presale_block.sets.schemas import SSetReturn
+from src.presale_block.sets.schemas import SSetReturn, SSetBasicReturn
 
 class SCaseBase(BaseModel):
     short_name: str = Field(..., description="Сокращенное название шкафа")
@@ -25,3 +25,8 @@ class SCaseUpdate(BaseModel):
 class SCaseWithRootAreaReturn(SCaseBase):
     id: int = Field(..., description="ID шкафа")
     areas: list[SAreaBasicReturn] = Field(..., description="Зоны шкафа")
+
+class SCaseWithaseSetRootAreaReturn(SCaseBase):
+    id: int = Field(..., description="ID шкафа")
+    areas: list[SAreaBasicReturn] = Field(..., description="Зоны шкафа")
+    sets: list[SSetBasicReturn] = Field(..., description="Сборки входящие напрямую в шкаф")    

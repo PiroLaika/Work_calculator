@@ -4,19 +4,13 @@ from sqlalchemy.orm import load_only, selectinload, joinedload
 from src.dao.base import BaseDAO
 from src.database import async_session_maker
 from src.presale_block.presales.models import PreSale
-from src.presale_block.presales.schemas import (
-    SPreSaleBasicResponse,
-    SPreSaleFullResponse,
-    SPreSaleWithRootAreaResponse
-)
+from src.presale_block.presales.schemas import SPreSaleBasicResponse, SPreSaleFullResponse, SPreSaleWithRootAreaResponse, SPreSaleWithCaseSetAndRootAreaResponse
+from src.presale_block.areas.schemas import SAreaWithBasicSetAndChildrenReturn
 
 from src.presale_block.cases.dao import CasesDAO
 from src.presale_block.areas.dao import AreasDAO
 from src.presale_block.sets.dao import SetDAO
 
-from src.presale_block.sets.models import SetEquipment
-from src.equipment_block.equipments.models import Equipment
-from src.equipment_block.types.models import Type
 
 
 class PreSalesDAO(BaseDAO):
@@ -42,7 +36,7 @@ class PreSalesDAO(BaseDAO):
             return result_s
 
     @classmethod
-    async def find_full_data(cls, presale_id: int):
+    async def find_full_data(cls, presale_id: int) -> SPreSaleFullResponse:
         async with async_session_maker() as session:            
             # получаем presale с root зоной
             presale_with_root_area = await PreSalesDAO._get_presale_with_root_area(session, presale_id)            
@@ -84,16 +78,15 @@ class PreSalesDAO(BaseDAO):
             # Добавлем set в area
             areas_with_sets = AreasDAO._insert_sets_in_areas(all_areas, all_sets)
 
-            print(areas_with_sets)
+            # Добавлем set в case
+            presale_with_case_set_and_root_area = CasesDAO._insert_sets_in_cases(presale_with_root_area, all_sets)
 
             # Строим дерево
             area_tree = AreasDAO._build_tree(areas_with_sets)
 
-            return {
-                "presale": presale_with_root_area,
-                "area_tree": area_tree,
-                "sets":all_sets
-            }
+            result_presale = PreSalesDAO._insert_area_tree_in_root_area(presale_with_case_set_and_root_area, area_tree)
+
+            return result_presale
 
     @classmethod
     async def _get_presale_with_root_area(cls, session, presale_id: int) -> SPreSaleWithRootAreaResponse | None: 
@@ -110,7 +103,21 @@ class PreSalesDAO(BaseDAO):
         result_presale_model = SPreSaleWithRootAreaResponse.model_validate(
             result_presale, from_attributes=True
         )
+        return result_presale_model
 
+    @classmethod
+    def _insert_area_tree_in_root_area(cls, presale: SPreSaleWithCaseSetAndRootAreaResponse, area_tree: SAreaWithBasicSetAndChildrenReturn) -> SPreSaleFullResponse:
+        presale_dict = presale.model_dump()
+
+        for case in presale_dict['cases']:
+            case['areas'] = []
+            for area in area_tree:
+                if area.case_id and area.case_id == case['id']:
+                    case['areas'].append(area)
+
+        result_presale_model = SPreSaleFullResponse.model_validate(
+            presale_dict, from_attributes=True
+        )
         return result_presale_model
 
     # @classmethod

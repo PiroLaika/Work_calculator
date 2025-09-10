@@ -10,22 +10,33 @@ class SAreaBase(BaseModel):
     description: str | None = Field(None, description="Описание зоны")
     case_id: int | None = Field(None, description="ID шкафа, в который входит зона")
     parent_id: int | None = Field(None, description="ID родительской зоны")
-    path: str | None = Field(None, description="Materialize path зоны")
+
 
 class SAreaAdd(SAreaBase):
     pass
 
 class SAreaReturn(SAreaBase):
     id: int = Field(..., description="ID зоны")
+    path: str | None = Field(None, description="Materialize path зоны")
     sets: list[SSetReturn] = Field(..., description="Set входящие в зону")
     children: list[Self] = Field(..., description="Area входящие в данную area")
 
+
 class SAreaWithBasicSetReturn(SAreaBase):
     id: int = Field(..., description="ID зоны")
+    path: str | None = Field(None, description="Materialize path зоны")
     sets: list[SSetBasicReturn] = Field(..., description="Set входящие в зону")
+
+
+class SAreaWithBasicSetAndChildrenReturn(SAreaBase):
+    id: int = Field(..., description="ID зоны")
+    path: str | None = Field(None, description="Materialize path зоны")
+    sets: list[SSetBasicReturn] = Field(..., description="Set входящие в зону")
+    children: list[Self] = Field(..., description="Area входящие в данную area")
 
 
 class SAreaBasicReturn(SAreaBase):
     id: int = Field(..., description="ID зоны")
+    path: str | None = Field(None, description="Materialize path зоны")
 
 

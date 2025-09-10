@@ -27,20 +27,3 @@ class Area(Base):
     def __repr__(self):
         return f"{self.__class__.__name__}(id={self.id}, name={self.name!r}, pos_name={self.pos_name!r}, description={self.description!r}, case_id={self.case_id}, parent_id={self.parent_id})"
 
-    @property
-    def level(self) -> int:
-        """Вычислить уровень вложенности по пути"""
-        if not self.path:
-            return 0
-        return self.path.count('.')
-    
-    @property
-    def is_root(self) -> bool:
-        """Проверьте, является ли область корневой"""
-        return not self.path
-    
-    def get_ancestor_ids(self) -> list[int]:
-        """Получить список идентификаторов предков из path"""
-        if not self.path:
-            return []
-        return [int(id_str) for id_str in self.path.split('.') if id_str]
