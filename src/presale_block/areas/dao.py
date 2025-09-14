@@ -1,15 +1,46 @@
 from sqlalchemy import select, or_
 from sqlalchemy.orm import selectinload, make_transient
+from sqlalchemy.exc import SQLAlchemyError
 
-from src.dao.base import BaseDAO
 from src.database import async_session_maker
 
 from src.dao.base import BaseDAO
 from src.presale_block.areas.models import Area
-from src.presale_block.sets.models import Set
+from src.presale_block.sets.dao import SetDAO
+from src.presale_block.areas.schemas import SAreaBasicReturn, SAreaWithSetReturn, SAreaReturn
+
+
+
 
 class AreasDAO(BaseDAO):
     model = Area
+
+    @classmethod
+    async def add(cls, parent_id, **values):
+        async with async_session_maker() as session:
+            async with session.begin():
+                if parent_id:
+                    basic_parent = await cls._get_basic_area(session, parent_id)
+                    new_path = basic_parent.path + str(parent_id) + '.'
+                new_instance = cls.model(path = new_path, parent_id=parent_id, **values)
+                session.add(new_instance)
+                try:
+                    await session.commit()
+                except SQLAlchemyError as e:
+                    await session.rollback()
+                    raise e
+                return new_instance
+
+
+
+    @classmethod
+    async def _get_basic_area(cls, session, area_id: int):
+        query = select(cls.model).filter(cls.model.id==area_id)
+
+        result = await session.execute(query)
+        area = result.scalar_one_or_none()
+
+        return area
 
     @classmethod
     async def get_area_with_all_childrens(cls, area_id: int):
@@ -26,7 +57,7 @@ class AreasDAO(BaseDAO):
                 select(Area)
                 .join(area_cte, Area.id == area_cte.c.id)
                 .options(
-                    selectinload(Area.sets).selectinload(Set.set_equipments),
+                    selectinload(Area.sets).selectinload(SetDAO.model.set_equipments),
                     selectinload(Area.childrens),
                 )
                 .order_by(Area.id)
@@ -44,7 +75,7 @@ class AreasDAO(BaseDAO):
     @classmethod
     async def _get_all_descendants_by_path(
         cls, session, area_ids: list[int]
-    ) -> list[Area]:
+    ) -> list[SAreaBasicReturn]:
         if not area_ids:
             return []
 
@@ -69,11 +100,21 @@ class AreasDAO(BaseDAO):
         query = select(Area).filter(or_(*conditions))
 
         result = await session.execute(query)
-        return result.scalars().all()
+        area_result = result.scalars().all()
 
+        # Приобразуем Area в Pydantic модель
+        areas_validate = []
+        for area in area_result:
+            areas_validate.append(
+                SAreaBasicReturn.model_validate(area, from_attributes=True)
+            )
+
+        return areas_validate
 
     @classmethod
-    def _build_tree(cls, areas: list[Area]) -> list[dict]:
+    def _build_tree(
+        cls, areas: list[SAreaWithSetReturn]
+    ) -> list[SAreaReturn]:
         if not areas:
             return []
 
@@ -95,70 +136,51 @@ class AreasDAO(BaseDAO):
         return tree
 
     @classmethod
-    def _build_tree_with_dict(cls, area: Area, children_by_parent: dict) -> dict:
+    def _build_tree_with_dict(
+        cls, area: SAreaWithSetReturn, children_by_parent: dict
+    ) -> list[SAreaReturn]:
         """Строим дерево"""
-        node = {
-            "id": area.id,
-            "name": area.name,
-            "pos_name": area.pos_name,
-            "description": area.description,
-            "path": area.path,
-            "level": area.level,
-            "parent_id": area.parent_id,
-            "case_id": area.case_id,
-            "children": [],
-        }
+        area_dict = area.model_dump()
+        area_dict["children"] = []
 
         # Добавляем детей если они есть
         if area.id in children_by_parent:
             for child in children_by_parent[area.id]:
-                node["children"].append(
+                area_dict["children"].append(
                     cls._build_tree_with_dict(child, children_by_parent)
                 )
 
-        return node
+        # Приобразуем Area в Pydantic модель
+        areas_validate = SAreaReturn.model_validate(area_dict, from_attributes=True)
+
+        return areas_validate
 
     @classmethod
-    def _insert_sets_in_areas(cls, areas: list[Area], sets: list[Set]) -> list[Area]:
+    def _insert_sets_in_areas(
+        cls, areas: list[SAreaBasicReturn], sets: list[SAreaWithSetReturn]
+    ) -> list[SAreaReturn]:
         if not areas:
             return []
-        
+
         if not sets:
             return areas
 
-        result_areas =[]
+        result_areas = []
         for area in areas:
-            new_area = Area(
-                id=area.id,
-                name=area.name,
-                pos_name=area.pos_name,
-                description=area.description,
-                case_id=area.case_id,
-                path=area.path,
-                parent_id=area.parent_id
-            )
-            new_area.sets = []
-            new_area.childrens = []
-
-
-
+            if not hasattr(area, "sets"):
+                area_dict = area.model_dump()
+                area_dict["sets"] = []
             # Добавляем sets из переданного списка
-            for set_obj in sets:
-                if set_obj.area_id and set_obj.area_id == area.id:
-                    # Создаем полную копию Set с set_equipments
-                    new_set = Set(
-                        id=set_obj.id,
-                        name=set_obj.name,
-                        pos_name=set_obj.pos_name,
-                        quantity=set_obj.quantity,
-                        area_id=set_obj.area_id,
-                        case_id=set_obj.case_id,
-                    )
-                    
-               
-                    new_area.sets.append(new_set)
-            
-            result_areas.append(new_area)
-            
-        return result_areas
-            
+            for set in sets:
+                if set.area_id and set.area_id == area_dict["id"]:
+                    area_dict["sets"].append(set)
+            result_areas.append(area_dict)
+
+        # Приобразуем Area в Pydantic модель
+        areas_validate = []
+        for area in result_areas:
+            areas_validate.append(
+                SAreaWithSetReturn.model_validate(area, from_attributes=True)
+            )
+
+        return areas_validate

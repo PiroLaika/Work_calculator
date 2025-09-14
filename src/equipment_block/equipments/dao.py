@@ -4,7 +4,7 @@ from sqlalchemy.orm import load_only, selectinload, joinedload
 from src.dao.base import BaseDAO
 from src.database import async_session_maker
 from src.equipment_block.equipments.models import Equipment, Characteristic
-from src.equipment_block.equipments.schemas import SEquipmentBasicResponse
+from src.equipment_block.equipments.schemas import SEquipmentBasicResponse, SEquipmentFullResponse
 
 
 class EquipmentsDAO(BaseDAO):
@@ -26,7 +26,7 @@ class EquipmentsDAO(BaseDAO):
    
     
     @classmethod
-    async def find_full_data(cls) : #-> SequipmentFullResponse | None:
+    async def find_full_data(cls) -> SEquipmentFullResponse | None:
         async with async_session_maker() as session:
             query = (
                 select(cls.model)
@@ -36,11 +36,9 @@ class EquipmentsDAO(BaseDAO):
             result = await session.execute(query)
             result_dao = result.scalars().all()
 
-            return result_dao
-        
             if not result_dao:
                 return None
-            result_s = SequipmentFullResponse.model_validate(
+            result_s = SEquipmentFullResponse.model_validate(
                 result_dao, from_attributes=True
             )
             return result_s
