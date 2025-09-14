@@ -1,12 +1,20 @@
-from fastapi import APIRouter, Depends
+from fastapi import APIRouter
 from src.presale_block.sets.dao import SetDAO, SetEquipmentDAO
-from src.presale_block.sets.schemas import SSetAdd, SSetUpdate, SSetEquipmentAdd, SSetEquipmentUpdate
+from src.presale_block.sets.schemas import SSetInCaseAdd, SSetInAreaAdd, SSetUpdate, SSetEquipmentAdd, SSetEquipmentUpdate
 
 router = APIRouter(prefix="/set", tags=["Работа с сборками оборудования"])
 
 
-@router.post("/add_set/")
-async def add_set(set: SSetAdd) -> dict:
+@router.post("/add_set_in_case/")
+async def add_set(set: SSetInCaseAdd) -> dict:
+    check = await SetDAO.add(**set.model_dump())
+    if check:
+        return {"message": f'Сборка оборудования {check.name} {check.pos_name} успешно добавлена!'}
+    else:
+        return {"message": "Ошибка при добавлении сборки!"}
+
+@router.post("/add_set_in_area/")
+async def add_set(set: SSetInAreaAdd) -> dict:
     check = await SetDAO.add(**set.model_dump())
     if check:
         return {"message": f'Сборка оборудования {check.name} {check.pos_name} успешно добавлена!'}

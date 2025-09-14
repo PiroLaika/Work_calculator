@@ -9,8 +9,18 @@ class SSetBase(BaseModel):
     area_id: int | None = Field(None, description="ID зоны, в которую входит сборка оборудование")
     case_id: int | None = Field(None, description="ID шкафа, в которую входит сборка оборудование")
 
-class SSetAdd(SSetBase):
-    pass
+class SSetInCaseAdd(BaseModel):
+    name: str = Field(..., description="Название сборки оборудования")
+    pos_name: str = Field(..., description="Позиционное обозначение оборудования")
+    quantity: int = Field(1, description="Количество сборок")
+    case_id: int | None = Field(None, description="ID шкафа, в которую входит сборка оборудование")
+
+class SSetInAreaAdd(BaseModel):
+    name: str = Field(..., description="Название сборки оборудования")
+    pos_name: str = Field(..., description="Позиционное обозначение оборудования")
+    quantity: int = Field(1, description="Количество сборок")
+    area_id: int | None = Field(None, description="ID зоны, в которую входит сборка оборудование")
+
 
 class SSetUpdate(BaseModel):
     id: int = Field(..., description="ID сборки оборудования")
