@@ -7,8 +7,8 @@ from src.database import async_session_maker
 from src.dao.base import BaseDAO
 from src.presale_block.areas.models import Area
 from src.presale_block.sets.dao import SetDAO
-from src.presale_block.areas.schemas import SAreaBasicReturn, SAreaWithBasicSetReturn, SAreaWithBasicSetAndChildrenReturn
-from src.presale_block.sets.schemas import SSetBasicReturn
+from src.presale_block.areas.schemas import SAreaBasicReturn, SAreaWithSetReturn, SAreaReturn
+
 
 
 
@@ -113,8 +113,8 @@ class AreasDAO(BaseDAO):
 
     @classmethod
     def _build_tree(
-        cls, areas: list[SAreaWithBasicSetReturn]
-    ) -> list[SAreaWithBasicSetAndChildrenReturn]:
+        cls, areas: list[SAreaWithSetReturn]
+    ) -> list[SAreaReturn]:
         if not areas:
             return []
 
@@ -137,8 +137,8 @@ class AreasDAO(BaseDAO):
 
     @classmethod
     def _build_tree_with_dict(
-        cls, area: SAreaWithBasicSetReturn, children_by_parent: dict
-    ) -> list[SAreaWithBasicSetAndChildrenReturn]:
+        cls, area: SAreaWithSetReturn, children_by_parent: dict
+    ) -> list[SAreaReturn]:
         """Строим дерево"""
         area_dict = area.model_dump()
         area_dict["children"] = []
@@ -151,14 +151,14 @@ class AreasDAO(BaseDAO):
                 )
 
         # Приобразуем Area в Pydantic модель
-        areas_validate = SAreaWithBasicSetAndChildrenReturn.model_validate(area_dict, from_attributes=True)
+        areas_validate = SAreaReturn.model_validate(area_dict, from_attributes=True)
 
         return areas_validate
 
     @classmethod
     def _insert_sets_in_areas(
-        cls, areas: list[SAreaBasicReturn], sets: list[SSetBasicReturn]
-    ) -> list[SAreaWithBasicSetReturn]:
+        cls, areas: list[SAreaBasicReturn], sets: list[SAreaWithSetReturn]
+    ) -> list[SAreaReturn]:
         if not areas:
             return []
 
@@ -180,7 +180,7 @@ class AreasDAO(BaseDAO):
         areas_validate = []
         for area in result_areas:
             areas_validate.append(
-                SAreaWithBasicSetReturn.model_validate(area, from_attributes=True)
+                SAreaWithSetReturn.model_validate(area, from_attributes=True)
             )
 
         return areas_validate

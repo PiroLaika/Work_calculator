@@ -22,18 +22,10 @@ class SAreaReturn(SAreaBase):
     children: list[Self] = Field(..., description="Area входящие в данную area")
 
 
-class SAreaWithBasicSetReturn(SAreaBase):
+class SAreaWithSetReturn(SAreaBase):
     id: int = Field(..., description="ID зоны")
     path: str | None = Field(None, description="Materialize path зоны")
-    sets: list[SSetBasicReturn] = Field(..., description="Set входящие в зону")
-
-
-class SAreaWithBasicSetAndChildrenReturn(SAreaBase):
-    id: int = Field(..., description="ID зоны")
-    path: str | None = Field(None, description="Materialize path зоны")
-    sets: list[SSetBasicReturn] = Field(..., description="Set входящие в зону")
-    children: list[Self] = Field(..., description="Area входящие в данную area")
-
+    sets: list[SSetReturn] = Field(..., description="Set входящие в зону")
 
 class SAreaBasicReturn(SAreaBase):
     id: int = Field(..., description="ID зоны")

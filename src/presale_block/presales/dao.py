@@ -5,7 +5,7 @@ from src.dao.base import BaseDAO
 from src.database import async_session_maker
 from src.presale_block.presales.models import PreSale
 from src.presale_block.presales.schemas import SPreSaleBasicResponse, SPreSaleFullResponse, SPreSaleWithRootAreaResponse, SPreSaleWithCaseSetAndRootAreaResponse
-from src.presale_block.areas.schemas import SAreaWithBasicSetAndChildrenReturn
+from src.presale_block.areas.schemas import SAreaReturn
 
 from src.presale_block.cases.dao import CasesDAO
 from src.presale_block.areas.dao import AreasDAO
@@ -106,7 +106,7 @@ class PreSalesDAO(BaseDAO):
         return result_presale_model
 
     @classmethod
-    def _insert_area_tree_in_root_area(cls, presale: SPreSaleWithCaseSetAndRootAreaResponse, area_tree: SAreaWithBasicSetAndChildrenReturn) -> SPreSaleFullResponse:
+    def _insert_area_tree_in_root_area(cls, presale: SPreSaleWithCaseSetAndRootAreaResponse, area_tree: SAreaReturn) -> SPreSaleFullResponse:
         presale_dict = presale.model_dump()
 
         for case in presale_dict['cases']:

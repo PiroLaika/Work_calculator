@@ -63,6 +63,6 @@ class SEquipmentFullResponse(SEquipmentBasicResponse):
     company: SCompanyBasicResponse = Field(..., description="Производитель оборудования")
     unit: SUnitResponse = Field(..., description="Еденицы измерения")
     type: STypeBasicResponse = Field(..., description="Тип оборудования")  # type: ignore
-    characteristic: SCharacteristicResponse = Field(description="Характеристики оборудования")
+    characteristic: SCharacteristicResponse | None = Field(None, description="Характеристики оборудования")
 
     
