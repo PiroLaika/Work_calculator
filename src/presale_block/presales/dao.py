@@ -36,7 +36,7 @@ class PreSalesDAO(BaseDAO):
             return result_s
 
     @classmethod
-    async def find_full_data(cls, presale_id: int) -> SPreSaleFullResponse:
+    async def find_full_data(cls, presale_id: int) -> SPreSaleFullResponse | None:
         async with async_session_maker() as session:            
             # получаем presale с root зоной
             presale_with_root_area = await PreSalesDAO._get_presale_with_root_area(session, presale_id)            
@@ -99,6 +99,8 @@ class PreSalesDAO(BaseDAO):
         result = await session.execute(query)
         result_presale =  result.scalar_one_or_none()
     
+        if not result_presale:
+            return None
         #Приобразуем Presale в Pydantic модель
         result_presale_model = SPreSaleWithRootAreaResponse.model_validate(
             result_presale, from_attributes=True

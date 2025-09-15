@@ -16,13 +16,15 @@ class AreasDAO(BaseDAO):
     model = Area
 
     @classmethod
-    async def add(cls, parent_id, **values):
+    async def add(cls, parent_id: int | None, **values):
         async with async_session_maker() as session:
-            async with session.begin():
+            async with session.begin():                
                 if parent_id:
                     basic_parent = await cls._get_basic_area(session, parent_id)
                     new_path = basic_parent.path + str(parent_id) + '.'
-                new_instance = cls.model(path = new_path, parent_id=parent_id, **values)
+                    new_instance = cls.model(path = new_path, parent_id=parent_id, **values)
+                else:
+                    new_instance = cls.model(**values)
                 session.add(new_instance)
                 try:
                     await session.commit()
