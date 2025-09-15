@@ -74,7 +74,7 @@ class PreSalesDAO(BaseDAO):
             all_sets = await SetDAO._get_all_set_by_area_ids_and_case_ids(
                 session, area_ids, case_ids
             )
-
+           
             # Добавлем set в area
             areas_with_sets = AreasDAO._insert_sets_in_areas(all_areas, all_sets)
 

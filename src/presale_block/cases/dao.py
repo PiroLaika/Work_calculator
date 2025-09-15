@@ -2,7 +2,7 @@ from src.dao.base import BaseDAO
 from src.presale_block.cases.models import Case
 
 from src.presale_block.presales.schemas import SPreSaleWithRootAreaResponse, SPreSaleWithCaseSetAndRootAreaResponse
-from src.presale_block.sets.schemas import SSetBasicReturn
+from src.presale_block.sets.schemas import SSetReturn
 
 class CasesDAO(BaseDAO):
     model = Case
@@ -10,7 +10,7 @@ class CasesDAO(BaseDAO):
 
 
     @classmethod
-    def _insert_sets_in_cases(cls, presale: SPreSaleWithRootAreaResponse, sets: list[SSetBasicReturn]) -> SPreSaleWithCaseSetAndRootAreaResponse | None:
+    def _insert_sets_in_cases(cls, presale: SPreSaleWithRootAreaResponse, sets: list[SSetReturn]) -> SPreSaleWithCaseSetAndRootAreaResponse | None:
 
         presale_dict = presale.model_dump()    
 

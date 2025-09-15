@@ -19,8 +19,7 @@ class SetDAO(BaseDAO):
         cls, session, area_ids: list[int], case_ids: list[int]
     ) -> list[SSetReturn]:
         if not area_ids and not case_ids:
-            return []
-
+            return []        
         query = (
             select(cls.model)
             .options(

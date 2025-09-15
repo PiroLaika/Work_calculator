@@ -1,6 +1,6 @@
 from pydantic import BaseModel, Field
 
-from src.presale_block.cases.schemas import SCaseReturn, SCaseWithRootAreaReturn, SCaseWithaseSetRootAreaReturn
+from src.presale_block.cases.schemas import SCaseReturn, SCaseWithRootAreaReturn, SCaseWithCaseSetRootAreaReturn
 
 class SPreSaleBase(BaseModel):
     name: str = Field(..., description="Название расчета")
@@ -35,5 +35,5 @@ class SPreSaleWithRootAreaResponse(SPreSaleBase):
 
 class SPreSaleWithCaseSetAndRootAreaResponse(SPreSaleBase):
     id: int = Field(..., description="ID расчета")
-    cases: list[SCaseWithaseSetRootAreaReturn] = Field(..., description="Шкафы расчета")
+    cases: list[SCaseWithCaseSetRootAreaReturn] = Field(..., description="Шкафы расчета")
     

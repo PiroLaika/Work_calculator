@@ -26,7 +26,7 @@ class SCaseWithRootAreaReturn(SCaseBase):
     id: int = Field(..., description="ID шкафа")
     areas: list[SAreaBasicReturn] = Field(..., description="Зоны шкафа")
 
-class SCaseWithaseSetRootAreaReturn(SCaseBase):
+class SCaseWithCaseSetRootAreaReturn(SCaseBase):
     id: int = Field(..., description="ID шкафа")
+    sets: list[SSetReturn] = Field(..., description="Сборки входящие напрямую в шкаф")    
     areas: list[SAreaBasicReturn] = Field(..., description="Зоны шкафа")
-    sets: list[SSetBasicReturn] = Field(..., description="Сборки входящие напрямую в шкаф")    

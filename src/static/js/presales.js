@@ -836,7 +836,12 @@ document.addEventListener('DOMContentLoaded', function () {
                 counter += set.set_equipments ? set.set_equipments.length : 0;
             });
         }
-
+        if (area.children && area.children.length > 0) {
+        area.children.forEach(childArea => {
+            // Передаем areaBody как родительский элемент для дочерних областей
+                counter = createAreaGroup(childArea, areaBody, counter);
+            });
+        }
         // Добавляем кнопку добавления Set внутри area
         createAddSetRow(areaBody, null, area.id);
 
