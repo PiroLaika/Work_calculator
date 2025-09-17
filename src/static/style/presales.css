@@ -432,16 +432,6 @@
      justify-content: center;
  }
 
- /* Отступы слева в таблице*/
- .set-row-text,
- .set-add-row-text {
-     padding-left: 40px;
- }
-
- .set-equipment-add-row-text {
-     padding-left: 60px;
- }
-
 
  /* Рамка ячеек*/
  .caseTableHeader {
@@ -451,7 +441,7 @@
  .caseTableBody {
      border-left: 1px solid #000000;
      border-right: 1px solid #000000;
-     border-bottom: 1px solid #000000;
+ 
  }
 
  .header-full:not(:first-child),
@@ -471,7 +461,7 @@
  .set-equipment-row,
  .set-equipment-add-row-group,
  .set-add-row-group,
- .area-add-row-group:not(:last-child),
+ .area-add-row-group,
  .empty-row-group {
      border-bottom: 1px solid #000000;
  }
