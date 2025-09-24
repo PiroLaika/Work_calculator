@@ -8,6 +8,7 @@ from src.dao.base import BaseDAO
 from src.presale_block.areas.models import Area
 from src.presale_block.sets.dao import SetDAO
 from src.presale_block.areas.schemas import SAreaBasicReturn, SAreaWithSetReturn, SAreaReturn
+from src.presale_block.sets.schemas import SSetReturn
 
 
 
@@ -16,7 +17,7 @@ class AreasDAO(BaseDAO):
     model = Area
 
     @classmethod
-    async def add(cls, parent_id: int | None, **values):
+    async def add(cls, parent_id: int | None = None, **values):
         async with async_session_maker() as session:
             async with session.begin():                
                 if parent_id:
@@ -140,7 +141,7 @@ class AreasDAO(BaseDAO):
     @classmethod
     def _build_tree_with_dict(
         cls, area: SAreaWithSetReturn, children_by_parent: dict
-    ) -> list[SAreaReturn]:
+    ) -> SAreaReturn:
         """Строим дерево"""
         area_dict = area.model_dump()
         area_dict["children"] = []
@@ -159,19 +160,16 @@ class AreasDAO(BaseDAO):
 
     @classmethod
     def _insert_sets_in_areas(
-        cls, areas: list[SAreaBasicReturn], sets: list[SAreaWithSetReturn]
+        cls, areas: list[SAreaBasicReturn], sets: list[SSetReturn]
     ) -> list[SAreaReturn]:
+        
         if not areas:
             return []
 
-        if not sets:
-            return areas
-
         result_areas = []
-        for area in areas:
-            if not hasattr(area, "sets"):
-                area_dict = area.model_dump()
-                area_dict["sets"] = []
+        for area in areas:            
+            area_dict = area.model_dump()
+            area_dict["sets"] = []
             # Добавляем sets из переданного списка
             for set in sets:
                 if set.area_id and set.area_id == area_dict["id"]:

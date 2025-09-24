@@ -36,6 +36,7 @@ document.addEventListener('DOMContentLoaded', function () {
     const cancelAreaBtn = document.getElementById('cancelAreaBtn');
     const submitAreaBtn = document.getElementById('submitAreaBtn');
     const area_pos_nameInput = document.getElementById('area_pos_name');
+    const area_nameInput = document.getElementById('area_name');
     const areaDescriptionInput = document.getElementById('areaDescription');
 
     // Элементы модального окна добавления Set
@@ -258,29 +259,51 @@ document.addEventListener('DOMContentLoaded', function () {
         addAreaModal.style.display = 'none';
     });
 
-    cancelAreaBtn.addEventListener('click', async function () {
+    submitAreaBtn.addEventListener('click', async function () {
         const nameArea = area_nameInput.value.trim();
+        const posNameArea = area_pos_nameInput.value.trim();
         const descriptionArea = areaDescriptionInput.value.trim();
-        const caseId = document.querySelector('.case-btn.active')?.dataset.caseId;
 
         if (!nameArea) {
             alert('Пожалуйста, заполните наименование зоны');
             return;
         }
+        // Используем сохранённый currentAreaId
+        if (!currentAreaId && !currentCaseId) {
+            alert('Не выбран родительский компонент (area) или (case)');
+            return;
+        }
 
         try {
-            const response = await fetch('/area/add/', {
-                method: 'POST',
-                headers: {
-                    'Content-Type': 'application/json',
-                },
-                body: JSON.stringify({
-                    pos_name: posNameArea,
-                    name: nameArea,
-                    description: descriptionArea,
-                    case_id: parseInt(caseId)
-                })
-            });
+            let response;
+            if (currentCaseId) {
+                response = await fetch('/area/add_in_case/', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({
+                        pos_name: posNameArea,
+                        name: nameArea,
+                        description: descriptionArea,
+                        case_id: parseInt(currentCaseId)
+                    })
+                });
+            }
+            else if (currentAreaId) {
+                response = await fetch('/area/add_in_area/', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({
+                        pos_name: posNameArea,
+                        name: nameArea,
+                        description: descriptionArea,
+                        parent_id: parseInt(currentAreaId)
+                    })
+                });
+            }
 
             if (!response.ok) {
                 throw new Error(`Ошибка HTTP: ${response.status}`);
@@ -756,7 +779,6 @@ document.addEventListener('DOMContentLoaded', function () {
                 });
             }
 
-
             // Добавляем кнопку добавления Set
             createAddSetRow(caseTableBody, caseItem.id, null, level);
 
@@ -767,10 +789,11 @@ document.addEventListener('DOMContentLoaded', function () {
                     // Обновляем счетчик на основе оборудования в area
                     i = updateCounterFromArea(area, i);
                 });
-
-                // Добавляем кнопку добавления Area
-                createAddAreaRow(caseTableBody, level);
             }
+            
+            // Добавляем кнопку добавления Area
+            createAddAreaRow(caseTableBody, caseItem.id, null, level);
+
 
         }
         caseTable.style.display = 'block';
@@ -802,7 +825,7 @@ document.addEventListener('DOMContentLoaded', function () {
         }
 
         // Добавляем кнопку добавления оборудования
-        createAddSetEquipmentRow(setBody, set.id, level+1);
+        createAddSetEquipmentRow(setBody, set.id, level + 1);
 
         return counter;
 
@@ -820,7 +843,7 @@ document.addEventListener('DOMContentLoaded', function () {
             <label><input type="checkbox" class="set-checkbox"></label>
         </div>
         <div class="set-text" data-set-id="${set.id}">
-            <p class="set-row-text" style="padding-left: ${level*20}px;">
+            <p class="set-row-text" style="padding-left: ${level * 20}px;">
                 <span class="set-toggle">▽</span>
                 ${prefix}${set.pos_name || ''}${set.name ? ` - ${set.name}` : ''}
             </p>
@@ -850,21 +873,21 @@ document.addEventListener('DOMContentLoaded', function () {
         // Обрабатываем sets внутри area
         if (area.sets && area.sets.length > 0) {
             area.sets.forEach(set => {
-                createSetGroup(set, areaBody, counter, level+1, area.pos_name);
+                createSetGroup(set, areaBody, counter, level + 1, area.pos_name);
                 counter += set.set_equipments ? set.set_equipments.length : 0;
             });
         }
         // Добавляем кнопку добавления Set внутри area
-        createAddSetRow(areaBody, null, area.id, level+1);
+        createAddSetRow(areaBody, null, area.id, level + 1);
         if (area.children && area.children.length > 0) {
-        area.children.forEach(childArea => {
-            // Передаем areaBody как родительский элемент для дочерних областей
-                counter = createAreaGroup(childArea, areaBody, counter, level+1);
+            area.children.forEach(childArea => {
+                // Передаем areaBody как родительский элемент для дочерних областей
+                counter = createAreaGroup(childArea, areaBody, counter, level + 1);
             });
         }
 
         // Добавляем кнопку добавления Area внутри area
-        createAddAreaRow(areaBody, level+1);
+        createAddAreaRow(areaBody, null, area.id, level + 1);
         return counter;
 
     }
@@ -879,7 +902,7 @@ document.addEventListener('DOMContentLoaded', function () {
             <label><input type="checkbox" class="area-checkbox"></label>
         </div>
         <div class="area-text" data-area-id="${area.id}">
-            <p class="area-row-text" style="padding-left: ${level*20}px;">
+            <p class="area-row-text" style="padding-left: ${level * 20}px;">
                 <span class="area-toggle">▽</span>
                 ${area.pos_name || ''}${area.name ? ` - ${area.name}` : ''}
             </p>
@@ -928,20 +951,22 @@ document.addEventListener('DOMContentLoaded', function () {
     }
 
     // Функция создания кнопки добавления Area
-    function createAddAreaRow(parentElement, level) {
+    function createAddAreaRow(parentElement, caseId, areaId, level) {
         const addRowGroup = document.createElement('div');
         addRowGroup.className = 'area-add-row-group';
 
         addRowGroup.innerHTML = `
         <div class="area-add-row-check-box"></div>
         <div id="addAreaRow" class="area-add-row">
-            <p class="area-add-row-text" style="padding-left: ${level*20}px;">+ Добавить новую зону</p>
+            <p class="area-add-row-text" style="padding-left: ${level * 20}px;">+ Добавить новую зону</p>
         </div>
         `;
 
         const addButton = addRowGroup.querySelector('.area-add-row');
         addButton.onclick = () => {
             document.getElementById('addAreaModal').style.display = 'block';
+            currentCaseId = caseId;
+            currentAreaId = areaId;
         };
 
         parentElement.appendChild(addRowGroup);
@@ -956,7 +981,7 @@ document.addEventListener('DOMContentLoaded', function () {
         <div class="set-add-row-check-box"></div>
         <div class="set-add-row" data-case-id="${caseId || ''}" 
              data-area-id="${areaId || ''}">
-            <p class="set-add-row-text" style="padding-left: ${level*20}px;">+ Добавить новую сборку</p>
+            <p class="set-add-row-text" style="padding-left: ${level * 20}px;">+ Добавить новую сборку</p>
         </div>
         `;
 
@@ -980,7 +1005,7 @@ document.addEventListener('DOMContentLoaded', function () {
         <div class="set-equipment-add-row-check-box"></div>
         <div id="set-equipment-add-row" class="set-equipment-add-row" 
              data-set-id="${setId}">
-            <p class="set-equipment-add-row-text" style="padding-left: ${level*20}px;">+ Добавить новое оборудование</p>
+            <p class="set-equipment-add-row-text" style="padding-left: ${level * 20}px;">+ Добавить новое оборудование</p>
         </div>
         `;
 
@@ -1008,7 +1033,7 @@ document.addEventListener('DOMContentLoaded', function () {
         parentElement.appendChild(emptyGroup);
 
         createAddSetRow(parentElement, caseItem.id, null);
-        createAddAreaRow(parentElement);
+        createAddAreaRow(parentElement, caseItem.id, null);
     }
 
     // Вспомогательная функция для подсчета оборудования в area
