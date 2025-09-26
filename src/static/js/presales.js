@@ -800,14 +800,14 @@ document.addEventListener('DOMContentLoaded', function () {
     }
 
     // Функция создания группы Set
-    function createSetGroup(set, parentElement, startCounter, level, areaPosName = '') {
+    function createSetGroup(set, parentElement, startCounter, level, fullParrentPath = '') {
 
         const setGroup = document.createElement('div');
         setGroup.className = 'set-group';
         parentElement.appendChild(setGroup);
 
         // Создаем строку Set
-        const setRow = createSetRow(set, areaPosName, level);
+        const setRow = createSetRow(set, fullParrentPath, level);
         setGroup.appendChild(setRow);
 
         const setBody = document.createElement('div');
@@ -832,11 +832,11 @@ document.addEventListener('DOMContentLoaded', function () {
     }
 
     // Функция создания строки Set
-    function createSetRow(set, areaPosName = '', level) {
+    function createSetRow(set, fullParrentPath = '', level) {
         const setRow = document.createElement('div');
         setRow.className = 'set-row';
 
-        const prefix = areaPosName ? `${areaPosName}.` : '';
+        
 
         setRow.innerHTML = `
         <div class="set-check-box cell" data-set-id="${set.id}">
@@ -845,7 +845,7 @@ document.addEventListener('DOMContentLoaded', function () {
         <div class="set-text" data-set-id="${set.id}">
             <p class="set-row-text" style="padding-left: ${level * 20}px;">
                 <span class="set-toggle">▽</span>
-                ${prefix}${set.pos_name || ''}${set.name ? ` - ${set.name}` : ''}
+                ${fullParrentPath}${set.pos_name || ''}${set.name ? ` - ${set.name}` : ''}
             </p>
         </div>
         `;
@@ -854,7 +854,7 @@ document.addEventListener('DOMContentLoaded', function () {
     }
 
     // Функция создания группы Area
-    function createAreaGroup(area, parentElement, startCounter, level) {
+    function createAreaGroup(area, parentElement, startCounter, level, fullParrentPath="") {
 
         const areaGroup = document.createElement('div');
         areaGroup.className = 'area-group';
@@ -870,10 +870,12 @@ document.addEventListener('DOMContentLoaded', function () {
 
         let counter = startCounter;
 
+        const path = fullParrentPath + (area.pos_name ? area.pos_name + "." : "")
+        
         // Обрабатываем sets внутри area
         if (area.sets && area.sets.length > 0) {
             area.sets.forEach(set => {
-                createSetGroup(set, areaBody, counter, level + 1, area.pos_name);
+                createSetGroup(set, areaBody, counter, level + 1, path);
                 counter += set.set_equipments ? set.set_equipments.length : 0;
             });
         }
@@ -882,7 +884,8 @@ document.addEventListener('DOMContentLoaded', function () {
         if (area.children && area.children.length > 0) {
             area.children.forEach(childArea => {
                 // Передаем areaBody как родительский элемент для дочерних областей
-                counter = createAreaGroup(childArea, areaBody, counter, level + 1);
+                
+                counter = createAreaGroup(childArea, areaBody, counter, level + 1, path);
             });
         }
 

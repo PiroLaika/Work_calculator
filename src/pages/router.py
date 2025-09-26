@@ -1,7 +1,9 @@
 from fastapi import APIRouter, Request, Depends, UploadFile
 from fastapi.templating import Jinja2Templates
 import shutil
-
+from fastapi.responses import FileResponse
+from fastapi.staticfiles import StaticFiles
+import os
 from src.users.router import get_me
 
 router = APIRouter(prefix='/pages', tags=['Фронтенд'])
@@ -48,6 +50,23 @@ async def get_templates_html(request: Request):
 async def get_warehouse_html(request: Request):
     return templates.TemplateResponse(name='warehouse.html', context={'request': request})
 
+SITE_DIR = "Dsse-site2"
 @router.get('/site')
-async def get_warehouse_html(request: Request):
-    return site.TemplateResponse(name='index.html', context={'request': request})
+async def get_site_html(request: Request):
+    # Читаем HTML и исправляем пути
+    with open(os.path.join(SITE_DIR, "index.html"), 'r', encoding='utf-8') as f:
+        html_content = f.read()
+    
+    # Исправляем относительные пути
+    html_content = html_content.replace('src="', 'src="/pages/site/')
+    html_content = html_content.replace('href="', 'href="/pages/site/')
+    
+    from fastapi.responses import HTMLResponse
+    return HTMLResponse(html_content)
+
+@router.get('/site/{path:path}')
+async def serve_site_file(path: str):
+    file_path = os.path.join(SITE_DIR, path)
+    if os.path.isfile(file_path):
+        return FileResponse(file_path)
+    return FileResponse(os.path.join(SITE_DIR, "index.html"))

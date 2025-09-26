@@ -35,6 +35,7 @@ app.add_middleware(
     allow_methods=["*"],  # Разрешенные методы (GET, POST и т.д.)
     allow_headers=["*"],  # Разрешенные заголовки
 )
+app.mount("/pages/site/static", StaticFiles(directory="Dsse-site2"), name="site-static")   # Для сайта Руслана
 
 app.include_router(router_users)
 app.include_router(router_pages)
