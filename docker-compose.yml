@@ -2,7 +2,7 @@ version: '3.8'
 
 services:
   postgres:
-    image: postgres:15-alpine
+    image: postgres:15
     container_name: DSSE_RnD_DB_cont
     environment:
       POSTGRES_USER: admin
@@ -16,10 +16,11 @@ services:
     networks:
       - DSSE_RnD
     healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U admin -d DSSE_RnD_DB"]
-      interval: 30s
-      timeout: 10s
+      test: ["CMD-SHELL", "pg_isready -U admin -d DSSE_RnD_DB || exit 1"]
+      interval: 10s
+      timeout: 5s
       retries: 5
+      start_period: 30s
     restart: unless-stopped
 
   fastapi_app:

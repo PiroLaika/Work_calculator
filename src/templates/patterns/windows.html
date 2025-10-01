@@ -1,0 +1,23 @@
+    <!-- Модальное окно для добавления нового шаблона -->
+    <div id="addPresetModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2 class="modal-title">Добавить новый шаблон</h2>
+                <span class="close">&times;</span>
+            </div>
+            <div class="modal-body">
+                <div class="form-group">
+                    <label for="presetName">Название шаблона:</label>
+                    <input type="text" id="presetName" placeholder="Введите название шаблона" required>
+                </div>
+                <div class="form-group">
+                    <label for="presetDescription">Описание шаблона:</label>
+                    <textarea id="presetDescription" placeholder="Опишите назначение шаблона..."></textarea>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button id="cancelPresetBtn" class="btn btn-secondary">Отмена</button>
+                <button id="submitPresetBtn" class="btn btn-primary">Создать шаблон</button>
+            </div>
+        </div>
+    </div>

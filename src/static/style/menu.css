@@ -1,11 +1,14 @@
-        
-        .nav-menu {
+        .nav-menu,
+        .nav-references-menu,
+        .nav-patterns-menu {
             background-color: #f1f1f1;
             overflow: hidden;
             box-shadow: 0 2px 5px rgba(0,0,0,0.1);
         }
         
-        .nav-menu a {
+        .nav-menu a,
+        .nav-references-menu a,
+        .nav-patterns-menu a {
             float: left;
             display: block;
             color: #333;
@@ -16,11 +19,15 @@
             transition: background-color 0.3s;
         }
         
-        .nav-menu a:hover {
+        .nav-menu a:hover,
+        .nav-references-menu a:hover,
+        .nav-patterns-menu a:hover {
             background-color: #ddd;
         }
         
-        .nav-menu a.active {
+        .nav-menu a.active,
+        .nav-references-menu a.active,
+        .nav-patterns-menu a.active {
             background-color: #4CAF50;
             color: white;
         }

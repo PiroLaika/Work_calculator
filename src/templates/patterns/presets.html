@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="ru">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Детали расчета</title>
+    <link rel="stylesheet" href="/static/style/presales.css">
+    <link rel="stylesheet" href="/static/style/menu.css">
+    <link rel="icon" href="/static/image/favicon-32x32.png" type="image/png" sizes="32x32">
+</head>
+
+<body>
+    {% include "patterns/windows.html" %} <!-- Модальные окна -->
+    {% include "common/menu.html" %} <!-- Вставляем menu -->
+    {% include "patterns/patterns_menu.html" %} <!-- Вставляем menu -->
+    <div class="container">
+        <!-- Шапка -->
+        <div class="preset-header">
+            <div class="dropdown-container">
+                <select id="presetsDropdown">
+                    <option value="" disabled selected>Выберите пресет</option>
+                </select>
+                <button id="addPresetBtn" class="add-btn">+</button>
+            </div>
+            <!-- Описание расчета -->
+            <div id="detailsContainer" class="details-container" style="display: none;">
+                <div class="details-header">
+                    <p id="calculationDescription"></p>
+                </div>
+
+            </div>
+        </div>
+    </div>
+</body>
+
+</html>

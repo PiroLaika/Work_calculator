@@ -1,7 +1,7 @@
 from fastapi import APIRouter, Request, Depends, UploadFile
 from fastapi.templating import Jinja2Templates
 import shutil
-from fastapi.responses import FileResponse
+from fastapi.responses import FileResponse, HTMLResponse
 from fastapi.staticfiles import StaticFiles
 import os
 from src.users.router import get_me
@@ -38,13 +38,13 @@ async def get_test_html(request: Request):
 async def get_purchases_html(request: Request):
     return templates.TemplateResponse(name='purchases.html', context={'request': request})
 
-@router.get('/references')
+@router.get('/references/equipment')
 async def get_references_html(request: Request):
-    return templates.TemplateResponse(name='references.html', context={'request': request})
+    return templates.TemplateResponse(name='references/equipment.html', context={'request': request})
 
-@router.get('/templates')
+@router.get('/patterns/presets')
 async def get_templates_html(request: Request):
-    return templates.TemplateResponse(name='templates.html', context={'request': request})
+    return templates.TemplateResponse(name='patterns/presets.html', context={'request': request})
 
 @router.get('/warehouse')
 async def get_warehouse_html(request: Request):
@@ -61,7 +61,7 @@ async def get_site_html(request: Request):
     html_content = html_content.replace('src="', 'src="/pages/site/')
     html_content = html_content.replace('href="', 'href="/pages/site/')
     
-    from fastapi.responses import HTMLResponse
+    
     return HTMLResponse(html_content)
 
 @router.get('/site/{path:path}')
