@@ -5,6 +5,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Детали расчета</title>
+    <link rel="stylesheet" href="/static/style/equipments.css">
     <link rel="stylesheet" href="/static/style/presales.css">
     <link rel="stylesheet" href="/static/style/menu.css">
 
@@ -12,7 +13,44 @@
 </head>
 
 <body>
-    {% include "common/menu.html" %}  <!-- Вставляем menu -->
-    {% include "references/references_menu.html" %}  <!-- Вставляем menu -->
+    {% include "common/menu.html" %} <!-- Вставляем menu -->
+    {% include "references/references_menu.html" %} <!-- Вставляем menu -->
+
+
+    <div class="equipment-container">
+        <h1 class="page-title">Справочник оборудования</h1>
+
+        <div id="loadingMessage" class="loading">Загрузка данных...</div>
+
+        <div id="errorMessage" class="error" style="display: none;"></div>
+
+        <div id="equipmentGrid" class="equipment-grid" style="display: none;">
+            <!-- Заголовки таблицы -->
+            <div class="grid-header">Артикул</div>
+            <div class="grid-header">Название</div>
+            <div class="grid-header">DI</div>
+            <div class="grid-header">DO</div>
+            <div class="grid-header">AI</div>
+            <div class="grid-header">AO</div>
+            <div class="grid-header">RTD</div>
+            <div class="grid-header">AIR</div>
+            <div class="grid-header">WT</div>
+            <div class="grid-header">Протокол</div>
+            <div class="grid-header">AC/DC</div>
+            <div class="grid-header">U</div>
+            <div class="grid-header">I</div>
+            <div class="grid-header">P</div>
+            <div class="grid-header">∆/Y</div>
+            <div class="grid-header">Компания</div>
+            <div class="grid-header">Ед. изм.</div>
+            <div class="grid-header">Тип</div>
+            <div class="grid-header">Действия</div>
+
+            <!-- Данные будут добавлены здесь через JavaScript -->
+        </div>
+    </div>
+
+    <script src="/static/js/references/equipments.js"></script>
 </body>
+
 </html>

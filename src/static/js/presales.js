@@ -64,7 +64,15 @@ document.addEventListener('DOMContentLoaded', function () {
     let currentCaseId = null;
     let currentSetId = null;
 
-
+    // Отображает зеленым выбранную страницу в меню
+    const currentPath = window.location.pathname;
+    const navLinks = document.querySelectorAll('.nav-menu a');
+    
+    navLinks.forEach(link => {
+        if (link.getAttribute('href') === currentPath) {
+            link.classList.add('active');
+        }
+    });
 
     // Обработчики для модального окна добавления расчета
     addPresaleBtn.addEventListener('click', function () {
@@ -76,7 +84,7 @@ document.addEventListener('DOMContentLoaded', function () {
     async function loadPresetsList() {
         try {
 
-            const response = await fetch('/preset/list/');
+            const response = await fetch('/presets/list/');
 
             if (!response.ok) {
                 throw new Error(`Ошибка HTTP: ${response.status}`);

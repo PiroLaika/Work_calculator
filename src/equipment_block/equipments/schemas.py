@@ -14,8 +14,7 @@ class SEquipmentBasicResponse(SEquipmentBase):
     id: int = Field(..., description="ID расчета")
     company_id: int = Field(..., description="ID компаниипроизводителя")
     unit_id: int = Field(..., description="ID едениц измерения")
-    type_id: int = Field(..., description="ID типа")
-    characteristic_id: int | None = Field(description="ID характеристик")
+    type_id: int = Field(..., description="ID типа")    
     popularity: int = Field(..., description="Количество использований")
 
 class SEquipmentAdd(SEquipmentBase):
@@ -30,8 +29,7 @@ class SEquipmenUpdate(BaseModel):
     company_id: int | None = Field(None, description="ID компаниипроизводителя")
     unit_id: int | None = Field(None, description="ID едениц измерения")
     type_id: int | None = Field(None, description="ID типа")
-    characteristic_id: int | None = Field(None, description="ID характеристик")
-    
+        
 
 
 class SCharacteristicBase(BaseModel):   
@@ -49,6 +47,8 @@ class SCharacteristicBase(BaseModel):
     I: int | None = Field(None, description="DI оборудования")
     P: int | None = Field(None, description="DI оборудования")
     type: str | None = Field(None, description="Звезда, треугольник")
+
+    equipment_id: int = Field(..., description="ID оборудования")
 
 class SCharacteristicResponse(SCharacteristicBase):
     id: int = Field(..., description="ID характеристик")

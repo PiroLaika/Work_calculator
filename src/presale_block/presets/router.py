@@ -2,7 +2,7 @@ from fastapi import APIRouter
 from src.presale_block.presets.dao import PreSetsDAO
 from src.presale_block.presets.schemas import SPresetAdd, SPreSetBasicResponse, SPresetUpdate
 
-router = APIRouter(prefix='/preset', tags=['Работа с пресетами'])
+router = APIRouter(prefix='/presets', tags=['Работа с пресетами'])
 
 @router.post("/add/")
 async def add_preset(preset: SPresetAdd) -> dict:

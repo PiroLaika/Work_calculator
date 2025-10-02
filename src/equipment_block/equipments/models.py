@@ -23,8 +23,7 @@ class Equipment(Base):
 
     type_id: Mapped[int] = mapped_column(ForeignKey("types.id"), nullable=False)
     type: Mapped['Type'] = relationship("Type", lazy="raise") # type: ignore
-
-    characteristic_id: Mapped[int] = mapped_column(ForeignKey("characteristics.id"), nullable=True)
+   
     characteristic: Mapped['Characteristic'] = relationship("Characteristic", lazy="raise") # type: ignore
 
     def __repr__(self):
@@ -51,5 +50,7 @@ class Characteristic(Base):
     P: Mapped[int_null_true]
     type: Mapped[str_null_true]
 
+    equipment_id: Mapped[int] = mapped_column(ForeignKey("equipments.id"), nullable=False, unique=True)
+
     def __repr__(self):
-        return f"{self.__class__.__name__}(id={self.id}, DI={self.DI}, DO={self.DO}, AI={self.AI}, AO={self.AO}, RTD={self.RTD}, AIR={self.AIR}, WT={self.WT}, protocol={self.protocol!r}, PS={self.PS!r}, U={self.U}, I={self.I}, P={self.P}, type={self.type!r})"
+        return f"{self.__class__.__name__}(id={self.id}, DI={self.DI}, DO={self.DO}, AI={self.AI}, AO={self.AO}, RTD={self.RTD}, AIR={self.AIR}, WT={self.WT}, protocol={self.protocol!r}, PS={self.PS!r}, U={self.U}, I={self.I}, P={self.P}, type={self.type!r}, equipments_id={self.equipment_id})"
