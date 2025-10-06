@@ -1,7 +1,7 @@
 from fastapi import APIRouter, Depends
 
-from src.equipment_block.types.dao import TypesDAO
-from src.equipment_block.types.schemas import STypeAdd, STypeFullResponse, STypeUpdate
+from src.equipment_block.types.dao import TypesDAO, TypeGroupsDAO, TypePropertyDAO, PropertysDAO
+from src.equipment_block.types.schemas import STypeAdd, STypeFullResponse, STypeUpdate, STypeGroupBasicResponse, STypeGroupFullResponse, STypeGroupAdd, STypeGroupUpdate, STypePropertyResponse, STypePropertyAdd, SPropertyBasicResponse, SPropertyAdd, SPropertyUpdate
 
 
 router = APIRouter(prefix='/type', tags=['Работа с типами оборудования'])
@@ -38,3 +38,91 @@ async def update_type(data: STypeUpdate) -> dict:
         return {"message": "Описание типа успешно обновлено!", "data": data}
     else:
         return {"message": "Ошибка при обновлении описания типа!"}
+    
+
+@router.get("/group/list/", summary="Получить все группы типов оборудования")
+async def get_all_groups() -> list[STypeGroupBasicResponse]:
+    groups = await TypeGroupsDAO.find_basic_type_groups()
+    return groups
+
+@router.get("/group/list_full/", summary="Получить все группы c типами оборудования")
+async def get_full_groups() -> list[STypeGroupFullResponse]:
+    groups = await TypeGroupsDAO.find_full_type_groups()
+    return groups
+
+@router.post("/group/add/")
+async def add_group(group: STypeGroupAdd) -> dict:
+    check = await TypeGroupsDAO.add(**group.model_dump())
+    if check:
+        return  {"message": F'Группа "{check.name}" успешно добавлена'}
+    else:
+        return {"message": "Ошибка при добавлении группы!"}
+    
+@router.put("/group/update/")
+async def update_group(data: STypeGroupUpdate) -> dict:
+    update_values = data.model_dump(
+        exclude={'id'}, 
+        exclude_none=True
+    )
+    
+    if not update_values:
+        return {"message": "Нет данных для обновления!"}
+    
+    check = await TypeGroupsDAO.update(
+        filter_by={'id': data.id},
+        **update_values
+    )
+
+    if check:
+        return {"message": "Описание группы успешно обновлено!", "data": data}
+    else:
+        return {"message": "Ошибка при обновлении описания группы!"}
+    
+
+@router.get("/type_property/list/", summary="Получить все связки тип - свойство")
+async def get_all_type_propertys() -> list[STypePropertyResponse]:
+    groups = await TypePropertyDAO.find_all()
+    return groups
+
+@router.post("/type_property/add/")
+async def add_type_propertys(type_property: STypePropertyAdd) -> dict:
+    check = await TypePropertyDAO.add(**type_property.model_dump())
+    if check:
+        return {"message": F'Связка тип - свойство успешно добавлена'}
+    else:
+        return {"message": "Ошибка при добавлении!"}
+    
+
+@router.get("/property/list/", summary="Получить все свойства без связанных таблиц")
+async def get_all_basic_propertys() -> list[SPropertyBasicResponse]:
+    propertys = await PropertysDAO.find_basic_propertys()
+    return propertys
+
+@router.post("/property/add/")
+async def add_property(property: SPropertyAdd) -> dict:
+    check = await PropertysDAO.add(**property.model_dump())
+    if check:
+        return  {"message": f'Свойство "{check.name}" успешно добавлено'}
+    else:
+        return {"message": "Ошибка при добавлении свойства!"}
+
+
+@router.put("/property/update/")
+async def update_property(data: SPropertyUpdate) -> dict:
+    update_values = data.model_dump(
+        exclude={'id'}, 
+        exclude_none=True
+    )
+    
+    if not update_values:
+        return {"message": "Нет данных для обновления!"}
+    
+    check = await PropertysDAO.update(
+        filter_by={'id': data.id},
+        **update_values
+    )
+
+    if check:
+        return {"message": "Описание свойства успешно обновлено!", "data": data}
+    else:
+        return {"message": "Ошибка при обновлении описания свойства!"}

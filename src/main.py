@@ -19,9 +19,8 @@ from src.equipment_block.equipments.router import router as router_equipments
 from src.equipment_block.companys.router import router as router_companys
 from src.equipment_block.units.router import router as router_units
 from src.equipment_block.types.router import router as router_types
-from src.equipment_block.type_groups.router import router as router_type_groups
-from src.equipment_block.propertys.router import router as router_propertys
-from src.equipment_block.type_propertys.router import router as router_type_propertys
+
+
 
 app = FastAPI()
 
@@ -52,9 +51,8 @@ app.include_router(router_equipments)
 app.include_router(router_companys)
 app.include_router(router_units)
 app.include_router(router_types)
-app.include_router(router_type_groups)
-app.include_router(router_propertys)
-app.include_router(router_type_propertys)
+
+
 
 if __name__ == "__main__":
     uvicorn.run("src.main:app", host="0.0.0.0", port=8000)

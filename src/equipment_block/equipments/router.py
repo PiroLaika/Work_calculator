@@ -1,7 +1,7 @@
 from fastapi import APIRouter, Depends
 
 from src.equipment_block.equipments.dao import EquipmentsDAO, CharacteristicsDAO
-from src.equipment_block.equipments.schemas import SEquipmentAdd, SEquipmentBasicResponse, SCharacteristicAdd, SEquipmenUpdate
+from src.equipment_block.equipments.schemas import SEquipmentAdd, SEquipmentBasicResponse, SCharacteristicAdd, SEquipmenUpdate, SEquipmentWithCharacteristicAdd
 
 
 router = APIRouter(prefix='/equipment', tags=['Работа с оборудованием'])
@@ -29,6 +29,18 @@ async def add_equipment(equipment: SEquipmentAdd) -> dict:
     else:
         return {"message": "Ошибка при добавлении оборудования!"}
 
+@router.post("/add_with_characteristic/")
+async def add_equipment(equipment_with_characteristic: SEquipmentWithCharacteristicAdd) -> dict:
+    equipment = SEquipmentAdd.model_validate(equipment_with_characteristic, from_attributes=True).model_dump()    
+    characteristic = None
+    if equipment_with_characteristic.characteristic:
+        characteristic = equipment_with_characteristic.characteristic.model_dump()
+        
+    check = await EquipmentsDAO.add_equipments_with_characteristic(equipment, characteristic)
+    if check:
+        return  {"message": f'Оборудование успешно добавлено'}
+    else:
+        return {"message": "Ошибка при добавлении оборудования!"}
 
 @router.put("/update/")
 async def update_equipment(data: SEquipmenUpdate) -> dict:

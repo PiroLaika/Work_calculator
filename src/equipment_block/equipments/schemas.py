@@ -8,27 +8,19 @@ from src.equipment_block.types.schemas import STypeBasicResponse
 class SEquipmentBase(BaseModel):
     art: str = Field(..., description="Артикул оборудования")
     name: str = Field(..., description="Название оборудования")
-    
+    company_id: int = Field(..., description="ID компаниипроизводителя")
+    unit_id: int = Field(..., description="ID едениц измерения")
+    type_id: int = Field(..., description="ID типа")       
 
 class SEquipmentBasicResponse(SEquipmentBase):
     id: int = Field(..., description="ID расчета")
-    company_id: int = Field(..., description="ID компаниипроизводителя")
-    unit_id: int = Field(..., description="ID едениц измерения")
-    type_id: int = Field(..., description="ID типа")    
+ 
     popularity: int = Field(..., description="Количество использований")
 
 class SEquipmentAdd(SEquipmentBase):
-    company_id: int = Field(..., description="ID компаниипроизводителя")
-    unit_id: int = Field(..., description="ID едениц измерения")
-    type_id: int = Field(..., description="ID типа")
+    pass
 
-class SEquipmenUpdate(BaseModel):
-    id: int = Field(..., description="ID расчета")
-    art: str | None = Field(None, description="Артикул оборудования")
-    name: str | None = Field(None, description="Название оборудования")
-    company_id: int | None = Field(None, description="ID компаниипроизводителя")
-    unit_id: int | None = Field(None, description="ID едениц измерения")
-    type_id: int | None = Field(None, description="ID типа")
+
         
 
 
@@ -48,16 +40,21 @@ class SCharacteristicBase(BaseModel):
     P: int | None = Field(None, description="DI оборудования")
     type: str | None = Field(None, description="Звезда, треугольник")
 
-    equipment_id: int = Field(..., description="ID оборудования")
+    
 
 class SCharacteristicResponse(SCharacteristicBase):
     id: int = Field(..., description="ID характеристик")
-    
+    equipment_id: int = Field(..., description="ID оборудования")
+
 class SCharacteristicAdd(SCharacteristicBase):
-    pass
+    equipment_id: int = Field(..., description="ID оборудования")
+
+class SCharacteristicUpdate(SCharacteristicBase):
+    equipment_id: int = Field(..., description="ID оборудования")
 
 class SEquipmentCharacteristicOnlyResponse(SEquipmentBasicResponse):
     characteristic: SCharacteristicBase | None = Field(description="Характеристики оборудования")
+    equipment_id: int = Field(..., description="ID оборудования")
 
 class SEquipmentFullResponse(SEquipmentBasicResponse):
     company: SCompanyBasicResponse = Field(..., description="Производитель оборудования")
@@ -65,4 +62,14 @@ class SEquipmentFullResponse(SEquipmentBasicResponse):
     type: STypeBasicResponse = Field(..., description="Тип оборудования")  # type: ignore
     characteristic: SCharacteristicResponse | None = Field(None, description="Характеристики оборудования")
 
-    
+class SEquipmenUpdate(BaseModel):
+    id: int = Field(..., description="ID расчета")
+    art: str | None = Field(None, description="Артикул оборудования")
+    name: str | None = Field(None, description="Название оборудования")
+    company_id: int | None = Field(None, description="ID компаниипроизводителя")
+    unit_id: int | None = Field(None, description="ID едениц измерения")
+    type_id: int | None = Field(None, description="ID типа")
+    characteristic: SCharacteristicUpdate | None = Field(None, description="Характеристики оборудования")
+
+class SEquipmentWithCharacteristicAdd(SEquipmentBase):
+    characteristic: SCharacteristicBase | None = Field(description="Характеристики оборудования")

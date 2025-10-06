@@ -10,10 +10,51 @@
 
         .equipment-grid {
             display: grid;
-            grid-template-columns: 100px 1fr 40px 40px 40px 40px 40px 40px 40px 100px 60px 40px 40px 50px 40px 100px 100px 120px 160px;
+            grid-template-columns:
+                /* Артикул */
+                minmax(80px, auto)
+                /* Название */
+                1fr
+                /* DI */
+                minmax(40px, auto)
+                /* DO */
+                minmax(40px, auto)
+                /* AI */
+                minmax(40px, auto)
+                /* AO */
+                minmax(40px, auto)
+                /* RTD */
+                minmax(40px, auto)
+                /* AIR */
+                minmax(40px, auto)
+                /* WT */
+                minmax(40px, auto)
+                /* Протокол */
+                minmax(80px, auto)
+                /* AC/DC */
+                minmax(60px, auto)
+                /* U */
+                minmax(40px, auto)
+                /* I */
+                minmax(40px, auto)
+                /* P */
+                minmax(50px, auto)
+                /* ∆/Y */
+                minmax(40px, auto)
+                /* Компания */
+                minmax(100px, auto)
+                /* Ед. изм. */
+                minmax(80px, auto)
+                /* Тип */
+                minmax(120px, auto)
+                /* Действия */
+                minmax(250px, auto);
+
             gap: 1px;
             background-color: #ddd;
             border: 1px solid #ddd;
+            width: fit-content;
+            min-width: 100%;
         }
 
         .grid-header {
@@ -22,6 +63,11 @@
             font-weight: bold;
             text-align: left;
             border-bottom: 2px solid #ddd;
+            display: flex;
+            align-items: center;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
         }
 
         .grid-row {
@@ -31,10 +77,102 @@
         .grid-cell {
             background-color: white;
             padding: 4px 4px;
-            border-bottom: px solid #eee;
+            border-bottom: 1px solid #eee;
             display: flex;
             align-items: center;
             min-height: 30px;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .cell-text {
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            width: 100%;
+        }
+
+        .cell-input {
+            border: 1px solid #2196F3;
+            padding: 2px 4px;
+            box-sizing: border-box;
+            font-size: 12px;
+            background: white;
+        }
+
+        /* Числовые поля - компактные без стрелок */
+        .cell-input[type="number"] {
+            width: 35px;
+            text-align: center;
+            -moz-appearance: textfield;
+            -webkit-appearance: textfield;
+            appearance: textfield;
+        }
+
+        .cell-select {
+            width: 100%;
+            border: 1px solid #2196F3;
+            padding: 2px 4px;
+            box-sizing: border-box;
+            font-size: 12px;
+            background: white;
+            min-width: 0;
+        }
+
+        .company-select,
+        .unit-select {
+            width: 100%;
+            border: 1px solid #2196F3;
+            padding: 2px 4px;
+            box-sizing: border-box;
+            font-size: 12px;
+            background: white;
+            min-width: 0;
+        }
+
+        /* Убираем стрелки в WebKit браузерах */
+        .cell-input[type="number"]::-webkit-outer-spin-button,
+        .cell-input[type="number"]::-webkit-inner-spin-button {
+            -webkit-appearance: none;
+            margin: 0;
+        }
+
+        /* Текстовые поля */
+        .cell-input[type="text"] {
+            width: 80px;
+        }
+
+        /* Специальные настройки для полей */
+        [data-field="name"] .cell-input {
+            width: 200px;
+        }
+
+        [data-field="art"] .cell-input {
+            width: 90px;
+        }
+
+        [data-field="protocol"] .cell-input {
+            width: 90px;
+        }
+
+
+        [data-field="PS"] .cell-select {
+            width: 55px;
+        }
+
+        [data-field="type"] .cell-select {
+            width: 45px;
+        }
+
+        [data-field="company_id"] .cell-select {
+            width: 80px;
+            min-width: 80px;
+        }
+
+        [data-field="unit_id"] .cell-select {
+            width: 65px;
+            min-width: 65px;
         }
 
         .grid-row:hover .grid-cell {
@@ -77,4 +215,59 @@
         .btn-delete {
             background-color: #f44336;
             color: white;
+        }
+
+        .editable {
+            cursor: pointer;
+            position: relative;
+        }
+
+        .editable:hover {
+            background-color: #f0f0f0;
+        }
+
+        .cell-input {
+            width: 100%;
+            border: 1px solid #2196F3;
+            padding: 2px;
+            box-sizing: border-box;
+            font-size: 12px;
+        }
+
+        .btn-save {
+            background-color: #4CAF50;
+            color: white;
+        }
+
+        .btn-cancel {
+            background-color: #ff9800;
+            color: white;
+        }
+
+        .add-new-row .grid-cell {
+            background-color: #f8fff8;
+            border: 1px dashed #ccc;
+        }
+
+        .new-equipment-input,
+        .new-equipment-select {
+            width: 100%;
+            padding: 4px;
+            border: 1px solid #ddd;
+            border-radius: 3px;
+            font-size: 12px;
+            box-sizing: border-box;
+        }
+
+        .new-equipment-input:focus,
+        .new-equipment-select:focus {
+            border-color: #2196F3;
+            outline: none;
+        }
+
+        .btn-select-type {
+            background-color: #ff9800;
+            color: white;
+            font-size: 11px;
+            padding: 4px 8px;
         }

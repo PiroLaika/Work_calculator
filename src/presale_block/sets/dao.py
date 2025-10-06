@@ -31,8 +31,7 @@ class SetDAO(BaseDAO):
                     EquipmentsDAO.model.name,
                     EquipmentsDAO.model.company_id,
                     EquipmentsDAO.model.unit_id,
-                    EquipmentsDAO.model.type_id,
-                    EquipmentsDAO.model.characteristic_id,
+                    EquipmentsDAO.model.type_id,                    
                     EquipmentsDAO.model.popularity
                 )
                 .joinedload(EquipmentsDAO.model.company)
@@ -46,8 +45,7 @@ class SetDAO(BaseDAO):
                     EquipmentsDAO.model.name,
                     EquipmentsDAO.model.company_id,
                     EquipmentsDAO.model.unit_id,
-                    EquipmentsDAO.model.type_id,
-                    EquipmentsDAO.model.characteristic_id,
+                    EquipmentsDAO.model.type_id,                    
                     EquipmentsDAO.model.popularity
                 )
                 .joinedload(EquipmentsDAO.model.unit)
@@ -61,8 +59,7 @@ class SetDAO(BaseDAO):
                     EquipmentsDAO.model.name,
                     EquipmentsDAO.model.company_id,
                     EquipmentsDAO.model.unit_id,
-                    EquipmentsDAO.model.type_id,
-                    EquipmentsDAO.model.characteristic_id,
+                    EquipmentsDAO.model.type_id,                    
                     EquipmentsDAO.model.popularity
                 )
                 .joinedload(EquipmentsDAO.model.characteristic)
@@ -76,8 +73,7 @@ class SetDAO(BaseDAO):
                     EquipmentsDAO.model.name,
                     EquipmentsDAO.model.company_id,
                     EquipmentsDAO.model.unit_id,
-                    EquipmentsDAO.model.type_id,
-                    EquipmentsDAO.model.characteristic_id,
+                    EquipmentsDAO.model.type_id,                    
                     EquipmentsDAO.model.popularity
                 )
                 .joinedload(EquipmentsDAO.model.type)

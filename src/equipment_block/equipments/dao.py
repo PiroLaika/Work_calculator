@@ -1,5 +1,6 @@
 from sqlalchemy import select
 from sqlalchemy.orm import load_only, selectinload, joinedload
+from sqlalchemy.exc import SQLAlchemyError
 
 from src.dao.base import BaseDAO
 from src.database import async_session_maker
@@ -57,6 +58,30 @@ class EquipmentsDAO(BaseDAO):
                 for row in result_dao
             ]
             return result_s
+
+    @classmethod
+    async def add_equipments_with_characteristic(cls, equipment, characteristic):
+        async with async_session_maker() as session:            
+            async with session.begin():                
+                try:
+                    new_equipment = cls.model(**equipment)
+                    session.add(new_equipment)
+                    await session.flush()  # Получаем ID без коммита
+
+                    if characteristic:
+                        characteristic_data = characteristic.copy()
+                        characteristic_data['equipment_id'] = new_equipment.id
+                        new_characteristic = CharacteristicsDAO.model(**characteristic_data)
+                        session.add(new_characteristic)
+                    
+
+                    await session.commit()
+                    return [new_equipment, new_characteristic]
+                
+                except SQLAlchemyError as e:
+                    await session.rollback()
+                    raise e
+
 
 
 class CharacteristicsDAO(BaseDAO):
