@@ -271,3 +271,100 @@
             font-size: 11px;
             padding: 4px 8px;
         }
+
+
+
+        /* Стили для дерева типов */
+        .type-tree {
+            max-height: 400px;
+            overflow-y: auto;
+        }
+
+        .type-group {
+            margin-bottom: 10px;
+            border: 1px solid #e0e0e0;
+            border-radius: 6px;
+            background: #fafafa;
+        }
+
+        .type-group-header {
+            padding: 12px 15px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            cursor: pointer;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-radius: 6px 6px 0 0;
+            font-weight: 600;
+        }
+
+        .type-group-header:hover {
+            background: linear-gradient(135deg, #5a6fd8 0%, #6a4190 100%);
+        }
+
+        .type-group-content {
+            padding: 10px;
+            background: white;
+            border-radius: 0 0 6px 6px;
+        }
+
+        .type-item {
+            padding: 10px 12px;
+            margin: 5px 0;
+            cursor: pointer;
+            border-radius: 4px;
+            border: 1px solid transparent;
+            transition: all 0.2s ease;
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+        }
+
+        .type-item:hover {
+            background-color: #f0f8ff;
+            border-color: #2196F3;
+        }
+
+        .type-item.selected {
+            background-color: #e3f2fd;
+            border-color: #2196F3;
+            box-shadow: 0 2px 4px rgba(33, 150, 243, 0.2);
+        }
+
+        .type-name {
+            font-weight: 500;
+            color: #333;
+        }
+
+        .type-description {
+            font-size: 12px;
+            color: #666;
+            margin-top: 2px;
+        }
+
+        .type-group-count {
+            background: rgba(255, 255, 255, 0.2);
+            padding: 2px 8px;
+            border-radius: 12px;
+            font-size: 12px;
+        }
+
+        .no-types {
+            padding: 15px;
+            text-align: center;
+            color: #999;
+            font-style: italic;
+        }
+
+        .selected-type-info {
+            background: #e8f5e8;
+            padding: 10px 15px;
+            border-radius: 4px;
+            margin-bottom: 15px;
+            border-left: 4px solid #4CAF50;
+        }
+
+        .selected-type-info strong {
+            color: #2e7d32;
+        }

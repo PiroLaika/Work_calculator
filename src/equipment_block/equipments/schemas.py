@@ -71,5 +71,8 @@ class SEquipmenUpdate(BaseModel):
     type_id: int | None = Field(None, description="ID типа")
     characteristic: SCharacteristicUpdate | None = Field(None, description="Характеристики оборудования")
 
-class SEquipmentWithCharacteristicAdd(SEquipmentBase):
+class SEquipmentWithCharacteristicAdd(SEquipmentAdd):
+    characteristic: SCharacteristicBase | None = Field(description="Характеристики оборудования")
+
+class SEquipmentWithCharacteristicUpdate(SCharacteristicUpdate):
     characteristic: SCharacteristicBase | None = Field(description="Характеристики оборудования")

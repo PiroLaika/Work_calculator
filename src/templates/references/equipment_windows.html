@@ -6,52 +6,13 @@
             <span class="close" onclick="closeTypeModal()">&times;</span>
         </div>
         <div class="modal-body">
-            <!-- Кнопка добавления нового типа -->
-            <div style="margin-bottom: 15px; text-align: right;">
-                <button class="btn btn-primary" onclick="openAddTypeModal()" style="font-size: 12px;">
-                    + Добавить новый тип
-                </button>
-            </div>
-            
-            <div id="typeGroupsContainer">
-                <!-- Группы типов будут загружены здесь -->
+            <div id="typeTreeContainer">
+                <!-- Дерево типов будет загружено здесь -->
             </div>
         </div>
         <div class="modal-footer">
             <button class="btn btn-secondary" onclick="closeTypeModal()">Отмена</button>
             <button class="btn btn-primary" onclick="confirmTypeSelection()">Выбрать</button>
-        </div>
-    </div>
-</div>
-
-<!-- Модальное окно для добавления нового типа -->
-<div id="addTypeModal" class="modal">
-    <div class="modal-content">
-        <div class="modal-header">
-            <h2 class="modal-title">Добавить новый тип</h2>
-            <span class="close" onclick="closeAddTypeModal()">&times;</span>
-        </div>
-        <div class="modal-body">
-            <div class="form-group">
-                <label for="newTypeGroupSelect">Группа оборудования:</label>
-                <select id="newTypeGroupSelect" class="form-select">
-                    <option value="">Выберите группу</option>
-                </select>
-            </div>
-            
-            <div class="form-group">
-                <label for="newTypeName">Название типа:</label>
-                <input type="text" id="newTypeName" class="form-input" placeholder="Введите название типа" required>
-            </div>
-            
-            <div class="form-group">
-                <label for="newTypeDescription">Описание типа:</label>
-                <textarea id="newTypeDescription" class="form-textarea" placeholder="Введите описание типа"></textarea>
-            </div>
-        </div>
-        <div class="modal-footer">
-            <button class="btn btn-secondary" onclick="closeAddTypeModal()">Отмена</button>
-            <button class="btn btn-primary" onclick="addNewType()">Добавить тип</button>
         </div>
     </div>
 </div>

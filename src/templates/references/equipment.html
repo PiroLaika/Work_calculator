@@ -45,28 +45,28 @@
             <div class="grid-header">Ед. изм.</div>
             <div class="grid-header">Тип</div>
             <div class="grid-header">Действия</div>
-            
+
             <!-- Строка для добавления нового оборудования -->
             <div class="grid-row add-new-row">
                 <div class="grid-cell" data-field="art">
                     <input type="text" class="cell-input" id="newArt" placeholder="Артикул">
                 </div>
-                <div class="grid-cell"data-field="name">
+                <div class="grid-cell" data-field="name">
                     <input type="text" class="cell-input" id="newName" placeholder="Название">
                 </div>
-                <div class="grid-cell"data-field="DI">
+                <div class="grid-cell" data-field="DI">
                     <input type="number" class="cell-input" id="newDI" placeholder="DI">
                 </div>
                 <div class="grid-cell" data-field="DO">
                     <input type="number" class="cell-input" id="newDO" placeholder="DO">
                 </div>
-                <div class="grid-cell"data-field="AI">
+                <div class="grid-cell" data-field="AI">
                     <input type="number" class="cell-input" id="newAI" placeholder="AI">
                 </div>
-                <div class="grid-cell"data-field="AO">
+                <div class="grid-cell" data-field="AO">
                     <input type="number" class="cell-input" id="newAO" placeholder="AO">
                 </div>
-                <div class="grid-cell"data-field="RTD">
+                <div class="grid-cell" data-field="RTD">
                     <input type="number" class="cell-input" id="newRTD" placeholder="RTD">
                 </div>
                 <div class="grid-cell" data-field="AIR">
@@ -91,7 +91,7 @@
                 <div class="grid-cell" data-field="I">
                     <input type="number" class="cell-input" id="newI" placeholder="I">
                 </div>
-                <div class="grid-cell"data-field="P">
+                <div class="grid-cell" data-field="P">
                     <input type="number" class="cell-input" id="newP" placeholder="P">
                 </div>
                 <div class="grid-cell" data-field="type">
@@ -111,8 +111,8 @@
                         <option value=""></option>
                     </select>
                 </div>
-                <div class="grid-cell">
-                    <button class="btn btn-select-type" onclick="openTypeSelectionForNew()">Выбрать тип</button>
+                <div class="grid-cell" data-field="type_id">
+                    <button class="btn btn-select-type" onclick="openTypeSelection('new')">Выбрать тип</button>
                     <span id="selectedTypeName" style="display: none; margin-left: 5px;"></span>
                 </div>
                 <div class="grid-cell actions-cell">

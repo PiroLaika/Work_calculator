@@ -1,7 +1,7 @@
 from fastapi import APIRouter, Depends
 
 from src.equipment_block.equipments.dao import EquipmentsDAO, CharacteristicsDAO
-from src.equipment_block.equipments.schemas import SEquipmentAdd, SEquipmentBasicResponse, SCharacteristicAdd, SEquipmenUpdate, SEquipmentWithCharacteristicAdd
+from src.equipment_block.equipments.schemas import SEquipmentAdd, SEquipmentBasicResponse, SCharacteristicAdd, SEquipmenUpdate, SEquipmentWithCharacteristicAdd, SEquipmentWithCharacteristicUpdate
 
 
 router = APIRouter(prefix='/equipment', tags=['Работа с оборудованием'])
@@ -30,7 +30,7 @@ async def add_equipment(equipment: SEquipmentAdd) -> dict:
         return {"message": "Ошибка при добавлении оборудования!"}
 
 @router.post("/add_with_characteristic/")
-async def add_equipment(equipment_with_characteristic: SEquipmentWithCharacteristicAdd) -> dict:
+async def add_equipment_with_characteristic(equipment_with_characteristic: SEquipmentWithCharacteristicAdd) -> dict:
     equipment = SEquipmentAdd.model_validate(equipment_with_characteristic, from_attributes=True).model_dump()    
     characteristic = None
     if equipment_with_characteristic.characteristic:
@@ -62,7 +62,26 @@ async def update_equipment(data: SEquipmenUpdate) -> dict:
     else:
         return {"message": "Ошибка при обновлении описания оборудования!"}
 
+@router.put("/update_with_characteristic/")
+async def update_equipment_with_characteristic(data: SEquipmentWithCharacteristicUpdate) -> dict:
+    update_values = data.model_dump(
+        exclude={'id', 'characteristic'}, 
+        exclude_none=True
+    )
+    
+    if not update_values:
+        return {"message": "Нет данных для обновления!"}
+    
+    check = await EquipmentsDAO.update_equipments_with_characteristic(
+        filter_by={'id': data.id}, characteristic=data.characteristic,
+        **update_values
+    )
 
+    if check:
+        return {"message": "Описание оборудования успешно обновлено!", "data": data}
+    else:
+        return {"message": "Ошибка при обновлении описания оборудования!"}
+    
 #@router.delete("/delete/{major_id}")
 #async def delete_major(major_id: int) -> dict:
 #    check = await MajorsDAO.delete(id=major_id)
