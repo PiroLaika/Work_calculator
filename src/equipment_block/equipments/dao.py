@@ -1,7 +1,7 @@
 from sqlalchemy import select
 from sqlalchemy.orm import load_only, selectinload, joinedload
 from sqlalchemy.exc import SQLAlchemyError
-from sqlalchemy import update as sqlalchemy_update
+from sqlalchemy import update as sqlalchemy_update, delete as sqlalchemy_delete
 
 from src.dao.base import BaseDAO
 from src.database import async_session_maker
@@ -65,6 +65,7 @@ class EquipmentsDAO(BaseDAO):
         async with async_session_maker() as session:            
             async with session.begin():                
                 try:
+                    print('/n/n/n', equipment)
                     new_equipment = cls.model(**equipment)
                     session.add(new_equipment)
                     await session.flush()  # Получаем ID без коммита
@@ -78,7 +79,12 @@ class EquipmentsDAO(BaseDAO):
                     
 
                     await session.commit()
-                    return [new_equipment, new_characteristic]
+                    
+                    result = {
+                    **new_equipment.__dict__,
+                    'characteristic': new_characteristic
+                }
+                    return result
                 
                 except SQLAlchemyError as e:
                     await session.rollback()
@@ -89,7 +95,7 @@ class EquipmentsDAO(BaseDAO):
         async with async_session_maker() as session:
             async with session.begin():
 
-                query_get_characteristic = select(CharacteristicsDAO.model).filter_by(equipment_id=filter_by['id'])
+                query_get_characteristic = select(CharacteristicsDAO.model).filter_by({'equipment_id': filter_by['id']})
                 result_get_characteristic = await session.execute(query_get_characteristic)
                 result_characteristic_data = result_get_characteristic.scalar_one_or_none()
 
@@ -99,21 +105,34 @@ class EquipmentsDAO(BaseDAO):
                     .values(**values)
                     .execution_options(synchronize_session="fetch")
                 )
-                result = await session.execute(query_equipment)
+                result_equipment = await session.execute(query_equipment)
 
+                new_characteristic = []
                 if not result_characteristic_data and characteristic:
-                    characteristic_data = characteristic.copy()
-                    characteristic_data['equipment_id'] = filter_by['id']
-                    new_characteristic = CharacteristicsDAO.model(**characteristic_data)
+                    new_characteristic_data = characteristic.copy()
+                    new_characteristic_data['equipment_id'] = filter_by['id']
+                    new_characteristic = CharacteristicsDAO.model(**new_characteristic_data)
                     session.add(new_characteristic)
-
+                elif result_characteristic_data and not characteristic:
+                    query_delete_characteristic = sqlalchemy_delete(CharacteristicsDAO.model).filter_by({'equipment_id': filter_by['id']})
+                    new_characteristic = await session.execute(query_delete_characteristic)
+                elif result_characteristic_data and characteristic:
+                    new_characteristic_data = characteristic.copy()
+                    new_characteristic_data['equipment_id'] = filter_by['id']
+                    query_update_characteristic = (
+                    sqlalchemy_update(CharacteristicsDAO.model)
+                    .where(*[getattr(CharacteristicsDAO.model, k) == v for k, v in {'equipment_id': filter_by['id']}])
+                    .values(**new_characteristic_data)
+                    .execution_options(synchronize_session="fetch")
+                )
+                    new_characteristic = await session.execute(query_update_characteristic)
 
                 try:
                     await session.commit()
                 except SQLAlchemyError as e:
                     await session.rollback()
                     raise e
-                return result.rowcount
+                return [result_equipment.rowcount, new_characteristic]
 
 
 class CharacteristicsDAO(BaseDAO):

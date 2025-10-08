@@ -26,7 +26,7 @@ document.addEventListener('DOMContentLoaded', function () {
         }
     });
 
-    loadEquipmentData();
+    
     Promise.all([loadReferenceData(), loadEquipmentData()]);
 });
 
@@ -61,8 +61,8 @@ function displayEquipmentData(equipments) {
     grid.style.display = 'grid';
 
     // Очищаем предыдущие данные (кроме заголовков)
-    //const existingRows = grid.querySelectorAll('.grid-row');
-    //existingRows.forEach(row => row.remove());
+const existingDataRows = grid.querySelectorAll('.grid-row:not(.add-new-row)');
+    existingDataRows.forEach(row => row.remove());
 
     // Добавляем данные
     equipments.forEach((equipment, index) => {
@@ -457,11 +457,7 @@ function populateUnitSelect(selectElement, selectedUnitId) {
 
 let selectedTypeForNew = null;
 
-// Функция для открытия выбора типа для нового оборудования
-function openTypeSelectionForNew() {
-    selectedTypeForNew = null;
-    openTypeSelection('new');
-}
+
 
 // Функция для добавления нового оборудования
 async function addNewEquipment() {
@@ -523,7 +519,7 @@ async function addNewEquipment() {
 
         const result = await response.json();
         
-        alert('Оборудование успешно добавлено!');
+        
         clearNewEquipmentForm();
         
         // Обновляем таблицу
@@ -611,25 +607,6 @@ function updateNewEquipmentType(type) {
     });
 }
 
-// Обновите функцию openTypeSelection для поддержки нового оборудования
-async function openTypeSelection(equipmentId) {
-    currentEquipmentId = equipmentId;
-    selectedType = null;
-
-    try {
-        const response = await fetch('/type/group/list_full/');
-        if (!response.ok) {
-            throw new Error('Ошибка загрузки типов оборудования');
-        }
-
-        typeGroupsData = await response.json();
-        //displayTypeGroups();
-        document.getElementById('typeSelectionModal').style.display = 'block';
-
-    } catch (error) {
-        alert(`Ошибка при загрузке типов: ${error.message}`);
-    }
-}
 
 // Заполняем выпадающие списки компаний и единиц измерения при загрузке
 async function loadReferenceData() {
