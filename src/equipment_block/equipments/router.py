@@ -21,7 +21,7 @@ async def get_all_basic_equipments() -> list[SEquipmentBasicResponse]:
 
 
 @router.get("/list_full/", summary="Получить все оборудование")
-async def get_all_basic_equipments():  # -> list[SEquipmentBasicResponse]:
+async def get_all_full_equipments():  # -> list[SEquipmentBasicResponse]:
     equipments = await EquipmentsDAO.find_full_data()
     return equipments
 

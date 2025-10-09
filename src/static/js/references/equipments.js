@@ -326,9 +326,9 @@ async function saveEquipment(equipmentId) {
     } else {
         payload.characteristic = null;
     }
-
+    console.log('Отправляемые данные:', JSON.stringify(payload, null, 2));
     try {
-        const response = await fetch('/equipment/update/', {
+        const response = await fetch('/equipment/update_with_characteristic/', {
             method: 'PUT',
             headers: {
                 'Content-Type': 'application/json',
