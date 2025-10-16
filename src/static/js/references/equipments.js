@@ -48,6 +48,7 @@ async function loadEquipmentData() {
     }
 }
 
+
 function displayEquipmentData(equipments) {
     const grid = document.getElementById('equipmentGrid');
     const loadingMessage = document.getElementById('loadingMessage');
@@ -271,7 +272,8 @@ async function saveEquipment(equipmentId) {
 
     // Собираем данные для отправки в формате SEquipmentWithCharacteristicAdd
     const payload = {
-        // Основные поля оборудования
+        // Основные поля оборудования 
+        id: null,       
         art: null,
         name: null,
         company_id: null,
@@ -280,13 +282,14 @@ async function saveEquipment(equipmentId) {
         characteristic: null
     };
 
-    // Заполняем основные поля оборудования
+    // Заполняем основные поля оборудования    
     const artCell = row.querySelector('[data-field="art"]');
     const nameCell = row.querySelector('[data-field="name"]');
     const companyCell = row.querySelector('[data-field="company_id"]');
     const unitCell = row.querySelector('[data-field="unit_id"]');
     const typeCell = row.querySelector('[data-field="type_id"]');
     
+    payload.id = equipmentId;
     payload.art = artCell.querySelector('.cell-input')?.value || null;
     payload.name = nameCell.querySelector('.cell-input')?.value || null;
     payload.company_id = companyCell.querySelector('.cell-select')?.value ? parseInt(companyCell.querySelector('.cell-select').value) : null;
@@ -369,8 +372,6 @@ async function saveEquipment(equipmentId) {
         // Обновляем локальные данные
         await loadEquipmentData();
         
-        alert('Данные успешно обновлены!');
-
     } catch (error) {
         alert(`Ошибка при сохранении: ${error.message}`);
         cancelEdit(equipmentId);

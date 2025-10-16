@@ -95,7 +95,7 @@ class EquipmentsDAO(BaseDAO):
         async with async_session_maker() as session:
             async with session.begin():
 
-                query_get_characteristic = select(CharacteristicsDAO.model).filter_by({'equipment_id': filter_by['id']})
+                query_get_characteristic = select(CharacteristicsDAO.model).filter_by(equipment_id = filter_by['id'])
                 result_get_characteristic = await session.execute(query_get_characteristic)
                 result_characteristic_data = result_get_characteristic.scalar_one_or_none()
 
@@ -114,7 +114,7 @@ class EquipmentsDAO(BaseDAO):
                     new_characteristic = CharacteristicsDAO.model(**new_characteristic_data)
                     session.add(new_characteristic)
                 elif result_characteristic_data and not characteristic:
-                    query_delete_characteristic = sqlalchemy_delete(CharacteristicsDAO.model).filter_by({'equipment_id': filter_by['id']})
+                    query_delete_characteristic = sqlalchemy_delete(CharacteristicsDAO.model).filter_by(equipment_id = filter_by['id'])
                     new_characteristic = await session.execute(query_delete_characteristic)
                 elif result_characteristic_data and characteristic:
                     new_characteristic_data = characteristic.copy()

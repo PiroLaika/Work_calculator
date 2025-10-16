@@ -20,7 +20,8 @@ class SEquipmentBasicResponse(SEquipmentBase):
 class SEquipmentAdd(SEquipmentBase):
     pass
 
-
+class SEquipmentUpdate(SEquipmentBase):
+    id: int = Field(..., description="ID расчета")
         
 
 
@@ -74,5 +75,5 @@ class SEquipmenUpdate(BaseModel):
 class SEquipmentWithCharacteristicAdd(SEquipmentAdd):
     characteristic: SCharacteristicBase | None = Field(description="Характеристики оборудования")
 
-class SEquipmentWithCharacteristicUpdate(SCharacteristicUpdate):
-    characteristic: SCharacteristicBase | None = Field(description="Характеристики оборудования")
+class SEquipmentWithCharacteristicUpdate(SEquipmentUpdate):
+    characteristic: SCharacteristicUpdate | None = Field(description="Характеристики оборудования")
