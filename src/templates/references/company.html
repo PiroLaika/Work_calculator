@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="ru">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Детали расчета</title>
+    <link rel="stylesheet" href="/static/style/company.css">
+    <link rel="stylesheet" href="/static/style/presales.css">
+    <link rel="stylesheet" href="/static/style/menu.css">
+
+    <link rel="icon" href="/static/image/favicon-32x32.png" type="image/png" sizes="32x32">
+</head>
+
+<body>
+    {% include "common/menu.html" %} <!-- Вставляем menu -->
+    {% include "references/references_menu.html" %} <!-- Вставляем menu -->
+
+
+    <div class="companies-container">
+        <div class="page-header">
+            <h1 class="page-title">Управление компаниями</h1>
+            <button class="btn btn-primary" onclick="openCompanyModal()">+ Добавить компанию</button>
+        </div>
+
+        <div id="loadingMessage" class="loading">Загрузка данных...</div>
+        <div id="errorMessage" class="error" style="display: none;"></div>
+
+        <div class="companies-grid" id="companiesGrid" style="display: none;">
+            <div class="grid-header">Сокращенное название</div>
+            <div class="grid-header">Полное название</div>
+            <div class="grid-header">Описание</div>
+            <div class="grid-header">Действия</div>
+
+            <!-- Данные компаний будут загружены здесь -->
+        </div>
+    </div>
+
+    <!-- Модальное окно для добавления/редактирования компании -->
+    <div id="companyModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2 class="modal-title" id="companyModalTitle">Добавить компанию</h2>
+                <span class="close" onclick="closeCompanyModal()">&times;</span>
+            </div>
+            <div class="modal-body">
+                <div class="form-group">
+                    <label for="companyShortName">Сокращенное название *</label>
+                    <input type="text" id="companyShortName" class="form-input"
+                        placeholder="Введите сокращенное название" required>
+                </div>
+
+                <div class="form-group">
+                    <label for="companyFullName">Полное название *</label>
+                    <input type="text" id="companyFullName" class="form-input" placeholder="Введите полное название"
+                        required>
+                </div>
+
+                <div class="form-group">
+                    <label for="companyDescription">Описание</label>
+                    <textarea id="companyDescription" class="form-textarea"
+                        placeholder="Введите описание компании"></textarea>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-secondary" onclick="closeCompanyModal()">Отмена</button>
+                <button class="btn btn-primary" onclick="saveCompany()">Сохранить</button>
+            </div>
+        </div>
+    </div>
+
+    <script src="/static/js/references/company.js"></script>
+</body>
+
+</html>

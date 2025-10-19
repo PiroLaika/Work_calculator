@@ -109,20 +109,18 @@ class EquipmentsDAO(BaseDAO):
 
                 new_characteristic = []
                 if not result_characteristic_data and characteristic:
-                    new_characteristic_data = characteristic.copy()
-                    new_characteristic_data['equipment_id'] = filter_by['id']
-                    new_characteristic = CharacteristicsDAO.model(**new_characteristic_data)
+                    new_characteristic_data = characteristic.copy()                    
+                    new_characteristic = CharacteristicsDAO.model(**new_characteristic_data.model_dump())
                     session.add(new_characteristic)
                 elif result_characteristic_data and not characteristic:
                     query_delete_characteristic = sqlalchemy_delete(CharacteristicsDAO.model).filter_by(equipment_id = filter_by['id'])
                     new_characteristic = await session.execute(query_delete_characteristic)
                 elif result_characteristic_data and characteristic:
-                    new_characteristic_data = characteristic.copy()
-                    new_characteristic_data['equipment_id'] = filter_by['id']
+                    new_characteristic_data = characteristic.copy()                    
                     query_update_characteristic = (
                     sqlalchemy_update(CharacteristicsDAO.model)
-                    .where(*[getattr(CharacteristicsDAO.model, k) == v for k, v in {'equipment_id': filter_by['id']}])
-                    .values(**new_characteristic_data)
+                    .filter_by(equipment_id = filter_by['id'])
+                    .values(**new_characteristic_data.model_dump())
                     .execution_options(synchronize_session="fetch")
                 )
                     new_characteristic = await session.execute(query_update_characteristic)

@@ -39,8 +39,16 @@ async def get_purchases_html(request: Request):
     return templates.TemplateResponse(name='purchases.html', context={'request': request})
 
 @router.get('/references/equipment')
-async def get_references_html(request: Request):
+async def get_references_equipment_html(request: Request):
     return templates.TemplateResponse(name='references/equipment.html', context={'request': request})
+
+@router.get('/references/company')
+async def get_references_company_html(request: Request):
+    return templates.TemplateResponse(name='references/company.html', context={'request': request})
+
+@router.get('/references/unit')
+async def get_references_unit_html(request: Request):
+    return templates.TemplateResponse(name='references/unit.html', context={'request': request})
 
 @router.get('/patterns/presets')
 async def get_templates_html(request: Request):

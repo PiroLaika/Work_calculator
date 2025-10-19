@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="ru">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Детали расчета</title>
+    <link rel="stylesheet" href="/static/style/unit.css">
+    <link rel="stylesheet" href="/static/style/presales.css">
+    <link rel="stylesheet" href="/static/style/menu.css">
+
+    <link rel="icon" href="/static/image/favicon-32x32.png" type="image/png" sizes="32x32">
+</head>
+
+<body>
+    {% include "common/menu.html" %} <!-- Вставляем menu -->
+    {% include "references/references_menu.html" %} <!-- Вставляем menu -->
+
+
+       <div class="units-container">
+        <div class="page-header">
+            <h1 class="page-title">Управление единицами измерения</h1>
+            <button class="btn btn-primary" onclick="openUnitModal()">+ Добавить единицу измерения</button>
+        </div>
+
+        <div id="loadingMessage" class="loading">Загрузка данных...</div>
+        <div id="errorMessage" class="error" style="display: none;"></div>
+
+        <div class="units-grid" id="unitsGrid" style="display: none;">
+            <div class="grid-header">Сокращенное название</div>
+            <div class="grid-header">Полное название</div>
+            <div class="grid-header">Действия</div>
+            
+            <!-- Данные единиц измерения будут загружены здесь -->
+        </div>
+    </div>
+
+    <!-- Модальное окно для добавления/редактирования единицы измерения -->
+    <div id="unitModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2 class="modal-title" id="unitModalTitle">Добавить единицу измерения</h2>
+                <span class="close" onclick="closeUnitModal()">&times;</span>
+            </div>
+            <div class="modal-body">
+                <div class="form-group">
+                    <label for="unitShortName">Сокращенное название *</label>
+                    <input type="text" id="unitShortName" class="form-input" placeholder="Например: шт, м, кг" required>
+                </div>
+                
+                <div class="form-group">
+                    <label for="unitFullName">Полное название *</label>
+                    <input type="text" id="unitFullName" class="form-input" placeholder="Например: Штука, Метр, Килограмм" required>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-secondary" onclick="closeUnitModal()">Отмена</button>
+                <button class="btn btn-primary" onclick="saveUnit()">Сохранить</button>
+            </div>
+        </div>
+    </div>
+    <script src="/static/js/references/unit.js"></script>
+</body>
+
+</html>

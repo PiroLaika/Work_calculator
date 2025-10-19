@@ -325,11 +325,12 @@ async function saveEquipment(equipmentId) {
 
     // Добавляем характеристики только если есть данные
     if (hasCharacteristicData) {
-        payload.characteristic = characteristicData;
+        characteristicData.equipment_id = equipmentId;
+        payload.characteristic = characteristicData;        
     } else {
         payload.characteristic = null;
     }
-    console.log('Отправляемые данные:', JSON.stringify(payload, null, 2));
+
     try {
         const response = await fetch('/equipment/update_with_characteristic/', {
             method: 'PUT',
@@ -505,7 +506,7 @@ async function addNewEquipment() {
     };
 
   try {
-        console.log('Отправляемые данные:', JSON.stringify(payload, null, 2));
+       
         const response = await fetch('/equipment/add_with_characteristic/', {
             method: 'POST',
             headers: {
