@@ -113,18 +113,20 @@ class SetEquipmentDAO(BaseDAO):
 
                 result = await session.execute(query)
                 result_dao = result.scalar_one_or_none()
-
+                
                 result_equipment = SEquipmentCharacteristicOnlyResponse.model_validate(
                     result_dao, from_attributes=True
                 )
-
-                if result_equipment.characteristic:
+                print('\n\n\n', result_equipment.characteristic, '\n\n\n', value)
+                print('\n\n\n', result_equipment.characteristic is not None)
+                if result_equipment.characteristic is not None:                                             
                     new_instance = cls.model(
                         **result_equipment.characteristic.model_dump(),
                         **value.model_dump()
                     )
-                else:
+                else:                    
                     new_instance = cls.model(**value.model_dump())
+                    print()
 
                 popularity = {"popularity": result_equipment.popularity + 1}
 

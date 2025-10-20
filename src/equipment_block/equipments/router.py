@@ -104,11 +104,3 @@ async def update_equipment_with_characteristic(
 #    else:
 #        return {"message": "Ошибка при удалении факультета!"}
 
-
-@router.post("/characteristics/add/")
-async def add_characteristics(characteristics: SCharacteristicAdd) -> dict:
-    check = await CharacteristicsDAO.add(**characteristics.model_dump())
-    if check:
-        return {"message": "Характеристики успешно добавлены"}
-    else:
-        return {"message": "Ошибка при добавлении характеристик!"}

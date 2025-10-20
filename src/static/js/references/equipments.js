@@ -26,7 +26,7 @@ document.addEventListener('DOMContentLoaded', function () {
         }
     });
 
-    
+
     Promise.all([loadReferenceData(), loadEquipmentData()]);
 });
 
@@ -62,7 +62,7 @@ function displayEquipmentData(equipments) {
     grid.style.display = 'grid';
 
     // Очищаем предыдущие данные (кроме заголовков)
-const existingDataRows = grid.querySelectorAll('.grid-row:not(.add-new-row)');
+    const existingDataRows = grid.querySelectorAll('.grid-row:not(.add-new-row)');    
     existingDataRows.forEach(row => row.remove());
 
     // Добавляем данные
@@ -190,7 +190,7 @@ async function startEdit(equipmentId, specificField = null) {
 
     // Показываем кнопки Сохранить/Отмена, скрываем Редакт.
     row.querySelector('.btn-save').style.display = 'block';
-    row.querySelector('.btn-cancel').style.display = 'block'; // БЫЛО: 'none', ДОЛЖНО БЫТЬ: 'block'
+    row.querySelector('.btn-cancel').style.display = 'block';
     row.querySelector('.btn-edit').style.display = 'none';
 
     // Загружаем справочные данные если еще не загружены
@@ -264,7 +264,7 @@ function cancelEdit(equipmentId) {
 async function saveEquipment(equipmentId) {
     const row = document.querySelector(`.grid-row [data-id="${equipmentId}"]`).closest('.grid-row');
     const equipment = equipmentData.find(e => e.id == equipmentId);
-    
+
     if (!equipment) {
         alert('Оборудование не найдено');
         return;
@@ -273,7 +273,7 @@ async function saveEquipment(equipmentId) {
     // Собираем данные для отправки в формате SEquipmentWithCharacteristicAdd
     const payload = {
         // Основные поля оборудования 
-        id: null,       
+        id: null,
         art: null,
         name: null,
         company_id: null,
@@ -288,7 +288,7 @@ async function saveEquipment(equipmentId) {
     const companyCell = row.querySelector('[data-field="company_id"]');
     const unitCell = row.querySelector('[data-field="unit_id"]');
     const typeCell = row.querySelector('[data-field="type_id"]');
-    
+
     payload.id = equipmentId;
     payload.art = artCell.querySelector('.cell-input')?.value || null;
     payload.name = nameCell.querySelector('.cell-input')?.value || null;
@@ -307,13 +307,13 @@ async function saveEquipment(equipmentId) {
             let value;
             const input = cell.querySelector('.cell-input');
             const select = cell.querySelector('.cell-select');
-            
+
             if (input) {
                 value = input.value;
             } else if (select) {
                 value = select.value;
             }
-            
+
             if (value !== null && value !== '' && value !== undefined) {
                 characteristicData[field] = isNaN(value) ? value : Number(value);
                 hasCharacteristicData = true;
@@ -326,7 +326,7 @@ async function saveEquipment(equipmentId) {
     // Добавляем характеристики только если есть данные
     if (hasCharacteristicData) {
         characteristicData.equipment_id = equipmentId;
-        payload.characteristic = characteristicData;        
+        payload.characteristic = characteristicData;
     } else {
         payload.characteristic = null;
     }
@@ -345,13 +345,13 @@ async function saveEquipment(equipmentId) {
         }
 
         const result = await response.json();
-        
+
         // Обновляем отображаемые значения в таблице
         row.querySelectorAll('.editable').forEach(cell => {
             const text = cell.querySelector('.cell-text');
             const input = cell.querySelector('.cell-input');
             const select = cell.querySelector('.cell-select');
-            
+
             if (input) {
                 text.textContent = input.value || '';
             } else if (select) {
@@ -359,7 +359,7 @@ async function saveEquipment(equipmentId) {
                 text.textContent = selectedOption.textContent || '';
                 select.dataset.originalValue = select.value;
             }
-            
+
             text.style.display = 'block';
             if (input) input.style.display = 'none';
             if (select) select.style.display = 'none';
@@ -372,7 +372,7 @@ async function saveEquipment(equipmentId) {
 
         // Обновляем локальные данные
         await loadEquipmentData();
-        
+
     } catch (error) {
         alert(`Ошибка при сохранении: ${error.message}`);
         cancelEdit(equipmentId);
@@ -502,11 +502,11 @@ async function addNewEquipment() {
 
     const payload = {
         ...equipmentData,
-        characteristic: hasCharacteristicData ? characteristicData : null 
+        characteristic: hasCharacteristicData ? characteristicData : null
     };
 
-  try {
-       
+    try {
+
         const response = await fetch('/equipment/add_with_characteristic/', {
             method: 'POST',
             headers: {
@@ -520,10 +520,10 @@ async function addNewEquipment() {
         }
 
         const result = await response.json();
-        
-        
+
+
         clearNewEquipmentForm();
-        
+
         // Обновляем таблицу
         await loadEquipmentData();
 

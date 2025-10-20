@@ -936,7 +936,7 @@ document.addEventListener('DOMContentLoaded', function () {
                 <label><input type="checkbox" class="set-equipment-checkbox"></label>
             </div>
             <div class="cell num">${counter || ''}</div>
-            <div class="cell"></div>
+            <div class="cell">${set_equipment.description || ''}</div>
             <div class="cell">${set_equipment.DI || ''}</div>
             <div class="cell">${set_equipment.DO || ''}</div>
             <div class="cell">${set_equipment.AI || ''}</div>

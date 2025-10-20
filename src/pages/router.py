@@ -50,6 +50,10 @@ async def get_references_company_html(request: Request):
 async def get_references_unit_html(request: Request):
     return templates.TemplateResponse(name='references/unit.html', context={'request': request})
 
+@router.get('/references/type')
+async def get_references_type_html(request: Request):
+    return templates.TemplateResponse(name='references/type.html', context={'request': request})
+
 @router.get('/patterns/presets')
 async def get_templates_html(request: Request):
     return templates.TemplateResponse(name='patterns/presets.html', context={'request': request})

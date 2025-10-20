@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="ru">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Детали расчета</title>
+    <link rel="stylesheet" href="/static/style/type.css">
+    <link rel="stylesheet" href="/static/style/presales.css">
+    <link rel="stylesheet" href="/static/style/menu.css">
+
+    <link rel="icon" href="/static/image/favicon-32x32.png" type="image/png" sizes="32x32">
+</head>
+
+<body>
+    {% include "common/menu.html" %} <!-- Вставляем menu -->
+    {% include "references/references_menu.html" %} <!-- Вставляем menu -->
+
+
+    <div class="types-container">
+        <div class="page-header">
+            <h1 class="page-title">Управление типами оборудования</h1>
+            <div class="header-actions">
+                <button class="btn btn-primary" onclick="openGroupModal()">+ Группа</button>
+                <button class="btn btn-success" onclick="openTypeModal()">+ Тип</button>
+            </div>
+        </div>
+
+        <div id="loadingMessage" class="loading">Загрузка данных...</div>
+        <div id="errorMessage" class="error" style="display: none;"></div>
+
+        <div class="types-grid" id="typesContent" style="display: none;">
+            <div class="groups-section">
+                <div class="section-header">
+                    <h3 class="section-title">Группы типов</h3>
+                </div>
+                <div class="section-content">
+                    <ul class="groups-list" id="groupsList">
+                        <!-- Список групп будет загружен здесь -->
+                    </ul>
+                </div>
+            </div>
+
+            <div class="types-section">
+                <div class="section-header">
+                    <h3 class="section-title">Типы оборудования</h3>
+                    <span id="selectedGroupInfo"></span>
+                </div>
+                <div class="section-content">
+                    <ul class="types-list" id="typesList">
+                        <!-- Список типов будет загружен здесь -->
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Модальное окно для добавления/редактирования группы -->
+    <div id="groupModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2 class="modal-title" id="groupModalTitle">Добавить группу</h2>
+                <span class="close" onclick="closeGroupModal()">&times;</span>
+            </div>
+            <div class="modal-body">
+                <div class="form-group">
+                    <label for="groupName">Название группы *</label>
+                    <input type="text" id="groupName" class="form-input" placeholder="Введите название группы" required>
+                </div>
+
+                <div class="form-group">
+                    <label for="groupDescription">Описание группы</label>
+                    <textarea id="groupDescription" class="form-textarea"
+                        placeholder="Введите описание группы"></textarea>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-secondary" onclick="closeGroupModal()">Отмена</button>
+                <button class="btn btn-primary" onclick="saveGroup()">Сохранить</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Модальное окно для добавления/редактирования типа -->
+    <div id="typeModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2 class="modal-title" id="typeModalTitle">Добавить тип</h2>
+                <span class="close" onclick="closeTypeModal()">&times;</span>
+            </div>
+            <div class="modal-body">
+                <div class="form-group">
+                    <label for="typeGroupSelect">Группа *</label>
+                    <select id="typeGroupSelect" class="form-select" required>
+                        <option value="">Выберите группу</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label for="typeName">Название типа *</label>
+                    <input type="text" id="typeName" class="form-input" placeholder="Введите название типа" required>
+                </div>
+
+                <div class="form-group">
+                    <label for="typeDescription">Описание типа</label>
+                    <textarea id="typeDescription" class="form-textarea" placeholder="Введите описание типа"></textarea>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-secondary" onclick="closeTypeModal()">Отмена</button>
+                <button class="btn btn-primary" onclick="saveType()">Сохранить</button>
+            </div>
+        </div>
+    </div>
+
+    <script src="/static/js/references/type.js"></script>
+</body>
+
+</html>

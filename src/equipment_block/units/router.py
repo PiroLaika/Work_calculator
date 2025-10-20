@@ -38,3 +38,11 @@ async def update_unit(data: SUnitUpdate) -> dict:
         return {"message": "Описание ед. измерения успешно обновлено!", "data": data}
     else:
         return {"message": "Ошибка при обновлении описания ед. измерения!"}
+    
+@router.delete("/delete/{unit_id}")
+async def delete_major(unit_id: int) -> dict:
+    check = await UnitsDAO.delete(id=unit_id)
+    if check:
+        return {"message": f"{unit_id} удален!"}
+    else:
+        return {"message": "Ошибка при удалении!"}

@@ -196,19 +196,18 @@ async function deleteUnit(unitId) {
     }
     
     try {
-        const response = await fetch('/unit/delete/', {
+        const response = await fetch(`/unit/delete/${unitId}/`, {
             method: 'DELETE',
             headers: {
                 'Content-Type': 'application/json',
-            },
-            body: JSON.stringify({ id: unitId })
+            }            
         });
         
         if (!response.ok) {
             throw new Error(`Ошибка удаления: ${response.status}`);
         }
         
-
+        alert('Единица измерения успешно удалена!');
         await loadUnits();
         
     } catch (error) {

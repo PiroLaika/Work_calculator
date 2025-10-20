@@ -48,14 +48,14 @@ class SCharacteristicResponse(SCharacteristicBase):
     equipment_id: int = Field(..., description="ID оборудования")
 
 class SCharacteristicAdd(SCharacteristicBase):
-    equipment_id: int = Field(..., description="ID оборудования")
+    pass
 
 class SCharacteristicUpdate(SCharacteristicBase):
     equipment_id: int = Field(..., description="ID оборудования")
 
 class SEquipmentCharacteristicOnlyResponse(SEquipmentBasicResponse):
-    characteristic: SCharacteristicBase | None = Field(description="Характеристики оборудования")
-    equipment_id: int = Field(..., description="ID оборудования")
+    characteristic: SCharacteristicAdd | None = Field(description="Характеристики оборудования")
+    
 
 class SEquipmentFullResponse(SEquipmentBasicResponse):
     company: SCompanyBasicResponse = Field(..., description="Производитель оборудования")

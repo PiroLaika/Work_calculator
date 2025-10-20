@@ -31,6 +31,7 @@ class SetEquipment(Base):
     id: Mapped[int_pk]
     set_id: Mapped[int] = mapped_column(ForeignKey("sets.id"))    
     quantity: Mapped[int]= mapped_column(nullable=False, default=1)
+    description: Mapped[str_null_true]    
 
     DI: Mapped[int_null_true]
     DO: Mapped[int_null_true]
