@@ -14,13 +14,12 @@ from src.presale_block.presales.models import PreSale
 from src.presale_block.cases.models import Case
 from src.presale_block.areas.models import Area
 from src.presale_block.sets.models import Set, SetEquipment
-from src.presale_block.presets.models import Preset
-from src.presale_block.preset_equipments.models import PresetEquipment
-from src.presale_block.set_patterns.models import SetPattern
-from src.presale_block.pattern_types.models import PatternType
+from src.presale_block.presets.models import Preset, PresetEquipment
+from src.presale_block.set_patterns.models import SetPattern, SetPatternType
 
 
-from src.equipment_block.types.models import Type, TypeGroup, Property, TypeProperty
+
+from src.equipment_block.types.models import Type, TypeGroup, Property, TypeProperty, EquipmentProperty
 from src.equipment_block.equipments.models import Equipment, Characteristic
 from src.equipment_block.companys.models import Company
 from src.equipment_block.units.models import Unit

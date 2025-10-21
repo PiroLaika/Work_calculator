@@ -60,3 +60,18 @@ class TypeProperty(Base):
 
     def __repr__(self):
         return f"{self.__class__.__name__}(id={self.id}, type_id={self.type_id}, property_id={self.property_id})"
+
+
+class EquipmentProperty(Base):
+    __table_args__ = {'extend_existing': True}
+
+    id: Mapped[int_pk]
+    value: Mapped[str]
+
+    equipmetn_id: Mapped[int] = mapped_column(ForeignKey("equipments.id"))
+
+    property_id: Mapped[int] = mapped_column(ForeignKey("typepropertys.id"))
+    property: Mapped["TypeProperty"] = relationship("TypeProperty", lazy="raise")
+
+
+

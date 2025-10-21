@@ -3,7 +3,7 @@ from sqlalchemy.orm import load_only, selectinload
 
 from src.dao.base import BaseDAO
 from src.database import async_session_maker
-from src.presale_block.presets.models import Preset
+from src.presale_block.presets.models import Preset, PresetEquipment
 from src.presale_block.presets.schemas import (
     SPreSetBasicResponse,
 )
@@ -25,3 +25,7 @@ class PreSetsDAO(BaseDAO):
                 for row in result_dao
             ]
             return result_s
+
+
+class PresetEquipmentDAO(BaseDAO):
+    model = PresetEquipment

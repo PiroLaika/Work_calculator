@@ -26,8 +26,10 @@ class Equipment(Base):
    
     characteristic: Mapped['Characteristic'] = relationship("Characteristic", lazy="raise") # type: ignore
 
+    propertys: Mapped['EquipmentProperty'] = relationship('EquipmentProperty', lazy="raise") # type: ignore
+
     def __repr__(self):
-        return f"{self.__class__.__name__}(id={self.id}, art={self.art!r}, name={self.name!r}, company_id={self.company_id}, unit_id={self.unit_id}, type_id={self.type_id}, characteristic_id={self.characteristic_id})"
+        return f"{self.__class__.__name__}(id={self.id}, art={self.art!r}, name={self.name!r}, company_id={self.company_id}, unit_id={self.unit_id}, type_id={self.type_id})"
 
 
 class Characteristic(Base):
