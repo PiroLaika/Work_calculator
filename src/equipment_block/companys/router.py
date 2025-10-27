@@ -46,10 +46,10 @@ async def update_company(data: SCompanyUpdate) -> dict:
         return {"message": "Ошибка при обновлении описания компании!"}
 
 
-#@router.delete("/delete/{major_id}")
-#async def delete_major(major_id: int) -> dict:
-#    check = await MajorsDAO.delete(id=major_id)
-#    if check:
-#        return {"message": f"Факультет с ID {major_id} удален!"}
-#    else:
-#        return {"message": "Ошибка при удалении факультета!"}
+@router.delete("/delete/{company_id}")
+async def delete_company(company_id: int) -> dict:
+    check = await CompanysDAO.delete(id=company_id)
+    if check:
+        return {"message": f"Компания с ID {company_id} удалена!"}
+    else:
+        return {"message": "Ошибка при удалении!"}

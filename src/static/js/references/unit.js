@@ -207,7 +207,7 @@ async function deleteUnit(unitId) {
             throw new Error(`Ошибка удаления: ${response.status}`);
         }
         
-        alert('Единица измерения успешно удалена!');
+
         await loadUnits();
         
     } catch (error) {

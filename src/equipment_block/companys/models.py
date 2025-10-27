@@ -14,7 +14,7 @@ class Company(Base):
     full_name: Mapped[str_uniq]
     description: Mapped[str_null_true]
 
-    equipments: Mapped[list['Equipment']] = relationship("Equipment", lazy="raise", back_populates="company") # type: ignore
+    equipments: Mapped[list['Equipment']] = relationship("Equipment", lazy="raise", back_populates="company", cascade="all, delete-orphan") # type: ignore
 
         
     def __repr__(self):

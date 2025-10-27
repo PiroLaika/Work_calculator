@@ -96,11 +96,11 @@ async def update_equipment_with_characteristic(
         return {"message": "Ошибка при обновлении описания оборудования!"}
 
 
-# @router.delete("/delete/{major_id}")
-# async def delete_major(major_id: int) -> dict:
-#    check = await MajorsDAO.delete(id=major_id)
-#    if check:
-#        return {"message": f"Факультет с ID {major_id} удален!"}
-#    else:
-#        return {"message": "Ошибка при удалении факультета!"}
+@router.delete("/delete/{equipment_id}")
+async def delete_equipment(equipment_id: int) -> dict:
+    check = await EquipmentsDAO.delete(id=equipment_id)
+    if check:
+       return {"message": f"Оборудование с ID {equipment_id} удалено!"}
+    else:
+        return {"message": "Ошибка при удалении!"}
 

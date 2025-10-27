@@ -245,10 +245,9 @@ async function deleteGroup(groupId) {
     }
 
     try {
-        const response = await fetch('/type/group/delete/', {
+        const response = await fetch(`/type/group/delete/${groupId}/`, {
             method: 'DELETE',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ id: groupId })
+            headers: { 'Content-Type': 'application/json' }
         });
 
         if (!response.ok) {
@@ -369,10 +368,9 @@ async function deleteType(typeId) {
     }
 
     try {
-        const response = await fetch('/type/delete/', {
+        const response = await fetch(`/type/delete/${typeId}/`, {
             method: 'DELETE',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ id: typeId })
+            headers: { 'Content-Type': 'application/json' }
         });
 
         if (!response.ok) {

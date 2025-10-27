@@ -12,10 +12,10 @@ class Type(Base):
     name: Mapped[str_uniq]
     description: Mapped[str_null_true]
 
-    group_id: Mapped[int] = mapped_column(ForeignKey("typegroups.id"), nullable=False)
+    group_id: Mapped[int] = mapped_column(ForeignKey("typegroups.id", ondelete="CASCADE"), nullable=False)
     group: Mapped["TypeGroup"] = relationship("TypeGroup", lazy="raise", back_populates="types")  # type: ignore
 
-    type_propertys: Mapped[list["TypeProperty"]] = relationship("TypeProperty", lazy="raise", back_populates="type")  # type: ignore
+    type_propertys: Mapped[list["TypeProperty"]] = relationship("TypeProperty", lazy="raise", back_populates="type", cascade="all, delete-orphan")  # type: ignore
 
     def __repr__(self):
         return f"{self.__class__.__name__}(id={self.id}, name={self.name!r}, description={self.description!r})"
@@ -27,7 +27,7 @@ class TypeGroup(Base):
     name: Mapped[str_uniq]
     description: Mapped[str_null_true]
 
-    types: Mapped[list['Type']] = relationship("Type", lazy="raise", back_populates="group") # type: ignore
+    types: Mapped[list['Type']] = relationship("Type", lazy="raise", back_populates="group", cascade="all, delete-orphan") # type: ignore
 
 
     def __repr__(self):
@@ -41,7 +41,7 @@ class Property(Base):
     name: Mapped[str_uniq]
     description: Mapped[str_null_true]
     
-    type_propertys: Mapped[list["TypeProperty"]] = relationship("TypeProperty", lazy="raise", back_populates="property")  # type: ignore
+    type_propertys: Mapped[list["TypeProperty"]] = relationship("TypeProperty", lazy="raise", back_populates="property", cascade="all, delete-orphan")  # type: ignore
 
     def __repr__(self):
         return f"{self.__class__.__name__}(id={self.id}, name={self.name!r}, description={self.description!r})"
@@ -52,10 +52,10 @@ class TypeProperty(Base):
 
     id: Mapped[int_pk]
 
-    type_id: Mapped[int] = mapped_column(ForeignKey("types.id"))
+    type_id: Mapped[int] = mapped_column(ForeignKey("types.id", ondelete="CASCADE"))
     type: Mapped["Type"] = relationship("Type", lazy="raise", back_populates="type_propertys")  # type: ignore
 
-    property_id: Mapped[int] = mapped_column(ForeignKey("propertys.id"))
+    property_id: Mapped[int] = mapped_column(ForeignKey("propertys.id", ondelete="CASCADE"))
     property: Mapped["Property"] = relationship("Property", lazy="raise", back_populates="type_propertys")  # type: ignore
 
     def __repr__(self):
@@ -68,9 +68,9 @@ class EquipmentProperty(Base):
     id: Mapped[int_pk]
     value: Mapped[str]
 
-    equipmetn_id: Mapped[int] = mapped_column(ForeignKey("equipments.id"))
+    equipmetn_id: Mapped[int] = mapped_column(ForeignKey("equipments.id", ondelete="CASCADE"))
 
-    property_id: Mapped[int] = mapped_column(ForeignKey("typepropertys.id"))
+    property_id: Mapped[int] = mapped_column(ForeignKey("typepropertys.id", ondelete="CASCADE"))
     property: Mapped["TypeProperty"] = relationship("TypeProperty", lazy="raise")
 
 

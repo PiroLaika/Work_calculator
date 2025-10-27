@@ -399,11 +399,31 @@ function escapeHtml(unsafe) {
         .replace(/'/g, "&#039;");
 }
 
-// Заглушки для функций удаления
-function deleteEquipment(id) {
-    if (confirm(`Вы уверены, что хотите удалить оборудование ID: ${id}?`)) {
-        alert(`Удаление оборудования ID: ${id}`);
-        // Реализация удаления
+// Функция для удаления оборудования
+async function deleteEquipment(equipmentId) {
+    const equipment = equipmentData.find(e => e.id === equipmentId);
+    if (!equipment) return;
+    
+    if (!confirm(`Вы уверены, что хотите удалить оборудование "${equipment.name}" (артикул: ${equipment.art})?`)) {
+        return;
+    }
+    
+    try {
+        const response = await fetch(`/equipment/delete/${equipmentId}/`, {
+            method: 'DELETE',
+            headers: {
+                'Content-Type': 'application/json',
+            }
+        });
+        
+        if (!response.ok) {
+            throw new Error(`Ошибка удаления: ${response.status}`);
+        }
+        
+        await loadEquipmentData();
+        
+    } catch (error) {
+        alert(`Ошибка при удалении оборудования: ${error.message}`);
     }
 }
 

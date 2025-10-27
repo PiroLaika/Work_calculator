@@ -14,7 +14,7 @@ class SetPattern(Base):
     name: Mapped[str]
     description: Mapped[str_null_true]
 
-    set_pattern_types: Mapped[list["PatternType"]] = relationship("PatternType", lazy="raise")  # type: ignore
+    set_pattern_types: Mapped[list["SetPatternType"]] = relationship("SetPatternType", lazy="raise")  # type: ignore
 
     def __repr__(self):
         return f"{self.__class__.__name__}(id={self.id}, name={self.name!r}, description={self.description!r})"

@@ -202,12 +202,9 @@ async function deleteCompany(companyId) {
     }
 
     try {
-        const response = await fetch('/company/delete/', {
+        const response = await fetch(`/company/delete/${companyId}/`, {
             method: 'DELETE',
-            headers: {
-                'Content-Type': 'application/json',
-            },
-            body: JSON.stringify({ id: companyId })
+            headers: {'Content-Type': 'application/json'}
         });
 
         if (!response.ok) {

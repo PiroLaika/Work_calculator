@@ -39,6 +39,13 @@ async def update_type(data: STypeUpdate) -> dict:
     else:
         return {"message": "Ошибка при обновлении описания типа!"}
     
+@router.delete("/delete/{type_id}")
+async def delete_type(type_id: int) -> dict:
+    check = await TypesDAO.delete(id=type_id)
+    if check:
+       return {"message": f"Типа с ID {type_id} удален!"}
+    else:
+        return {"message": "Ошибка при удалении!"}
 
 @router.get("/group/list/", summary="Получить все группы типов оборудования")
 async def get_all_groups() -> list[STypeGroupBasicResponse]:
@@ -78,6 +85,14 @@ async def update_group(data: STypeGroupUpdate) -> dict:
     else:
         return {"message": "Ошибка при обновлении описания группы!"}
     
+@router.delete("/group/delete/{group_id}")
+async def delete_group(group_id: int) -> dict:
+    check = await TypeGroupsDAO.delete(id=group_id)
+    if check:
+       return {"message": f"Группа типов с ID {group_id} удалена!"}
+    else:
+        return {"message": "Ошибка при удалении!"}
+
 
 @router.get("/type_property/list/", summary="Получить все связки тип - свойство")
 async def get_all_type_propertys() -> list[STypePropertyResponse]:
@@ -92,7 +107,14 @@ async def add_type_propertys(type_property: STypePropertyAdd) -> dict:
     else:
         return {"message": "Ошибка при добавлении!"}
     
-
+@router.delete("/type_property/delete/{type_property_id}")
+async def delete_type_property(type_property_id: int) -> dict:
+    check = await TypePropertyDAO.delete(id=type_property_id)
+    if check:
+       return {"message": f"Свойство типа с ID {type_property_id} удалено!"}
+    else:
+        return {"message": "Ошибка при удалении!"}
+    
 @router.get("/property/list/", summary="Получить все свойства без связанных таблиц")
 async def get_all_basic_propertys() -> list[SPropertyBasicResponse]:
     propertys = await PropertysDAO.find_basic_propertys()
@@ -126,3 +148,11 @@ async def update_property(data: SPropertyUpdate) -> dict:
         return {"message": "Описание свойства успешно обновлено!", "data": data}
     else:
         return {"message": "Ошибка при обновлении описания свойства!"}
+    
+@router.delete("/property/delete/{property_id}")
+async def delete_property(property_id: int) -> dict:
+    check = await PropertysDAO.delete(id=property_id)
+    if check:
+       return {"message": f"Свойство с ID {property_id} удалено!"}
+    else:
+        return {"message": "Ошибка при удалении!"}

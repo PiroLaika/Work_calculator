@@ -15,18 +15,18 @@ class Equipment(Base):
 
     popularity: Mapped[int] = mapped_column(default=0, nullable=False)
 
-    company_id: Mapped[int] = mapped_column(ForeignKey("companys.id"), nullable=False)
+    company_id: Mapped[int] = mapped_column(ForeignKey("companys.id", ondelete="CASCADE"), nullable=False)
     company: Mapped['Company'] = relationship("Company", lazy="raise", back_populates="equipments") # type: ignore
     
-    unit_id: Mapped[int] = mapped_column(ForeignKey("units.id"), nullable=False)
+    unit_id: Mapped[int] = mapped_column(ForeignKey("units.id", ondelete="CASCADE"), nullable=False)
     unit: Mapped['Unit'] = relationship("Unit", lazy="raise") # type: ignore
 
-    type_id: Mapped[int] = mapped_column(ForeignKey("types.id"), nullable=False)
+    type_id: Mapped[int] = mapped_column(ForeignKey("types.id", ondelete="CASCADE"), nullable=False)
     type: Mapped['Type'] = relationship("Type", lazy="raise") # type: ignore
    
-    characteristic: Mapped['Characteristic'] = relationship("Characteristic", lazy="raise") # type: ignore
+    characteristic: Mapped['Characteristic'] = relationship("Characteristic", lazy="raise", cascade="all, delete-orphan") # type: ignore
 
-    propertys: Mapped['EquipmentProperty'] = relationship('EquipmentProperty', lazy="raise") # type: ignore
+    propertys: Mapped['EquipmentProperty'] = relationship('EquipmentProperty', lazy="raise", cascade="all, delete-orphan") # type: ignore
 
     def __repr__(self):
         return f"{self.__class__.__name__}(id={self.id}, art={self.art!r}, name={self.name!r}, company_id={self.company_id}, unit_id={self.unit_id}, type_id={self.type_id})"
@@ -52,7 +52,7 @@ class Characteristic(Base):
     P: Mapped[int_null_true]
     type: Mapped[str_null_true]
 
-    equipment_id: Mapped[int] = mapped_column(ForeignKey("equipments.id"), nullable=False, unique=True)
+    equipment_id: Mapped[int] = mapped_column(ForeignKey("equipments.id", ondelete='CASCADE'), nullable=False, unique=True)
 
     def __repr__(self):
         return f"{self.__class__.__name__}(id={self.id}, DI={self.DI}, DO={self.DO}, AI={self.AI}, AO={self.AO}, RTD={self.RTD}, AIR={self.AIR}, WT={self.WT}, protocol={self.protocol!r}, PS={self.PS!r}, U={self.U}, I={self.I}, P={self.P}, type={self.type!r}, equipments_id={self.equipment_id})"
