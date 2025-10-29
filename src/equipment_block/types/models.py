@@ -17,6 +17,8 @@ class Type(Base):
 
     type_propertys: Mapped[list["TypeProperty"]] = relationship("TypeProperty", lazy="raise", back_populates="type", cascade="all, delete-orphan")  # type: ignore
 
+    equipments: Mapped[list["Equipment"]] = relationship("Equipment", lazy="raise", back_populates="type", cascade="all, delete-orphan")  # type: ignore
+
     def __repr__(self):
         return f"{self.__class__.__name__}(id={self.id}, name={self.name!r}, description={self.description!r})"
 

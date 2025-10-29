@@ -54,8 +54,11 @@ class SSetEquipmentBase(BaseModel):
     P: int | None = Field(None, description="DI оборудования")
     type: str | None = Field(None, description="Звезда, треугольник")
 
-class SSetEquipmentAdd(SSetEquipmentBase):
-    pass
+class SSetEquipmentAdd(BaseModel):
+    set_id: int = Field(..., description="ID сборки")
+    equipment_id: int = Field(..., description="ID оборудования")
+    quantity: int = Field(1, description="Количество оборудования")
+    description: str | None = Field(None, description="Описание строки оборудования")
 
 
 class SSetEquipmentBasicReturn(SSetEquipmentBase):

@@ -786,21 +786,23 @@ document.addEventListener('DOMContentLoaded', function () {
                     i += set.set_equipments ? set.set_equipments.length : 0;
                 });
             }
-
+            
             // Добавляем кнопку добавления Set
             createAddSetRow(caseTableBody, caseItem.id, null, level);
-
+            createEmptyRow(caseTableBody); //Создаем пустую строку разделитель
             // Обрабатываем areas
             if (caseItem.areas && caseItem.areas.length > 0) {
                 caseItem.areas.forEach(area => {
                     createAreaGroup(area, caseTableBody, i, level);
                     // Обновляем счетчик на основе оборудования в area
                     i = updateCounterFromArea(area, i);
+                    
                 });
             }
             
             // Добавляем кнопку добавления Area
             createAddAreaRow(caseTableBody, caseItem.id, null, level);
+            
 
 
         }
@@ -969,7 +971,7 @@ document.addEventListener('DOMContentLoaded', function () {
         addRowGroup.innerHTML = `
         <div class="area-add-row-check-box"></div>
         <div id="addAreaRow" class="area-add-row">
-            <p class="area-add-row-text" style="padding-left: ${level * 20}px;">+ Добавить новую зону</p>
+            <p class="area-add-row-text" style="padding-left: ${level * 20}px;"><span class="add-plus">+</span> Добавить новую зону</p>
         </div>
         `;
 
@@ -981,6 +983,7 @@ document.addEventListener('DOMContentLoaded', function () {
         };
 
         parentElement.appendChild(addRowGroup);
+        createEmptyRow(parentElement); //Создаем пустую строку разделитель
     }
 
     // Функция создания кнопки добавления Set
@@ -992,10 +995,10 @@ document.addEventListener('DOMContentLoaded', function () {
         <div class="set-add-row-check-box"></div>
         <div class="set-add-row" data-case-id="${caseId || ''}" 
              data-area-id="${areaId || ''}">
-            <p class="set-add-row-text" style="padding-left: ${level * 20}px;">+ Добавить новую сборку</p>
+            <p class="set-add-row-text" style="padding-left: ${level * 20}px;"><span class="add-plus">+</span> Добавить новую сборку</p>
         </div>
         `;
-
+        
         const addButton = addRowGroup.querySelector('.set-add-row');
         addButton.onclick = (e) => {
             e.stopPropagation();
@@ -1016,7 +1019,7 @@ document.addEventListener('DOMContentLoaded', function () {
         <div class="set-equipment-add-row-check-box"></div>
         <div id="set-equipment-add-row" class="set-equipment-add-row" 
              data-set-id="${setId}">
-            <p class="set-equipment-add-row-text" style="padding-left: ${level * 20}px;">+ Добавить новое оборудование</p>
+            <p class="set-equipment-add-row-text" style="padding-left: ${level * 20}px;"><span class="add-plus">+</span> Добавить новое оборудование</p>
         </div>
         `;
 
@@ -1045,6 +1048,13 @@ document.addEventListener('DOMContentLoaded', function () {
 
         createAddSetRow(parentElement, caseItem.id, null);
         createAddAreaRow(parentElement, caseItem.id, null);
+    }
+
+    // Функция строки разделителя
+    function createEmptyRow(parentElement) {
+        const emptyRow = document.createElement('div');
+        emptyRow.className = 'empty-row-group';       
+        parentElement.appendChild(emptyRow);
     }
 
     // Вспомогательная функция для подсчета оборудования в area

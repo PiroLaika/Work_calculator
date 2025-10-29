@@ -22,7 +22,7 @@ class Equipment(Base):
     unit: Mapped['Unit'] = relationship("Unit", lazy="raise") # type: ignore
 
     type_id: Mapped[int] = mapped_column(ForeignKey("types.id", ondelete="CASCADE"), nullable=False)
-    type: Mapped['Type'] = relationship("Type", lazy="raise") # type: ignore
+    type: Mapped['Type'] = relationship("Type", lazy="raise", back_populates="equipments") # type: ignore
    
     characteristic: Mapped['Characteristic'] = relationship("Characteristic", lazy="raise", cascade="all, delete-orphan") # type: ignore
 

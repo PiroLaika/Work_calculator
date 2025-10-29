@@ -89,6 +89,17 @@
      cursor: pointer;
  }
 
+ .add-plus {
+     padding: 4px 6px;
+     font-size: 9px;
+     background-color: #4CAF50;
+     color: white;
+     border: none;
+     border-radius: 2px;
+     cursor: pointer;
+     vertical-align: middle
+ }
+
  .add-btn:hover {
      background-color: #45a049;
  }
@@ -421,10 +432,20 @@
  .area-add-row,
  .empty-row {
      grid-column: 2 / 22;
+     display: flex;
+     align-items: stretch;
  }
 
+ .set-row-text,
+ .area-row-text {
+     font-weight: bold;
+ }
 
- /* Основные ячейки таблицы*/
+ .area-toggle,
+ .set-toggle{
+    font-weight: normal;
+}
+  /* Основные ячейки таблицы*/
  .cell {
      background-color: #ffffff;
      display: flex;
@@ -439,9 +460,9 @@
  }
 
  .caseTableBody {
-     border-left: 1px solid #000000;
-     border-right: 1px solid #000000;
- 
+     border-left: 1px solid #ddd;
+     border-right: 1px solid #ddd;
+
  }
 
  .header-full:not(:first-child),
@@ -463,7 +484,16 @@
  .set-add-row-group,
  .area-add-row-group,
  .empty-row-group {
-     border-bottom: 1px solid #000000;
+     border-bottom: 1px solid #ddd;
+     height: 25px;
+ }
+
+ .area-row {
+    background-color: #dadada;
+ }
+
+ .equipment {
+     height: 100%;
  }
 
  .cell:not(:first-child),
@@ -473,8 +503,12 @@
  .set-add-row-text,
  .area-add-row-text,
  .empty-row-text {
-     border-left: 1px solid #000000;
+     border-left: 1px solid #ddd;
+     align-items: center;
+     display: flex;
+     align-self: stretch;
  }
+
 
 
  /* Позиционирование простых заголовков */
