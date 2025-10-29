@@ -1,7 +1,16 @@
 
+
+
 document.addEventListener('DOMContentLoaded', function () {
 
-    // Отображает зеленым выбранную страницу в меню
+    choise_menu();
+
+    Promise.all([loadGroupTypeData()]);
+});
+
+// Отображает зеленым выбранную страницу в меню
+function choise_menu() {
+
     const currentPath = window.location.pathname;
     const navLinks = document.querySelectorAll('.nav-menu a');
     const navReferencesLinks = document.querySelectorAll('.nav-references-menu a');
@@ -25,28 +34,90 @@ document.addEventListener('DOMContentLoaded', function () {
             link.classList.add('active');
         }
     });
-
-
-    Promise.all([loadReferenceData(), loadEquipmentData()]);
-});
+}
 
 let equipmentData = []; // Храним исходные данные
 
-async function loadEquipmentData() {
+// Загружаем данные о типах
+async function loadGroupTypeData() {
     try {
-        const response = await fetch('/equipment/list_full/');
+        const response = await fetch('/type/group/list_full/');
 
         if (!response.ok) {
             throw new Error(`Ошибка загрузки: ${response.status}`);
         }
 
         equipmentData = await response.json();
-        displayEquipmentData(equipmentData);
+        displayGroupTypeData(equipmentData);
 
     } catch (error) {
         showError(`Не удалось загрузить данные: ${error.message}`);
     }
 }
+
+// Загружаем данные о типах
+function displayGroupTypeData(groupTypes) {
+    const tree = document.getElementById('equipment-tree');
+
+    tree.innerHTML = ''; //Очищаем дерево
+
+    groupTypes.forEach((group, index) => {
+        const row = document.createElement('div');
+        row.className = 'tree-row';
+        row.dataset.index = index;
+
+        row.innerHTML = `
+            <div class="grid-cell" data-field="groupName" data-id="${group.id}">
+                <span class="cell-text">${escapeHtml(group.name)}</span>                
+            </div>             
+        `;
+
+        tree.appendChild(row);
+    });
+}
+
+function createTreeGroupTypes(groupType, parentElement) {
+
+    let level = 0;
+
+    const groupTypeGroup = document.createElement('div');
+    groupTypeGroup.className = 'typeGroup-group';
+    parentElement.appendChild(groupTypeGroup);
+
+    // Создаем строку Group
+    const groupRow = createGroupRow(groupType, level);
+    groupTypeGroup.appendChild(groupRow);
+
+    const groupTypeBody = document.createElement('div');
+    groupTypeBody.className = 'typeGroup-body';
+    groupTypeGroup.appendChild(groupTypeBody);
+}
+
+// Функция создания строки Set
+function createSetRow(set, fullParrentPath = '', level) {
+    const setRow = document.createElement('div');
+    setRow.className = 'set-row';
+
+
+
+    setRow.innerHTML = `
+        <div class="set-check-box cell" data-set-id="${set.id}">
+            <label><input type="checkbox" class="set-checkbox"></label>
+        </div>
+        <div class="set-text" data-set-id="${set.id}">
+            <p class="set-row-text" style="padding-left: ${level * 20}px;">
+                <span class="set-toggle">▽</span>
+                ${fullParrentPath}${set.pos_name || ''}${set.name ? ` - ${set.name}` : ''}
+            </p>
+        </div>
+        `;
+
+    return setRow;
+}
+
+
+//////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+
 
 
 function displayEquipmentData(equipments) {
@@ -62,7 +133,7 @@ function displayEquipmentData(equipments) {
     grid.style.display = 'grid';
 
     // Очищаем предыдущие данные (кроме заголовков)
-    const existingDataRows = grid.querySelectorAll('.grid-row:not(.add-new-row)');    
+    const existingDataRows = grid.querySelectorAll('.grid-row:not(.add-new-row)');
     existingDataRows.forEach(row => row.remove());
 
     // Добавляем данные
@@ -403,11 +474,11 @@ function escapeHtml(unsafe) {
 async function deleteEquipment(equipmentId) {
     const equipment = equipmentData.find(e => e.id === equipmentId);
     if (!equipment) return;
-    
+
     if (!confirm(`Вы уверены, что хотите удалить оборудование "${equipment.name}" (артикул: ${equipment.art})?`)) {
         return;
     }
-    
+
     try {
         const response = await fetch(`/equipment/delete/${equipmentId}/`, {
             method: 'DELETE',
@@ -415,13 +486,13 @@ async function deleteEquipment(equipmentId) {
                 'Content-Type': 'application/json',
             }
         });
-        
+
         if (!response.ok) {
             throw new Error(`Ошибка удаления: ${response.status}`);
         }
-        
+
         await loadEquipmentData();
-        
+
     } catch (error) {
         alert(`Ошибка при удалении оборудования: ${error.message}`);
     }
