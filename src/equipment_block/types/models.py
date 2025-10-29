@@ -70,7 +70,7 @@ class EquipmentProperty(Base):
     id: Mapped[int_pk]
     value: Mapped[str]
 
-    equipmetn_id: Mapped[int] = mapped_column(ForeignKey("equipments.id", ondelete="CASCADE"))
+    equipment_id: Mapped[int] = mapped_column(ForeignKey("equipments.id", ondelete="CASCADE"))
 
     property_id: Mapped[int] = mapped_column(ForeignKey("typepropertys.id", ondelete="CASCADE"))
     property: Mapped["TypeProperty"] = relationship("TypeProperty", lazy="raise")

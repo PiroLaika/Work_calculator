@@ -66,16 +66,12 @@ function displayGroupTypeData(groupTypes) {
         row.className = 'tree-row';
         row.dataset.index = index;
 
-        row.innerHTML = `
-            <div class="grid-cell" data-field="groupName" data-id="${group.id}">
-                <span class="cell-text">${escapeHtml(group.name)}</span>                
-            </div>             
-        `;
-
-        tree.appendChild(row);
+        createTreeGroupTypes(group, tree);
+        
     });
 }
 
+// Начинаем создавать дерево
 function createTreeGroupTypes(groupType, parentElement) {
 
     let level = 0;
@@ -93,26 +89,20 @@ function createTreeGroupTypes(groupType, parentElement) {
     groupTypeGroup.appendChild(groupTypeBody);
 }
 
-// Функция создания строки Set
-function createSetRow(set, fullParrentPath = '', level) {
-    const setRow = document.createElement('div');
-    setRow.className = 'set-row';
+// Функция создания строки Group
+function createGroupRow(typeGroup, level) {
+    const typeGroupRow = document.createElement('div');
+    typeGroupRow.className = 'typeGroup-row';
 
-
-
-    setRow.innerHTML = `
-        <div class="set-check-box cell" data-set-id="${set.id}">
-            <label><input type="checkbox" class="set-checkbox"></label>
-        </div>
-        <div class="set-text" data-set-id="${set.id}">
-            <p class="set-row-text" style="padding-left: ${level * 20}px;">
-                <span class="set-toggle">▽</span>
-                ${fullParrentPath}${set.pos_name || ''}${set.name ? ` - ${set.name}` : ''}
+    typeGroupRow.innerHTML = `
+        <div class="typeGroup-text" data-typeGroup-id="${typeGroup.id}">
+            <p class="typeGroup-row-text" style="padding-left: ${level * 20}px;">
+                <span class="set-toggle">▽</span> ${typeGroup.name}
             </p>
         </div>
         `;
 
-    return setRow;
+    return typeGroupRow;
 }
 
 
