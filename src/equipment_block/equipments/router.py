@@ -21,7 +21,7 @@ async def get_all_basic_equipments() -> list[SEquipmentBasicResponse]:
 
 
 @router.get("/list_full/", summary="Получить все оборудование")
-async def get_all_full_equipments():  # -> list[SEquipmentBasicResponse]:
+async def get_all_full_equipments() -> list[SEquipmentBasicResponse]:
     equipments = await EquipmentsDAO.find_full_data()
     return equipments
 
@@ -30,6 +30,31 @@ async def get_all_full_equipments():  # -> list[SEquipmentBasicResponse]:
 # async def get_presale(presale_id:int) -> SPreSaleFullResponse | None:
 #     presale = await PreSalesDAO.find_full_data(presale_id=presale_id)
 #     return presale
+
+
+@router.get("/list_full_by_filter/", summary="Получить все оборудование по фильтру")
+async def get_all_basic_equipments(
+    art: str | None = None,
+    name: str | None = None,
+    company_id: int | None = None,
+    unit_id: int | None = None,
+    type_id: int | None = None,
+):  # -> list[SEquipmentBasicResponse]:
+
+    filter_by = {}
+    if art:
+        filter_by["art"] = art
+    if name:
+        filter_by["name"] = name
+    if company_id:
+        filter_by["company_id"] = company_id
+    if unit_id:
+        filter_by["unit_id"] = unit_id
+    if type_id:
+        filter_by["type_id"] = type_id
+
+    equipments = await EquipmentsDAO.find_full_data_by_filter(**filter_by)
+    return equipments
 
 
 @router.post("/add/")
@@ -46,9 +71,9 @@ async def add_equipment_with_characteristic(
     equipment_with_characteristic: SEquipmentWithCharacteristicAdd,
 ) -> dict:
     equipment = equipment_with_characteristic.model_dump(
-    include=set(SEquipmentAdd.model_fields)
-)
-    
+        include=set(SEquipmentAdd.model_fields)
+    )
+
     characteristic = None
     if equipment_with_characteristic.characteristic:
         characteristic = equipment_with_characteristic.characteristic.model_dump()
@@ -79,8 +104,9 @@ async def update_equipment(data: SEquipmenUpdate) -> dict:
 
 @router.put("/update_with_characteristic/")
 async def update_equipment_with_characteristic(
-    data: SEquipmentWithCharacteristicUpdate,
+    data: SEquipmentWithCharacteristicUpdate
 ) -> dict:
+
     update_values = data.model_dump(exclude={"id", "characteristic"}, exclude_none=True)
 
     if not update_values:
@@ -100,7 +126,6 @@ async def update_equipment_with_characteristic(
 async def delete_equipment(equipment_id: int) -> dict:
     check = await EquipmentsDAO.delete(id=equipment_id)
     if check:
-       return {"message": f"Оборудование с ID {equipment_id} удалено!"}
+        return {"message": f"Оборудование с ID {equipment_id} удалено!"}
     else:
         return {"message": "Ошибка при удалении!"}
-

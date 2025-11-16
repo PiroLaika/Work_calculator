@@ -61,6 +61,25 @@ class EquipmentsDAO(BaseDAO):
             return result_s
 
     @classmethod
+    async def find_full_data_by_filter(cls, **filter_by) -> list[SEquipmentFullResponse]:
+        async with async_session_maker() as session:
+            query = (
+                select(cls.model)
+                .options(
+                    joinedload(cls.model.company),
+                    joinedload(cls.model.unit), 
+                    joinedload(cls.model.type),
+                    joinedload(cls.model.characteristic),
+                    joinedload(cls.model.type).load_only(TypesDAO.model.id, TypesDAO.model.name, TypesDAO.model.description, TypesDAO.model.group_id)
+                )
+                .filter_by(**filter_by)
+            )
+            result = await session.execute(query)
+            result_dao = result.unique().scalars().all()
+            return result_dao
+
+        
+    @classmethod
     async def add_equipments_with_characteristic(cls, equipment, characteristic):
         async with async_session_maker() as session:            
             async with session.begin():                

@@ -1,4 +1,4 @@
-
+const equipmentTree = document.getElementById('equipment-tree');
 
 
 document.addEventListener('DOMContentLoaded', function () {
@@ -55,7 +55,7 @@ async function loadGroupTypeData() {
     }
 }
 
-// Загружаем данные о типах
+// Начинаем создавать дерево
 function displayGroupTypeData(groupTypes) {
     const tree = document.getElementById('equipment-tree');
 
@@ -67,11 +67,11 @@ function displayGroupTypeData(groupTypes) {
         row.dataset.index = index;
 
         createTreeGroupTypes(group, tree);
-        
+
     });
 }
 
-// Начинаем создавать дерево
+// Cоздание дерева
 function createTreeGroupTypes(groupType, parentElement) {
 
     let level = 0;
@@ -87,6 +87,14 @@ function createTreeGroupTypes(groupType, parentElement) {
     const groupTypeBody = document.createElement('div');
     groupTypeBody.className = 'typeGroup-body';
     groupTypeGroup.appendChild(groupTypeBody);
+
+    groupType.types.forEach((type, index) => {
+        const row = document.createElement('div');
+        row.className = 'tree-row';
+        row.dataset.index = index;
+
+        createTypeGroup(type, groupTypeBody, level + 1)
+    });
 }
 
 // Функция создания строки Group
@@ -95,9 +103,9 @@ function createGroupRow(typeGroup, level) {
     typeGroupRow.className = 'typeGroup-row';
 
     typeGroupRow.innerHTML = `
-        <div class="typeGroup-text" data-typeGroup-id="${typeGroup.id}">
-            <p class="typeGroup-row-text" style="padding-left: ${level * 20}px;">
-                <span class="set-toggle">▽</span> ${typeGroup.name}
+        <div class="typeGroup-row-text" data-typeGroup-id="${typeGroup.id}">
+            <p class="typeGroup-text" style="padding-left: ${level * 20}px;">
+                <span class="typeGroup-toggle">▽</span> ${typeGroup.name}
             </p>
         </div>
         `;
@@ -105,228 +113,331 @@ function createGroupRow(typeGroup, level) {
     return typeGroupRow;
 }
 
+// Создание группы Type
+function createTypeGroup(type, parentElement, level) {
 
-//////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+    const typeGroup = document.createElement('div');
+    typeGroup.className = 'type-group';
+    parentElement.appendChild(typeGroup);
 
+    // Создаем строку Group
+    const typeRow = createTypeRow(type, level);
+    typeGroup.appendChild(typeRow);
 
+    const typeBody = document.createElement('div');
+    typeBody.className = 'type-body';
+    typeBody.style = 'display: none';
+    typeGroup.appendChild(typeBody);
+}
 
-function displayEquipmentData(equipments) {
-    const grid = document.getElementById('equipmentGrid');
-    const loadingMessage = document.getElementById('loadingMessage');
-    const errorMessage = document.getElementById('errorMessage');
+// Функция создания строки Type
+function createTypeRow(type, level) {
+    const typeRow = document.createElement('div');
+    typeRow.className = 'type-row';
 
-    // Скрываем сообщения
-    loadingMessage.style.display = 'none';
-    errorMessage.style.display = 'none';
-
-    // Показываем таблицу
-    grid.style.display = 'grid';
-
-    // Очищаем предыдущие данные (кроме заголовков)
-    const existingDataRows = grid.querySelectorAll('.grid-row:not(.add-new-row)');
-    existingDataRows.forEach(row => row.remove());
-
-    // Добавляем данные
-    equipments.forEach((equipment, index) => {
-        const row = document.createElement('div');
-        row.className = 'grid-row';
-        row.dataset.index = index;
-
-        row.innerHTML = `
-            <div class="grid-cell editable" data-field="art" data-id="${equipment.id}">
-                <span class="cell-text">${escapeHtml(equipment.art)}</span>
-                <input class="cell-input" type="text" value="${escapeHtml(equipment.art)}" style="display: none;">
-            </div>  
-            <div class="grid-cell editable" data-field="name" data-id="${equipment.id}">
-                <span class="cell-text">${escapeHtml(equipment.name)}</span>
-                <input class="cell-input" type="text" value="${escapeHtml(equipment.name)}" style="display: none;">
-            </div>     
-            <div class="grid-cell editable" data-field="DI" data-id="${equipment.id}" data-characteristic="${equipment.characteristic?.id || ''}">
-                <span class="cell-text">${escapeHtml(equipment.characteristic?.DI || '')}</span>
-                <input class="cell-input" type="number" value="${equipment.characteristic?.DI || ''}" style="display: none;">
-            </div>
-            <div class="grid-cell editable" data-field="DO" data-id="${equipment.id}" data-characteristic="${equipment.characteristic?.id || ''}">
-                <span class="cell-text">${escapeHtml(equipment.characteristic?.DO || '')}</span>
-                <input class="cell-input" type="number" value="${equipment.characteristic?.DO || ''}" style="display: none;">
-            </div>
-            <div class="grid-cell editable" data-field="AI" data-id="${equipment.id}" data-characteristic="${equipment.characteristic?.id || ''}">
-                <span class="cell-text">${escapeHtml(equipment.characteristic?.AI || '')}</span>
-                <input class="cell-input" type="number" value="${equipment.characteristic?.AI || ''}" style="display: none;">
-            </div>
-            <div class="grid-cell editable" data-field="AO" data-id="${equipment.id}" data-characteristic="${equipment.characteristic?.id || ''}">
-                <span class="cell-text">${escapeHtml(equipment.characteristic?.AO || '')}</span>
-                <input class="cell-input" type="number" value="${equipment.characteristic?.AO || ''}" style="display: none;">
-            </div>
-            <div class="grid-cell editable" data-field="RTD" data-id="${equipment.id}" data-characteristic="${equipment.characteristic?.id || ''}">
-                <span class="cell-text">${escapeHtml(equipment.characteristic?.RTD || '')}</span>
-                <input class="cell-input" type="number" value="${equipment.characteristic?.RTD || ''}" style="display: none;">
-            </div>
-            <div class="grid-cell editable" data-field="AIR" data-id="${equipment.id}" data-characteristic="${equipment.characteristic?.id || ''}">
-                <span class="cell-text">${escapeHtml(equipment.characteristic?.AIR || '')}</span>
-                <input class="cell-input" type="number" value="${equipment.characteristic?.AIR || ''}" style="display: none;">
-            </div>
-            <div class="grid-cell editable" data-field="WT" data-id="${equipment.id}" data-characteristic="${equipment.characteristic?.id || ''}">
-                <span class="cell-text">${escapeHtml(equipment.characteristic?.WT || '')}</span>
-                <input class="cell-input" type="number" value="${equipment.characteristic?.WT || ''}" style="display: none;">
-            </div>
-            <div class="grid-cell editable" data-field="protocol" data-id="${equipment.id}" data-characteristic="${equipment.characteristic?.id || ''}">
-                <span class="cell-text">${escapeHtml(equipment.characteristic?.protocol || '')}</span>
-                <input class="cell-input" type="text" value="${escapeHtml(equipment.characteristic?.protocol || '')}" style="display: none;">
-            </div>
-            <div class="grid-cell editable" data-field="PS" data-id="${equipment.id}" data-characteristic="${equipment.characteristic?.id || ''}">
-                <span class="cell-text">${escapeHtml(equipment.characteristic?.PS || '')}</span>
-                <select class="cell-select" style="display: none;">
-                    <option value=""></option>
-                    <option value="AC" ${equipment.characteristic?.PS === 'AC' ? 'selected' : ''}>AC</option>
-                    <option value="DC" ${equipment.characteristic?.PS === 'DC' ? 'selected' : ''}>DC</option>
-                </select>
-            </div>
-            <div class="grid-cell editable" data-field="U" data-id="${equipment.id}" data-characteristic="${equipment.characteristic?.id || ''}">
-                <span class="cell-text">${escapeHtml(equipment.characteristic?.U || '')}</span>
-                <input class="cell-input" type="number" value="${equipment.characteristic?.U || ''}" style="display: none;">
-            </div>
-            <div class="grid-cell editable" data-field="I" data-id="${equipment.id}" data-characteristic="${equipment.characteristic?.id || ''}">
-                <span class="cell-text">${escapeHtml(equipment.characteristic?.I || '')}</span>
-                <input class="cell-input" type="number" value="${equipment.characteristic?.I || ''}" style="display: none;">
-            </div>
-            <div class="grid-cell editable" data-field="P" data-id="${equipment.id}" data-characteristic="${equipment.characteristic?.id || ''}">
-                <span class="cell-text">${escapeHtml(equipment.characteristic?.P || '')}</span>
-                <input class="cell-input" type="number" value="${equipment.characteristic?.P || ''}" style="display: none;">
-            </div>
-            <div class="grid-cell editable" data-field="type" data-id="${equipment.id}" data-characteristic="${equipment.characteristic?.id || ''}">
-                <span class="cell-text">${escapeHtml(equipment.characteristic?.type || '')}</span>
-                <select class="cell-select" style="display: none;">
-                    <option value=""></option>
-                    <option value="∆" ${equipment.characteristic?.type === '∆' ? 'selected' : ''}>∆</option>
-                    <option value="Y" ${equipment.characteristic?.type === 'Y' ? 'selected' : ''}>Y</option>
-                </select>
-            </div>
-            
-            <div class="grid-cell editable" data-field="company_id" data-id="${equipment.id}">
-                <span class="cell-text">${escapeHtml(equipment.company?.short_name || '')}</span>
-                <select class="cell-select company-select" style="display: none;" data-original-value="${equipment.company_id}">
-                    <option value=""></option>
-                    <!-- Опции будут загружены динамически -->
-                </select>
-            </div>
-            
-            <div class="grid-cell editable" data-field="unit_id" data-id="${equipment.id}">
-                <span class="cell-text">${escapeHtml(equipment.unit?.short_name || '')}</span>
-                <select class="cell-select unit-select" style="display: none;" data-original-value="${equipment.unit_id}">
-                    <option value=""></option>
-                    <!-- Опции будут загружены динамически -->
-                </select>
-            </div>
-            <div class="grid-cell editable" data-field="type_id" data-id="${equipment.id}" data-type-id="${equipment.type?.id || ''}">
-                <span class="cell-text" onclick="openTypeSelection(${equipment.id})" style="cursor: pointer; width: 100%;">
-                    ${escapeHtml(equipment.type?.name || '')}
-                 </span>
-            </div>
-            <div class="grid-cell actions-cell">
-                <button class="btn btn-save" onclick="saveEquipment(${equipment.id})" style="display: none;">Сохранить</button>
-                <button class="btn btn-cancel" onclick="cancelEdit(${equipment.id})" style="display: none;">Отмена</button>
-                <button class="btn btn-edit" onclick="startEdit(${equipment.id})">Редакт.</button>
-                <button class="btn btn-delete" onclick="deleteEquipment(${equipment.id})">Удалить</button>
-            </div>
+    typeRow.innerHTML = `
+        <div class="type-row-text" data-type-id="${type.id}">
+            <p class="type-text" style="padding-left: ${level * 20}px;">
+                <span class="type-toggle">▷</span> ${type.name}
+            </p>
+        </div>
         `;
 
-        grid.appendChild(row);
-    });
-
-    // Добавляем обработчики для редактирования ячеек
-    addCellEditListeners();
+    return typeRow;
 }
 
-function addCellEditListeners() {
-    document.querySelectorAll('.editable').forEach(cell => {
-        cell.addEventListener('dblclick', function () {
-            const equipmentId = this.dataset.id;
-            startEdit(equipmentId, this.dataset.field);
-        });
-    });
+//-------------------------------------------------------------------------------------------------------------------------------------------------------
+
+// Обработчик клика по строкам Type для загрузки Equipment
+equipmentTree.addEventListener('click', async function (e) {
+    const gridItem = e.target.closest('.type-row-text');
+    if (gridItem) {
+        const typeId = gridItem.dataset.typeId;
+
+        // Определяем родительский элемент
+        const typeGroup = gridItem.closest('.type-group');
+        const typeBody = typeGroup.querySelector('.type-body');
+
+        // Проверяем, есть ли уже equipment    
+        if (typeBody.innerHTML === '') {
+            await loadEquipmentData(typeId, typeBody);
+        }
+    }
+});
+
+// Загружаем данные о оборудовании типа
+async function loadEquipmentData(typeId, parentElement) {
+    try {
+
+        const response = await fetch(`/equipment/list_full_by_filter/?type_id=${typeId}`);
+        let equipmentList = [];
+        if (!response.ok) {
+            throw new Error(`Ошибка загрузки: ${response.status}`);
+        }
+
+        equipmentList = await response.json();
+
+        result = addEquipmentToType(typeId, parentElement, equipmentList);
+        return result;
+
+    } catch (error) {
+        console.error('Ошибка при загрузке списка шаблонов:', error);
+    }
 }
 
-async function startEdit(equipmentId, specificField = null) {
-    const row = document.querySelector(`.grid-row [data-id="${equipmentId}"]`).closest('.grid-row');
+// Добавляем Equipment в список и на экран
+function addEquipmentToType(typeId, parentElement, equipmentList) {
+    // Приводим typeId к числу
+    const searchId = parseInt(typeId);
+    let type;
+    for (const group of equipmentData) {
+        // Ищем с приведением типов
+        type = group.types.find(t => parseInt(t.id) === searchId);
 
-    // Показываем кнопки Сохранить/Отмена, скрываем Редакт.
-    row.querySelector('.btn-save').style.display = 'block';
-    row.querySelector('.btn-cancel').style.display = 'block';
-    row.querySelector('.btn-edit').style.display = 'none';
 
-    // Загружаем справочные данные если еще не загружены
-    if (companiesData.length === 0 || unitsData.length === 0) {
-        await loadReferenceData();
+
+        if (type && !type.equipment && equipmentList) {
+            type.equipment = equipmentList;
+
+            type.equipment.forEach((equipment) => {
+                createEquipmentRow(equipment, parentElement, type.id);
+            });
+            break;
+        }
+        else if (type && !type.equipment && equipmentList == []) {
+            type.equipment = [];
+        }
+    }
+}
+
+// Функция создания строки equipment
+function createEquipmentRow(equipment, parentElement, typeId) {
+    const equipmentRow = document.createElement('div');
+    equipmentRow.className = 'equipment-row';
+    parentElement.appendChild(equipmentRow);
+
+    equipmentRow.innerHTML = `
+        <div class="equipment-row-text" data-equipment-id="${equipment.id}", data-type-id="${typeId}">
+            <p class="equipment-text" style="padding-left: ${2 * 20}px;">
+                ${equipment.name}
+            </p>
+        </div>
+        `;
+
+    return equipmentRow;
+}
+
+
+//-------------------------------------------------------------------------------------------------------------------------------------------------------
+
+// Обработчик клика по строкам Equipment
+equipmentTree.addEventListener('click', function (e) {
+    const gridItem = e.target.closest('.equipment-row-text');
+    if (gridItem) {
+        const equipmentId = parseInt(gridItem.dataset.equipmentId);
+        const typeId = parseInt(gridItem.dataset.typeId);
+
+        for (const group of equipmentData) {
+            // Ищем с приведением типов
+            for (const type of group.types) {
+
+                if (type.id == typeId && type.equipment) {
+
+                    equipment = type.equipment.find(e => parseInt(e.id) === equipmentId);
+
+                    showEquipmentParams(equipment);
+                }
+            }
+        }
     }
 
-    // Активируем редактирование ячеек
-    const editableCells = specificField
-        ? row.querySelectorAll(`[data-field="${specificField}"]`)
-        : row.querySelectorAll('.editable');
+});
 
-    editableCells.forEach(cell => {
-        const text = cell.querySelector('.cell-text');
-        const input = cell.querySelector('.cell-input');
-        const select = cell.querySelector('.cell-select');
+//-------------------------------------------------------------------------------------------------------------------------------------------------------
 
-        text.style.display = 'none';
+let originalEquipmentData = null;
 
-        if (input) {
-            input.style.display = 'block';
-            if (specificField) input.focus();
-        }
-        if (select) {
-            select.style.display = 'block';
+// Функция для открытия вкладки
+function openTab(evt, tabName) {
+    const tabcontent = document.querySelectorAll('.tab-content');
+    const tabbuttons = document.querySelectorAll('.tab-button');
 
-            // Заполняем выпадающие списки данными
-            if (select.classList.contains('company-select')) {
-                const originalValue = select.dataset.originalValue;
-                populateCompanySelect(select, parseInt(originalValue));
-            } else if (select.classList.contains('unit-select')) {
-                const originalValue = select.dataset.originalValue;
-                populateUnitSelect(select, parseInt(originalValue));
-            }
-
-            if (specificField) select.focus();
-        }
+    // Скрываем все вкладки
+    tabcontent.forEach(tab => {
+        tab.classList.remove('active');
     });
+
+    // Убираем активный класс у всех кнопок
+    tabbuttons.forEach(button => {
+        button.classList.remove('active');
+    });
+
+    // Показываем выбранную вкладку и активируем кнопку
+    document.getElementById(tabName).classList.add('active');
+    evt.currentTarget.classList.add('active');
 }
 
-function cancelEdit(equipmentId) {
-    const row = document.querySelector(`.grid-row [data-id="${equipmentId}"]`).closest('.grid-row');
+let select_equipment_id; //Переменная для сохранения выбранного оборудования
 
-    // Скрываем кнопки Сохранить/Отмена
-    row.querySelector('.btn-save').style.display = 'none';
-    row.querySelector('.btn-cancel').style.display = 'none';
-    row.querySelector('.btn-edit').style.display = 'block';
+// Функция для отображения данных оборудования в форме
+function showEquipmentParams(equipment) {
+    const container = document.getElementById('equipment-params');
 
-    // Восстанавливаем исходные значения
-    row.querySelectorAll('.editable').forEach(cell => {
-        const text = cell.querySelector('.cell-text');
-        const input = cell.querySelector('.cell-input');
-        const select = cell.querySelector('.cell-select');
+    // Сохраняем оригинальные данные для отмены
+    originalEquipmentData = JSON.parse(JSON.stringify(equipment));
 
-        text.style.display = 'block';
-        if (input) input.style.display = 'none';
-        if (select) select.style.display = 'none';
+    // Устанавливаем ID в dataset
+    container.dataset.id = equipment.id;
 
-        // Восстанавливаем выбранные значения в селектах
-        if (select) {
-            const originalValue = select.dataset.originalValue;
-            if (select.classList.contains('company-select')) {
-                select.value = originalValue;
-            } else if (select.classList.contains('unit-select')) {
-                select.value = originalValue;
-            }
-        }
-    });
+    // Устанавливаем ID в переменную
+    select_equipment_id = equipment.id;
+    // Основные параметры
+    document.getElementById('paramArt').value = equipment.art || '';
+    document.getElementById('paramName').value = equipment.name || '';
+
+    // Заполняем выпадающие списки
+    populateCompanySelect(equipment.company_id);
+    populateUnitSelect(equipment.unit_id);
+
+    // Характеристики
+    const char = equipment.characteristic || {};
+    document.getElementById('paramDI').value = char.DI || '';
+    document.getElementById('paramDO').value = char.DO || '';
+    document.getElementById('paramAI').value = char.AI || '';
+    document.getElementById('paramAO').value = char.AO || '';
+    document.getElementById('paramRTD').value = char.RTD || '';
+    document.getElementById('paramAIR').value = char.AIR || '';
+    document.getElementById('paramWT').value = char.WT || '';
+    document.getElementById('paramProtocol').value = char.protocol || '';
+    document.getElementById('paramPS').value = char.PS || '';
+    document.getElementById('paramU').value = char.U || '';
+    document.getElementById('paramI').value = char.I || '';
+    document.getElementById('paramP').value = char.P || '';
+    document.getElementById('paramConnectionType').value = char.type || '';
+
+    // Показываем контейнер
+    container.style.display = 'block';
+
+    // Активируем первую вкладку
+    openTab({ currentTarget: document.querySelector('.tab-button') }, 'main-tab');
 }
 
-async function saveEquipment(equipmentId) {
-    const row = document.querySelector(`.grid-row [data-id="${equipmentId}"]`).closest('.grid-row');
-    const equipment = equipmentData.find(e => e.id == equipmentId);
 
-    if (!equipment) {
+// Функция для заполнения списка компаний
+async function populateCompanySelect(selectedCompanyId = null) {
+    const select = document.getElementById('paramCompany');
+
+    try {
+        const response = await fetch('/company/list/');
+        if (!response.ok) throw new Error('Ошибка загрузки компаний');
+
+        const companies = await response.json();
+        select.innerHTML = '<option value="">Выберите компанию</option>';
+
+        companies.forEach(company => {
+            const option = document.createElement('option');
+            option.value = company.id;
+            option.textContent = company.short_name;
+            if (company.id === selectedCompanyId) {
+                option.selected = true;
+            }
+            select.appendChild(option);
+        });
+
+    } catch (error) {
+        console.error('Ошибка загрузки компаний:', error);
+        select.innerHTML = '<option value="">Ошибка загрузки</option>';
+    }
+}
+
+// Функция для заполнения списка единиц измерения
+async function populateUnitSelect(selectedUnitId = null) {
+    const select = document.getElementById('paramUnit');
+
+    try {
+        const response = await fetch('/unit/list/');
+        if (!response.ok) throw new Error('Ошибка загрузки единиц измерения');
+
+        const units = await response.json();
+        select.innerHTML = '<option value="">Выберите единицу измерения</option>';
+
+        units.forEach(unit => {
+            const option = document.createElement('option');
+            option.value = unit.id;
+            option.textContent = unit.short_name;
+            if (unit.id === selectedUnitId) {
+                option.selected = true;
+            }
+            select.appendChild(option);
+        });
+
+    } catch (error) {
+        console.error('Ошибка загрузки единиц измерения:', error);
+        select.innerHTML = '<option value="">Ошибка загрузки</option>';
+    }
+}
+
+// Функция отмены редактирования
+function cancelEquipmentEdit() {
+    if (originalEquipmentData) {
+        showEquipmentParams(originalEquipmentData);
+    } else {
+        hideEquipmentParams();
+    }
+}
+
+//-------------------------------------------------------------------------------------------------------------------------------------------------------
+// Обработчик клика по строкам Group для разворачивания Type
+equipmentTree.addEventListener('click', function (e) {
+    const gridItem = e.target.closest('.typeGroup-row-text');
+
+    if (gridItem) {
+        // Находим родительский контейнер typeGroup
+        const typeGroupGroup = gridItem.closest('.typeGroup-group');
+        if (typeGroupGroup) {
+            // Находим тело group-body внутри этого контейнера
+            const typeGroupBody = typeGroupGroup.querySelector('.typeGroup-body');
+            if (typeGroupBody) {
+                // Переключаем видимость area-body
+                typeGroupBody.style.display = typeGroupBody.style.display === 'none' ? '' : 'none';
+            }
+        }
+
+        const indicator = gridItem.querySelector('.typeGroup-toggle');
+        if (indicator) {
+            indicator.textContent = indicator.textContent === '▷' ? '▽' : '▷';
+        }
+    }
+});
+
+// Обработчик клика по строкам Type для разворачивания Equipment
+equipmentTree.addEventListener('click', function (e) {
+    const gridItem = e.target.closest('.type-row-text');
+
+    if (gridItem) {
+        // Находим родительский контейнер type
+        const typeGroup = gridItem.closest('.type-group');
+        if (typeGroup) {
+            // Находим тело group-body внутри этого контейнера
+            const typeBody = typeGroup.querySelector('.type-body');
+            if (typeBody) {
+                // Переключаем видимость area-body
+                typeBody.style.display = typeBody.style.display === 'none' ? '' : 'none';
+            }
+        }
+
+        const indicator = gridItem.querySelector('.type-toggle');
+        if (indicator) {
+            indicator.textContent = indicator.textContent === '▷' ? '▽' : '▷';
+        }
+    }
+});
+
+//-------------------------------------------------------------------------------------------------------------------------------------------------------
+
+// Сохранить изменения оборудования
+async function saveEquipment() {
+    if (!select_equipment_id || select_equipment_id == 0) {
         alert('Оборудование не найдено');
         return;
     }
@@ -334,65 +445,40 @@ async function saveEquipment(equipmentId) {
     // Собираем данные для отправки в формате SEquipmentWithCharacteristicAdd
     const payload = {
         // Основные поля оборудования 
-        id: null,
+        id: select_equipment_id,
         art: null,
         name: null,
         company_id: null,
-        unit_id: null,
-        type_id: null,
+        unit_id: null,        
         characteristic: null
     };
 
     // Заполняем основные поля оборудования    
-    const artCell = row.querySelector('[data-field="art"]');
-    const nameCell = row.querySelector('[data-field="name"]');
-    const companyCell = row.querySelector('[data-field="company_id"]');
-    const unitCell = row.querySelector('[data-field="unit_id"]');
-    const typeCell = row.querySelector('[data-field="type_id"]');
+    const art = document.getElementById('paramArt').value;
+    const name = document.getElementById('paramName').value;
+    const company = document.getElementById('paramCompany').value;
+    const unit = document.getElementById('paramUnit').value;
 
-    payload.id = equipmentId;
-    payload.art = artCell.querySelector('.cell-input')?.value || null;
-    payload.name = nameCell.querySelector('.cell-input')?.value || null;
-    payload.company_id = companyCell.querySelector('.cell-select')?.value ? parseInt(companyCell.querySelector('.cell-select').value) : null;
-    payload.unit_id = unitCell.querySelector('.cell-select')?.value ? parseInt(unitCell.querySelector('.cell-select').value) : null;
-    payload.type_id = typeCell ? parseInt(typeCell.dataset.typeId) || null : null;
+    payload.art = art || null;
+    payload.name = name || null;
+    payload.company_id = parseInt(company) || null;
+    payload.unit_id = parseInt(unit) || null;
 
-    // Собираем характеристики
-    const characteristicData = {};
-    let hasCharacteristicData = false;
+    // Получаем характеристики
 
-    const characteristicFields = ['DI', 'DO', 'AI', 'AO', 'RTD', 'AIR', 'WT', 'protocol', 'PS', 'U', 'I', 'P', 'type'];
-    characteristicFields.forEach(field => {
-        const cell = row.querySelector(`[data-field="${field}"]`);
-        if (cell) {
-            let value;
-            const input = cell.querySelector('.cell-input');
-            const select = cell.querySelector('.cell-select');
-
-            if (input) {
-                value = input.value;
-            } else if (select) {
-                value = select.value;
-            }
-
-            if (value !== null && value !== '' && value !== undefined) {
-                characteristicData[field] = isNaN(value) ? value : Number(value);
-                hasCharacteristicData = true;
-            } else {
-                characteristicData[field] = null;
-            }
-        }
-    });
+    const characteristics = collectCharacteristics();
 
     // Добавляем характеристики только если есть данные
-    if (hasCharacteristicData) {
-        characteristicData.equipment_id = equipmentId;
-        payload.characteristic = characteristicData;
+    if (characteristics.hasData) {
+        characteristics.equipment_id = select_equipment_id;
+        payload.characteristic = characteristics.data;
     } else {
         payload.characteristic = null;
     }
 
     try {
+        console.log(payload);
+        
         const response = await fetch('/equipment/update_with_characteristic/', {
             method: 'PUT',
             headers: {
@@ -436,28 +522,60 @@ async function saveEquipment(equipmentId) {
 
     } catch (error) {
         alert(`Ошибка при сохранении: ${error.message}`);
-        cancelEdit(equipmentId);
     }
 }
 
-function showError(message) {
-    const loadingMessage = document.getElementById('loadingMessage');
-    const errorMessage = document.getElementById('errorMessage');
+// Функция для сбора характеристик из формы
+function collectCharacteristics() {
+    const characteristicData = {};
+    let hasCharacteristicData = false;
 
-    loadingMessage.style.display = 'none';
-    errorMessage.style.display = 'block';
-    errorMessage.textContent = message;
-}
+    // Определяем поля характеристик
+    const characteristicFields = [
+        { id: 'paramDI', key: 'DI', type: 'number' },
+        { id: 'paramDO', key: 'DO', type: 'number' },
+        { id: 'paramAI', key: 'AI', type: 'number' },
+        { id: 'paramAO', key: 'AO', type: 'number' },
+        { id: 'paramRTD', key: 'RTD', type: 'number' },
+        { id: 'paramAIR', key: 'AIR', type: 'number' },
+        { id: 'paramWT', key: 'WT', type: 'number' },
+        { id: 'paramProtocol', key: 'protocol', type: 'text' },
+        { id: 'paramPS', key: 'PS', type: 'text' },
+        { id: 'paramU', key: 'U', type: 'number' },
+        { id: 'paramI', key: 'I', type: 'number' },
+        { id: 'paramP', key: 'P', type: 'number' },
+        { id: 'paramConnectionType', key: 'type', type: 'text' }
+    ];
 
-function escapeHtml(unsafe) {
-    if (unsafe === null || unsafe === undefined) return '';
-    return unsafe
-        .toString()
-        .replace(/&/g, "&amp;")
-        .replace(/</g, "&lt;")
-        .replace(/>/g, "&gt;")
-        .replace(/"/g, "&quot;")
-        .replace(/'/g, "&#039;");
+    characteristicFields.forEach(field => {
+        const element = document.getElementById(field.id);
+        let value = '';
+
+        if (element) {
+            if (element.tagName === 'SELECT') {
+                value = element.value;
+            } else {
+                value = element.value;
+            }
+
+            // Обрабатываем значение в зависимости от типа
+            if (value !== null && value !== '' && value !== undefined) {
+                if (field.type === 'number') {
+                    characteristicData[field.key] = Number(value);
+                } else {
+                    characteristicData[field.key] = value;
+                }
+                hasCharacteristicData = true;
+            } else {
+                characteristicData[field.key] = null;
+            }
+        }
+    });
+
+    return {
+        data: characteristicData,
+        hasData: hasCharacteristicData
+    };
 }
 
 // Функция для удаления оборудования
@@ -486,397 +604,4 @@ async function deleteEquipment(equipmentId) {
     } catch (error) {
         alert(`Ошибка при удалении оборудования: ${error.message}`);
     }
-}
-
-
-let companiesData = [];
-let unitsData = [];
-
-// Загружаем данные компаний и единиц измерения при старте
-async function loadReferenceData() {
-    try {
-        const [companiesResponse, unitsResponse] = await Promise.all([
-            fetch('/company/list/'),
-            fetch('/unit/list/')
-        ]);
-
-        if (!companiesResponse.ok || !unitsResponse.ok) {
-            throw new Error('Ошибка загрузки справочников');
-        }
-
-        companiesData = await companiesResponse.json();
-        unitsData = await unitsResponse.json();
-
-    } catch (error) {
-        console.error('Ошибка загрузки справочных данных:', error);
-    }
-}
-
-// Функция для заполнения выпадающего списка компаний
-function populateCompanySelect(selectElement, selectedCompanyId) {
-    selectElement.innerHTML = '<option value=""></option>';
-
-    companiesData.forEach(company => {
-        const option = document.createElement('option');
-        option.value = company.id;
-        option.textContent = company.short_name;
-        option.selected = company.id === selectedCompanyId;
-        selectElement.appendChild(option);
-    });
-}
-
-// Функция для заполнения выпадающего списка единиц измерения
-function populateUnitSelect(selectElement, selectedUnitId) {
-    selectElement.innerHTML = '<option value=""></option>';
-
-    unitsData.forEach(unit => {
-        const option = document.createElement('option');
-        option.value = unit.id;
-        option.textContent = unit.short_name;
-        option.selected = unit.id === selectedUnitId;
-        selectElement.appendChild(option);
-    });
-}
-
-let selectedTypeForNew = null;
-
-
-
-// Функция для добавления нового оборудования
-async function addNewEquipment() {
-    // Собираем данные оборудования
-    const equipmentData = {
-        art: document.getElementById('newArt').value.trim(),
-        name: document.getElementById('newName').value.trim(),
-        company_id: document.getElementById('newCompanyId').value ? parseInt(document.getElementById('newCompanyId').value) : null,
-        unit_id: document.getElementById('newUnitId').value ? parseInt(document.getElementById('newUnitId').value) : null,
-        type_id: selectedTypeForNew ? selectedTypeForNew.id : null // Используем selectedTypeForNew
-    };
-
-    // Проверяем обязательные поля
-    if (!equipmentData.art || !equipmentData.name || !equipmentData.company_id || !equipmentData.unit_id || !equipmentData.type_id) {
-        alert('Пожалуйста, заполните артикул, название оборудования, компанию, ед. изм., тип');
-        return;
-    }
-
-    // Собираем характеристики
-    const characteristicData = {
-        DI: document.getElementById('newDI').value ? parseInt(document.getElementById('newDI').value) : null,
-        DO: document.getElementById('newDO').value ? parseInt(document.getElementById('newDO').value) : null,
-        AI: document.getElementById('newAI').value ? parseInt(document.getElementById('newAI').value) : null,
-        AO: document.getElementById('newAO').value ? parseInt(document.getElementById('newAO').value) : null,
-        RTD: document.getElementById('newRTD').value ? parseInt(document.getElementById('newRTD').value) : null,
-        AIR: document.getElementById('newAIR').value ? parseInt(document.getElementById('newAIR').value) : null,
-        WT: document.getElementById('newWT').value ? parseInt(document.getElementById('newWT').value) : null,
-        protocol: document.getElementById('newProtocol').value.trim() || null,
-        PS: document.getElementById('newPS').value || null,
-        U: document.getElementById('newU').value ? parseInt(document.getElementById('newU').value) : null,
-        I: document.getElementById('newI').value ? parseInt(document.getElementById('newI').value) : null,
-        P: document.getElementById('newP').value ? parseInt(document.getElementById('newP').value) : null,
-        type: document.getElementById('newConnectionType').value || null
-    };
-
-    // Проверяем, есть ли хоть одна характеристика
-    const hasCharacteristicData = Object.values(characteristicData).some(val =>
-        val !== null && val !== '' && val !== undefined
-    );
-
-    const payload = {
-        ...equipmentData,
-        characteristic: hasCharacteristicData ? characteristicData : null
-    };
-
-    try {
-
-        const response = await fetch('/equipment/add_with_characteristic/', {
-            method: 'POST',
-            headers: {
-                'Content-Type': 'application/json',
-            },
-            body: JSON.stringify(payload)
-        });
-
-        if (!response.ok) {
-            throw new Error(`Ошибка добавления: ${response.status}`);
-        }
-
-        const result = await response.json();
-
-
-        clearNewEquipmentForm();
-
-        // Обновляем таблицу
-        await loadEquipmentData();
-
-    } catch (error) {
-        alert(`Ошибка при добавлении оборудования: ${error.message}`);
-    }
-}
-
-// Функция для очистки формы
-function clearNewEquipmentForm() {
-    document.getElementById('newArt').value = '';
-    document.getElementById('newName').value = '';
-    document.getElementById('newDI').value = '';
-    document.getElementById('newDO').value = '';
-    document.getElementById('newAI').value = '';
-    document.getElementById('newAO').value = '';
-    document.getElementById('newRTD').value = '';
-    document.getElementById('newAIR').value = '';
-    document.getElementById('newWT').value = '';
-    document.getElementById('newProtocol').value = '';
-    document.getElementById('newPS').value = '';
-    document.getElementById('newU').value = '';
-    document.getElementById('newI').value = '';
-    document.getElementById('newP').value = '';
-    document.getElementById('newConnectionType').value = '';
-    document.getElementById('newCompanyId').value = '';
-    document.getElementById('newUnitId').value = '';
-
-    // Восстанавливаем кнопку выбора типа
-    resetTypeSelectionButton();
-}
-
-// Функция для сброса кнопки выбора типа
-function resetTypeSelectionButton() {
-    const typeCell = document.querySelector('.add-new-row [data-field="type_id"]');
-    if (typeCell) {
-        typeCell.innerHTML = `
-            <button class="btn btn-select-type" onclick="openTypeSelection('new')">Выбрать тип</button>
-            <span id="selectedTypeName" style="display: none; margin-left: 5px;"></span>
-        `;
-    }
-
-    selectedTypeForNew = null;
-}
-
-// Обновите функцию confirmTypeSelection для работы с новым оборудованием
-function confirmTypeSelection() {
-    if (!selectedType) {
-        alert('Пожалуйста, выберите тип оборудования');
-        return;
-    }
-
-    if (currentEquipmentId === 'new') {
-        // Для строки добавления нового оборудования
-        updateNewEquipmentType(selectedType);
-    } else {
-        // Для существующего оборудования
-        updateTypeCell(currentEquipmentId, selectedType);
-    }
-
-    closeTypeModal();
-}
-
-// Функция для обновления типа в строке добавления нового оборудования
-function updateNewEquipmentType(type) {
-    const typeCell = document.querySelector('.add-new-row [data-field="type_id"]');
-    if (!typeCell) return;
-
-    // Заменяем кнопку на выбранный тип
-    typeCell.innerHTML = `
-        <span class="cell-text" style="cursor: pointer; width: 100%; text-align: center; font-weight: 500; color: #2e7d32;">
-            ${escapeHtml(type.name)}
-        </span>
-    `;
-
-    // Сохраняем выбранный тип
-    selectedTypeForNew = type;
-
-    // Добавляем обработчик для повторного открытия выбора типа
-    const typeText = typeCell.querySelector('.cell-text');
-    typeText.addEventListener('click', function () {
-        openTypeSelection('new');
-    });
-}
-
-
-// Заполняем выпадающие списки компаний и единиц измерения при загрузке
-async function loadReferenceData() {
-    try {
-        const [companiesResponse, unitsResponse] = await Promise.all([
-            fetch('/company/list/'),
-            fetch('/unit/list/')
-        ]);
-
-        if (!companiesResponse.ok || !unitsResponse.ok) {
-            throw new Error('Ошибка загрузки справочников');
-        }
-
-        companiesData = await companiesResponse.json();
-        unitsData = await unitsResponse.json();
-
-        // Заполняем выпадающие списки для нового оборудования
-        populateCompanySelect(document.getElementById('newCompanyId'), null);
-        populateUnitSelect(document.getElementById('newUnitId'), null);
-
-    } catch (error) {
-        console.error('Ошибка загрузки справочных данных:', error);
-    }
-}
-
-
-
-
-// Глобальные переменные для управления типами
-let typeGroupsData = [];
-let currentEquipmentId = null;
-let selectedType = null;
-
-// Функция для открытия окна выбора типа
-async function openTypeSelection(equipmentId) {
-    currentEquipmentId = equipmentId;
-    selectedType = null;
-
-    try {
-        const response = await fetch('/type/group/list_full/');
-        if (!response.ok) {
-            throw new Error('Ошибка загрузки типов оборудования');
-        }
-
-        typeGroupsData = await response.json();
-        displayTypeTree();
-        document.getElementById('typeSelectionModal').style.display = 'block';
-
-    } catch (error) {
-        alert(`Ошибка при загрузке типов: ${error.message}`);
-    }
-}
-
-// Функция для отображения дерева типов
-function displayTypeTree() {
-    const container = document.getElementById('typeTreeContainer');
-    container.innerHTML = '';
-
-    // Информация о выбранном типе
-    const selectedInfo = document.createElement('div');
-    selectedInfo.id = 'selectedTypeInfo';
-    selectedInfo.className = 'selected-type-info';
-    selectedInfo.style.display = 'none';
-    selectedInfo.innerHTML = '<strong>Выбран тип:</strong> <span id="selectedTypeDisplay"></span>';
-    container.appendChild(selectedInfo);
-
-    // Дерево типов
-    const tree = document.createElement('div');
-    tree.className = 'type-tree';
-
-    typeGroupsData.forEach(group => {
-        const groupElement = document.createElement('div');
-        groupElement.className = 'type-group';
-
-        groupElement.innerHTML = `
-            <div class="type-group-header" onclick="toggleTypeGroup(this)">
-                <span class="group-name">${escapeHtml(group.name)}</span>
-                <span class="type-group-count">${group.types ? group.types.length : 0}</span>
-            </div>
-            <div class="type-group-content" style="display: none;">
-                ${group.types && group.types.length > 0
-                ? group.types.map(type => `
-                        <div class="type-item" 
-                             data-type-id="${type.id}" 
-                             data-type-name="${escapeHtml(type.name)}"
-                             onclick="selectType(this, ${type.id}, '${escapeHtml(type.name)}')">
-                            <div>
-                                <div class="type-name">${escapeHtml(type.name)}</div>
-                                ${type.description ? `<div class="type-description">${escapeHtml(type.description)}</div>` : ''}
-                            </div>
-                        </div>
-                    `).join('')
-                : '<div class="no-types">Нет доступных типов в этой группе</div>'
-            }
-            </div>
-        `;
-
-        tree.appendChild(groupElement);
-    });
-
-    container.appendChild(tree);
-}
-
-// Функция для выбора типа
-function selectType(element, typeId, typeName) {
-    // Убираем выделение у всех типов
-    document.querySelectorAll('.type-item').forEach(item => {
-        item.classList.remove('selected');
-    });
-
-    // Выделяем выбранный тип
-    element.classList.add('selected');
-
-    // Сохраняем выбранный тип
-    selectedType = {
-        id: typeId,
-        name: typeName
-    };
-
-    // Показываем информацию о выбранном типе
-    const selectedInfo = document.getElementById('selectedTypeInfo');
-    const selectedDisplay = document.getElementById('selectedTypeDisplay');
-    selectedDisplay.textContent = typeName;
-    selectedInfo.style.display = 'block';
-}
-
-// Функция для раскрытия/скрытия группы
-function toggleTypeGroup(header) {
-    const content = header.nextElementSibling;
-    const isVisible = content.style.display === 'block';
-
-    // Закрываем все другие группы
-    document.querySelectorAll('.type-group-content').forEach(groupContent => {
-        groupContent.style.display = 'none';
-    });
-
-    // Открываем/закрываем текущую группу
-    content.style.display = isVisible ? 'none' : 'block';
-}
-
-
-// Функция для обновления ячейки типа в таблице
-function updateTypeCell(equipmentId, type) {
-    const row = document.querySelector(`.grid-row [data-id="${equipmentId}"]`)?.closest('.grid-row');
-    if (!row) return;
-
-    const typeCell = row.querySelector('[data-field="type_id"]');
-    const typeText = typeCell?.querySelector('.cell-text');
-
-    if (typeCell && typeText) {
-        // Сохраняем ID типа в data-атрибут
-        typeCell.dataset.typeId = type.id;
-        // Отображаем сокращенное имя типа
-        typeText.textContent = type.name;
-
-        // Обновляем локальные данные
-        updateTypeInLocalData(equipmentId, type);
-    }
-}
-
-// Функция для обновления локальных данных
-function updateTypeInLocalData(equipmentId, type) {
-    const equipment = equipmentData.find(e => e.id == equipmentId);
-    if (equipment) {
-        equipment.type_id = type.id;
-        equipment.type = {
-            id: type.id,
-            name: type.name
-        };
-    }
-}
-
-// Функция для закрытия модального окна
-function closeTypeModal() {
-    document.getElementById('typeSelectionModal').style.display = 'none';
-    selectedType = null;
-    currentEquipmentId = null;
-}
-
-// Функция escapeHtml для безопасности
-function escapeHtml(unsafe) {
-    if (unsafe === null || unsafe === undefined) return '';
-    return unsafe
-        .toString()
-        .replace(/&/g, "&amp;")
-        .replace(/</g, "&lt;")
-        .replace(/>/g, "&gt;")
-        .replace(/"/g, "&quot;")
-        .replace(/'/g, "&#039;");
 }

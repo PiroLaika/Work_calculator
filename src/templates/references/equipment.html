@@ -19,12 +19,134 @@
 
 
     <div class="equipment-container">
-        <div class="equipment-menu">Меню
+        <div class="equipment-menu">
+            <div class="types-container">
+                <div class="header-actions">
+                    <button class="btn btn-primary" onclick="openGroupModal()">+ Группа</button>
+                    <button class="btn btn-success" onclick="openTypeModal()">+ Тип</button>
+                </div>
+            </div>
         </div>
         <div class="equipment-body">
             <div id="equipment-tree" class="equipment-tree">Дерево
             </div>
-            <div id="equipment-tree" class="equipment-params">Параметры
+            <div id="equipment-params" class="equipment-params" data-id="">
+
+                <div class="tabs">
+                    <button class="tab-button active" onclick="openTab(event, 'main-tab')">Основные параметры</button>
+                    <button class="tab-button" onclick="openTab(event, 'characteristic-tab')">Характеристики</button>
+                </div>
+
+                <div id="main-tab" class="tab-content active">
+                    <div class="form-group">
+                        <label for="paramArt">Артикул *</label>
+                        <input type="text" id="paramArt" class="form-input" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="paramName">Название *</label>
+                        <input type="text" id="paramName" class="form-input" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="paramCompany">Компания *</label>
+                        <select id="paramCompany" class="form-select" required>
+                            <option value="">Выберите компанию</option>
+                        </select>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="paramUnit">Единица измерения *</label>
+                        <select id="paramUnit" class="form-select" required>
+                            <option value="">Выберите единицу измерения</option>
+                        </select>
+                    </div>                   
+                </div>
+
+                <div id="characteristic-tab" class="tab-content">
+                    <div class="characteristic-grid">
+                        <div class="form-group">
+                            <label for="paramDI">DI</label>
+                            <input type="number" id="paramDI" class="form-input">
+                        </div>
+
+                        <div class="form-group">
+                            <label for="paramDO">DO</label>
+                            <input type="number" id="paramDO" class="form-input">
+                        </div>
+
+                        <div class="form-group">
+                            <label for="paramAI">AI</label>
+                            <input type="number" id="paramAI" class="form-input">
+                        </div>
+
+                        <div class="form-group">
+                            <label for="paramAO">AO</label>
+                            <input type="number" id="paramAO" class="form-input">
+                        </div>
+
+                        <div class="form-group">
+                            <label for="paramRTD">RTD</label>
+                            <input type="number" id="paramRTD" class="form-input">
+                        </div>
+
+                        <div class="form-group">
+                            <label for="paramAIR">AIR</label>
+                            <input type="number" id="paramAIR" class="form-input">
+                        </div>
+
+                        <div class="form-group">
+                            <label for="paramWT">WT</label>
+                            <input type="number" id="paramWT" class="form-input">
+                        </div>
+
+                        <div class="form-group">
+                            <label for="paramProtocol">Протокол</label>
+                            <input type="text" id="paramProtocol" class="form-input">
+                        </div>
+
+                        <div class="form-group">
+                            <label for="paramPS">AC/DC</label>
+                            <select id="paramPS" class="form-select">
+                                <option value=""></option>
+                                <option value="AC">AC</option>
+                                <option value="DC">DC</option>
+                                <option value="AC/DC">AC/DC</option>
+                            </select>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="paramU">U (В)</label>
+                            <input type="number" id="paramU" class="form-input">
+                        </div>
+
+                        <div class="form-group">
+                            <label for="paramI">I (А)</label>
+                            <input type="number" id="paramI" class="form-input">
+                        </div>
+
+                        <div class="form-group">
+                            <label for="paramP">P (Вт)</label>
+                            <input type="number" id="paramP" class="form-input">
+                        </div>
+
+                        <div class="form-group">
+                            <label for="paramConnectionType">∆/Y</label>
+                            <select id="paramConnectionType" class="form-select">
+                                <option value=""></option>
+                                <option value="∆">∆</option>
+                                <option value="Y">Y</option>
+                                <option value="∆/Y">∆/Y</option>
+                            </select>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="params-footer">
+                    <button class="btn btn-save" onclick="saveEquipment()">Сохранить</button>
+                    <button class="btn btn-cancel" onclick="cancelEquipmentEdit()">Отменить</button>
+                    <button class="btn btn-delete" onclick="deleteEquipment()">Удалить</button>
+                </div>
             </div>
         </div>
     </div>
