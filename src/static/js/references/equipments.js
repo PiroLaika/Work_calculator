@@ -51,7 +51,9 @@ async function loadGroupTypeData() {
         displayGroupTypeData(equipmentData);
 
     } catch (error) {
-        showError(`Не удалось загрузить данные: ${error.message}`);
+
+        console.log(`Ошибка: ${error.message}`);
+
     }
 }
 
@@ -69,6 +71,7 @@ function displayGroupTypeData(groupTypes) {
         createTreeGroupTypes(group, tree);
 
     });
+    createAddGroupRow(tree);
 }
 
 // Cоздание дерева
@@ -95,6 +98,9 @@ function createTreeGroupTypes(groupType, parentElement) {
 
         createTypeGroup(type, groupTypeBody, level + 1)
     });
+    console.log(parentElement);
+
+
 }
 
 // Функция создания строки Group
@@ -146,6 +152,125 @@ function createTypeRow(type, level) {
     return typeRow;
 }
 
+// Функция создания строки добавления Group
+function createAddGroupRow(parentElement) {
+    const groupAddRow = document.createElement('div');
+    groupAddRow.className = 'group-add-row';
+    parentElement.appendChild(groupAddRow);
+    groupAddRow.onclick = function () {
+        openGroupModal();
+    };
+    groupAddRow.innerHTML = `        
+            <p class="group-text">
+                + Добавить группу
+            </p>        
+        `;
+}
+
+// Функции для работы с группами в модальном окне
+function openGroupModal(groupId = null) {
+    currentGroupId = groupId;
+
+    const modalTitle = document.getElementById('groupModalTitle');
+    const nameInput = document.getElementById('groupName');
+    const descriptionInput = document.getElementById('groupDescription');
+    console.log(groupId);
+
+    if (groupId) {
+        // Режим редактирования
+        modalTitle.textContent = 'Редактировать группу';
+        const group = groupsList.find(g => g.id === groupId);
+        if (group) {
+            nameInput.value = group.name;
+            descriptionInput.value = group.description || '';
+        }
+    } else {
+        // Режим добавления
+        modalTitle.textContent = 'Добавить группу';
+        nameInput.value = '';
+        descriptionInput.value = '';
+    }
+
+    document.getElementById('groupModal').style.display = 'block';
+}
+
+function closeGroupModal() {
+    document.getElementById('groupModal').style.display = 'none';
+    currentGroupId = null;
+}
+
+async function saveGroup() {
+    const name = document.getElementById('groupName').value.trim();
+    const description = document.getElementById('groupDescription').value.trim();
+
+    if (!name) {
+        alert('Пожалуйста, введите название группы');
+        return;
+    }
+
+    const groupData = {
+        name: name,
+        description: description || null
+    };
+
+    try {
+        let response;
+
+        if (currentGroupId) {
+            // Редактирование
+            groupData.id = currentGroupId;
+            response = await fetch('/type/group/update/', {
+                method: 'PUT',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(groupData)
+            });
+        } else {
+            // Добавление
+            response = await fetch('/type/group/add/', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(groupData)
+            });
+        }
+
+        if (!response.ok) {
+            throw new Error(`Ошибка сохранения: ${response.status}`);
+        }
+
+
+        closeGroupModal();
+        await loadGroups();
+
+    } catch (error) {
+        alert(`Ошибка при сохранении группы: ${error.message}`);
+    }
+}
+
+async function deleteGroup(groupId) {
+    const group = groupsList.find(g => g.id === groupId);
+    if (!group) return;
+
+    if (!confirm(`Вы уверены, что хотите удалить группу "${group.name}"? Все типы в этой группе также будут удалены.`)) {
+        return;
+    }
+
+    try {
+        const response = await fetch(`/type/group/delete/${groupId}/`, {
+            method: 'DELETE',
+            headers: { 'Content-Type': 'application/json' }
+        });
+
+        if (!response.ok) {
+            throw new Error(`Ошибка удаления: ${response.status}`);
+        }
+
+
+        await loadGroups();
+
+    } catch (error) {
+        alert(`Ошибка при удалении группы: ${error.message}`);
+    }
+}
 //-------------------------------------------------------------------------------------------------------------------------------------------------------
 
 // Обработчик клика по строкам Type для загрузки Equipment
@@ -208,6 +333,7 @@ function addEquipmentToType(typeId, parentElement, equipmentList) {
             type.equipment = [];
         }
     }
+
 }
 
 // Функция создания строки equipment
@@ -226,6 +352,8 @@ function createEquipmentRow(equipment, parentElement, typeId) {
 
     return equipmentRow;
 }
+
+
 
 
 //-------------------------------------------------------------------------------------------------------------------------------------------------------
@@ -449,7 +577,7 @@ async function saveEquipment() {
         art: null,
         name: null,
         company_id: null,
-        unit_id: null,        
+        unit_id: null,
         characteristic: null
     };
 
@@ -478,7 +606,7 @@ async function saveEquipment() {
 
     try {
         console.log(payload);
-        
+
         const response = await fetch('/equipment/update_with_characteristic/', {
             method: 'PUT',
             headers: {
