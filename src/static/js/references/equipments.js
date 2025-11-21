@@ -98,7 +98,7 @@ function createTreeGroupTypes(groupType, parentElement) {
 
         createTypeGroup(type, groupTypeBody, level + 1)
     });
-    console.log(parentElement);
+    
 
 
 }
@@ -173,8 +173,7 @@ function openGroupModal(groupId = null) {
 
     const modalTitle = document.getElementById('groupModalTitle');
     const nameInput = document.getElementById('groupName');
-    const descriptionInput = document.getElementById('groupDescription');
-    console.log(groupId);
+    const descriptionInput = document.getElementById('groupDescription');    
 
     if (groupId) {
         // Режим редактирования
@@ -232,14 +231,15 @@ async function saveGroup() {
                 body: JSON.stringify(groupData)
             });
         }
-
+        console.log(await response.json());
+        
         if (!response.ok) {
             throw new Error(`Ошибка сохранения: ${response.status}`);
         }
 
 
         closeGroupModal();
-        await loadGroups();
+        //await loadGroups();
 
     } catch (error) {
         alert(`Ошибка при сохранении группы: ${error.message}`);
@@ -263,7 +263,6 @@ async function deleteGroup(groupId) {
         if (!response.ok) {
             throw new Error(`Ошибка удаления: ${response.status}`);
         }
-
 
         await loadGroups();
 
@@ -604,8 +603,7 @@ async function saveEquipment() {
         payload.characteristic = null;
     }
 
-    try {
-        console.log(payload);
+    try {       
 
         const response = await fetch('/equipment/update_with_characteristic/', {
             method: 'PUT',

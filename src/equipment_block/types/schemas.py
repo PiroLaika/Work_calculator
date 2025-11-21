@@ -46,6 +46,9 @@ class STypeUpdate(BaseModel):
     description: str | None = Field(None, description="Описание типа")
     group_id: int | None = Field(None, description="ID группы типа")
 
+class STypeGroupBasicResponse(STypeGroupBase):
+    id: int = Field(..., description="ID группы")
+
 class STypeGroupFullResponse(STypeGroupBase):
     id: int = Field(..., description="ID группы")
     types: list[STypeBasicResponse] = Field(..., description="Типы входящие в группу")

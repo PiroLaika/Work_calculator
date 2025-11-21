@@ -58,10 +58,10 @@ async def get_full_groups() -> list[STypeGroupFullResponse]:
     return groups
 
 @router.post("/group/add/")
-async def add_group(group: STypeGroupAdd) -> dict:
+async def add_group(group: STypeGroupAdd) -> STypeGroupBasicResponse | dict:
     check = await TypeGroupsDAO.add(**group.model_dump())
     if check:
-        return  {"message": F'Группа "{check.name}" успешно добавлена'}
+        return check
     else:
         return {"message": "Ошибка при добавлении группы!"}
     
