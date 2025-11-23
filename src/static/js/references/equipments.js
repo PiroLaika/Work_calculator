@@ -98,7 +98,7 @@ function createTreeGroupTypes(groupType, parentElement) {
 
         createTypeGroup(type, groupTypeBody, level + 1)
     });
-    
+    createAddTypeRow(groupTypeBody, 1);
 
 
 }
@@ -167,6 +167,37 @@ function createAddGroupRow(parentElement) {
         `;
 }
 
+// Функция создания строки добавления Type
+function createAddTypeRow(parentElement, level) {
+    const typeAddRow = document.createElement('div');
+    typeAddRow.className = 'type-add-row';
+    parentElement.appendChild(typeAddRow);
+    typeAddRow.onclick = function () {
+        openTypeModal();
+    };
+    typeAddRow.innerHTML = `        
+            <p class="type-text" style="padding-left: ${level * 20}px;">
+                + Добавить тип
+            </p>        
+        `;
+}
+
+// Функция создания строки добавления Equipment
+function createAddEquipmentRow(parentElement, level, typeId) {
+    const equipmentAddRow = document.createElement('div');
+    equipmentAddRow.className = 'equipment-add-row';
+    equipmentAddRow.dataset.typeID = typeId;
+    parentElement.appendChild(equipmentAddRow);
+    equipmentAddRow.onclick = function () {
+        openTypeModal();
+    };
+    equipmentAddRow.innerHTML = `        
+            <p class="equipment-text" style="padding-left: ${level * 20}px;">
+                + Добавить оборудование
+            </p>        
+        `;
+}
+
 // Функции для работы с группами в модальном окне
 function openGroupModal(groupId = null) {
     currentGroupId = groupId;
@@ -231,7 +262,7 @@ async function saveGroup() {
                 body: JSON.stringify(groupData)
             });
         }
-        console.log(await response.json());
+        
         
         if (!response.ok) {
             throw new Error(`Ошибка сохранения: ${response.status}`);
@@ -239,7 +270,7 @@ async function saveGroup() {
 
 
         closeGroupModal();
-        //await loadGroups();
+        await loadGroupTypeData();
 
     } catch (error) {
         alert(`Ошибка при сохранении группы: ${error.message}`);
@@ -264,12 +295,132 @@ async function deleteGroup(groupId) {
             throw new Error(`Ошибка удаления: ${response.status}`);
         }
 
-        await loadGroups();
+        await loadGroupTypeData();
 
     } catch (error) {
         alert(`Ошибка при удалении группы: ${error.message}`);
     }
 }
+
+
+// Функции для работы с типами
+function openTypeModal(typeId = null) {
+    currentTypeId = typeId;
+
+    const modalTitle = document.getElementById('typeModalTitle');
+    const groupSelect = document.getElementById('typeGroupSelect');
+    const nameInput = document.getElementById('typeName');
+    const descriptionInput = document.getElementById('typeDescription');
+
+    // Заполняем выпадающий список групп
+    groupSelect.innerHTML = '<option value="">Выберите группу</option>';
+    equipmentData.forEach(group => {
+        const option = document.createElement('option');
+        option.value = group.id;
+        option.textContent = group.name;
+        groupSelect.appendChild(option);
+    });
+
+    if (typeId) {
+        // Режим редактирования
+        modalTitle.textContent = 'Редактировать тип';
+        const type = findTypeById(typeId);
+        if (type) {
+            nameInput.value = type.name;
+            descriptionInput.value = type.description || '';
+            groupSelect.value = type.group_id;
+        }
+    } else {
+        // Режим добавления
+        modalTitle.textContent = 'Добавить тип';
+        nameInput.value = '';
+        descriptionInput.value = '';
+        groupSelect.value = '';
+    }
+
+    document.getElementById('typeModal').style.display = 'block';
+}
+
+function closeTypeModal() {
+    document.getElementById('typeModal').style.display = 'none';
+    currentTypeId = null;
+}
+
+async function saveType() {
+    const groupId = document.getElementById('typeGroupSelect').value;
+    const name = document.getElementById('typeName').value.trim();
+    const description = document.getElementById('typeDescription').value.trim();
+
+    if (!groupId || !name) {
+        alert('Пожалуйста, заполните обязательные поля (группа и название типа)');
+        return;
+    }
+
+    const typeData = {
+        name: name,
+        description: description || null,
+        group_id: parseInt(groupId)
+    };
+
+    try {
+        let response;
+
+        if (currentTypeId) {
+            // Редактирование
+            typeData.id = currentTypeId;
+            response = await fetch('/type/update/', {
+                method: 'PUT',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(typeData)
+            });
+        } else {
+            // Добавление
+            response = await fetch('/type/add/', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(typeData)
+            });
+        }
+
+        if (!response.ok) {
+            throw new Error(`Ошибка сохранения: ${response.status}`);
+        }
+
+
+        closeTypeModal();
+        await loadGroupTypeData();
+
+    } catch (error) {
+        alert(`Ошибка при сохранении типа: ${error.message}`);
+    }
+}
+
+async function deleteType(typeId) {
+    const type = findTypeById(typeId);
+    if (!type) return;
+
+    if (!confirm(`Вы уверены, что хотите удалить тип "${type.name}"?`)) {
+        return;
+    }
+
+    try {
+        const response = await fetch(`/type/delete/${typeId}/`, {
+            method: 'DELETE',
+            headers: { 'Content-Type': 'application/json' }
+        });
+
+        if (!response.ok) {
+            throw new Error(`Ошибка удаления: ${response.status}`);
+        }
+
+
+        await loadGroupTypeData();
+
+    } catch (error) {
+        alert(`Ошибка при удалении типа: ${error.message}`);
+    }
+}
+
 //-------------------------------------------------------------------------------------------------------------------------------------------------------
 
 // Обработчик клика по строкам Type для загрузки Equipment
@@ -285,7 +436,9 @@ equipmentTree.addEventListener('click', async function (e) {
         // Проверяем, есть ли уже equipment    
         if (typeBody.innerHTML === '') {
             await loadEquipmentData(typeId, typeBody);
+            createAddEquipmentRow(typeBody, 2);
         }
+        
     }
 });
 
