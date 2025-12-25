@@ -188,9 +188,7 @@ function createAddEquipmentRow(parentElement, level, typeId) {
     equipmentAddRow.className = 'equipment-add-row';
     equipmentAddRow.dataset.typeID = typeId;
     parentElement.appendChild(equipmentAddRow);
-    equipmentAddRow.onclick = function () {
-        openTypeModal();
-    };
+
     equipmentAddRow.innerHTML = `        
             <p class="equipment-text" style="padding-left: ${level * 20}px;">
                 + Добавить оборудование
@@ -204,7 +202,7 @@ function openGroupModal(groupId = null) {
 
     const modalTitle = document.getElementById('groupModalTitle');
     const nameInput = document.getElementById('groupName');
-    const descriptionInput = document.getElementById('groupDescription');    
+    const descriptionInput = document.getElementById('groupDescription');
 
     if (groupId) {
         // Режим редактирования
@@ -262,8 +260,8 @@ async function saveGroup() {
                 body: JSON.stringify(groupData)
             });
         }
-        
-        
+
+
         if (!response.ok) {
             throw new Error(`Ошибка сохранения: ${response.status}`);
         }
@@ -438,7 +436,7 @@ equipmentTree.addEventListener('click', async function (e) {
             await loadEquipmentData(typeId, typeBody);
             createAddEquipmentRow(typeBody, 2);
         }
-        
+
     }
 });
 
@@ -513,6 +511,7 @@ function createEquipmentRow(equipment, parentElement, typeId) {
 // Обработчик клика по строкам Equipment
 equipmentTree.addEventListener('click', function (e) {
     const gridItem = e.target.closest('.equipment-row-text');
+    const gridItemAdd = e.target.closest('.equipment-add-row');
     if (gridItem) {
         const equipmentId = parseInt(gridItem.dataset.equipmentId);
         const typeId = parseInt(gridItem.dataset.typeId);
@@ -529,6 +528,9 @@ equipmentTree.addEventListener('click', function (e) {
                 }
             }
         }
+    }
+    else if (gridItemAdd) {
+        showEquipmentParams();
     }
 
 });
@@ -560,46 +562,88 @@ function openTab(evt, tabName) {
 let select_equipment_id; //Переменная для сохранения выбранного оборудования
 
 // Функция для отображения данных оборудования в форме
-function showEquipmentParams(equipment) {
-    const container = document.getElementById('equipment-params');
+function showEquipmentParams(equipment = null) {
+    if (equipment) {
+        const container = document.getElementById('equipment-params');
 
-    // Сохраняем оригинальные данные для отмены
-    originalEquipmentData = JSON.parse(JSON.stringify(equipment));
+        // Сохраняем оригинальные данные для отмены
+        originalEquipmentData = JSON.parse(JSON.stringify(equipment));
 
-    // Устанавливаем ID в dataset
-    container.dataset.id = equipment.id;
+        // Устанавливаем ID в dataset
+        container.dataset.id = equipment.id;
 
-    // Устанавливаем ID в переменную
-    select_equipment_id = equipment.id;
-    // Основные параметры
-    document.getElementById('paramArt').value = equipment.art || '';
-    document.getElementById('paramName').value = equipment.name || '';
+        // Устанавливаем ID в переменную
+        select_equipment_id = equipment.id;
+        // Основные параметры
+        document.getElementById('paramArt').value = equipment.art || '';
+        document.getElementById('paramName').value = equipment.name || '';
 
-    // Заполняем выпадающие списки
-    populateCompanySelect(equipment.company_id);
-    populateUnitSelect(equipment.unit_id);
+        // Заполняем выпадающие списки
+        populateCompanySelect(equipment.company_id);
+        populateUnitSelect(equipment.unit_id);
 
-    // Характеристики
-    const char = equipment.characteristic || {};
-    document.getElementById('paramDI').value = char.DI || '';
-    document.getElementById('paramDO').value = char.DO || '';
-    document.getElementById('paramAI').value = char.AI || '';
-    document.getElementById('paramAO').value = char.AO || '';
-    document.getElementById('paramRTD').value = char.RTD || '';
-    document.getElementById('paramAIR').value = char.AIR || '';
-    document.getElementById('paramWT').value = char.WT || '';
-    document.getElementById('paramProtocol').value = char.protocol || '';
-    document.getElementById('paramPS').value = char.PS || '';
-    document.getElementById('paramU').value = char.U || '';
-    document.getElementById('paramI').value = char.I || '';
-    document.getElementById('paramP').value = char.P || '';
-    document.getElementById('paramConnectionType').value = char.type || '';
+        // Характеристики
+        const char = equipment.characteristic || {};
+        document.getElementById('paramDI').value = char.DI || '';
+        document.getElementById('paramDO').value = char.DO || '';
+        document.getElementById('paramAI').value = char.AI || '';
+        document.getElementById('paramAO').value = char.AO || '';
+        document.getElementById('paramRTD').value = char.RTD || '';
+        document.getElementById('paramAIR').value = char.AIR || '';
+        document.getElementById('paramWT').value = char.WT || '';
+        document.getElementById('paramProtocol').value = char.protocol || '';
+        document.getElementById('paramPS').value = char.PS || '';
+        document.getElementById('paramU').value = char.U || '';
+        document.getElementById('paramI').value = char.I || '';
+        document.getElementById('paramP').value = char.P || '';
+        document.getElementById('paramConnectionType').value = char.type || '';
 
-    // Показываем контейнер
-    container.style.display = 'block';
+        // Показываем контейнер
+        container.style.display = 'block';
 
-    // Активируем первую вкладку
-    openTab({ currentTarget: document.querySelector('.tab-button') }, 'main-tab');
+        // Активируем первую вкладку
+        openTab({ currentTarget: document.querySelector('.tab-button') }, 'main-tab');
+    }
+    else {
+        const container = document.getElementById('equipment-params');
+
+        // Сохраняем оригинальные данные для отмены
+        originalEquipmentData = JSON.parse(JSON.stringify(equipment));
+
+        // Устанавливаем ID в dataset
+        container.dataset.id = null;
+
+        // Устанавливаем ID в переменную
+        select_equipment_id = 0;
+        // Основные параметры
+        document.getElementById('paramArt').value = '';
+        document.getElementById('paramName').value = '';
+
+        // Заполняем выпадающие списки
+        populateCompanySelect();
+        populateUnitSelect();
+
+        // Характеристики        
+        document.getElementById('paramDI').value = '';
+        document.getElementById('paramDO').value = '';
+        document.getElementById('paramAI').value = '';
+        document.getElementById('paramAO').value = '';
+        document.getElementById('paramRTD').value = '';
+        document.getElementById('paramAIR').value = '';
+        document.getElementById('paramWT').value = '';
+        document.getElementById('paramProtocol').value = '';
+        document.getElementById('paramPS').value = '';
+        document.getElementById('paramU').value = '';
+        document.getElementById('paramI').value = '';
+        document.getElementById('paramP').value = '';
+        document.getElementById('paramConnectionType').value = '';
+
+        // Показываем контейнер
+        container.style.display = 'block';
+
+        // Активируем первую вкладку
+        openTab({ currentTarget: document.querySelector('.tab-button') }, 'main-tab');
+    }
 }
 
 
@@ -717,11 +761,6 @@ equipmentTree.addEventListener('click', function (e) {
 
 // Сохранить изменения оборудования
 async function saveEquipment() {
-    if (!select_equipment_id || select_equipment_id == 0) {
-        alert('Оборудование не найдено');
-        return;
-    }
-
     // Собираем данные для отправки в формате SEquipmentWithCharacteristicAdd
     const payload = {
         // Основные поля оборудования 
@@ -745,7 +784,6 @@ async function saveEquipment() {
     payload.unit_id = parseInt(unit) || null;
 
     // Получаем характеристики
-
     const characteristics = collectCharacteristics();
 
     // Добавляем характеристики только если есть данные
@@ -756,21 +794,41 @@ async function saveEquipment() {
         payload.characteristic = null;
     }
 
-    try {       
+    try {
+        // Добавляем новое оборудование
+        if (select_equipment_id == 0) {
+            const response = await fetch('/equipment/add_with_characteristic/', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                },
+                body: JSON.stringify(payload)
+            });
 
-        const response = await fetch('/equipment/update_with_characteristic/', {
-            method: 'PUT',
-            headers: {
-                'Content-Type': 'application/json',
-            },
-            body: JSON.stringify(payload)
-        });
+            if (!response.ok) {
+                throw new Error(`Ошибка добавления: ${response.status}`);
+            }
 
-        if (!response.ok) {
-            throw new Error(`Ошибка обновления: ${response.status}`);
+            const result = await response.json();
+        }
+        // Обновляем оборудование
+        else {
+
+            const response = await fetch('/equipment/update_with_characteristic/', {
+                method: 'PUT',
+                headers: {
+                    'Content-Type': 'application/json',
+                },
+                body: JSON.stringify(payload)
+            });
+
+            if (!response.ok) {
+                throw new Error(`Ошибка обновления: ${response.status}`);
+            }
+
+            const result = await response.json();
         }
 
-        const result = await response.json();
 
         // Обновляем отображаемые значения в таблице
         row.querySelectorAll('.editable').forEach(cell => {
