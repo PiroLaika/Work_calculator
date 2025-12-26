@@ -1,5 +1,5 @@
 const equipmentTree = document.getElementById('equipment-tree');
-
+let select_type_id; //Переменная для сохранения выбранного типа
 
 document.addEventListener('DOMContentLoaded', function () {
 
@@ -186,10 +186,10 @@ function createAddTypeRow(parentElement, level) {
 function createAddEquipmentRow(parentElement, level, typeId) {
     const equipmentAddRow = document.createElement('div');
     equipmentAddRow.className = 'equipment-add-row';
-    equipmentAddRow.dataset.typeID = typeId;
+    equipmentAddRow.dataset.typeId = typeId;
     parentElement.appendChild(equipmentAddRow);
 
-    equipmentAddRow.innerHTML = `        
+    equipmentAddRow.innerHTML = `
             <p class="equipment-text" style="padding-left: ${level * 20}px;">
                 + Добавить оборудование
             </p>        
@@ -434,7 +434,7 @@ equipmentTree.addEventListener('click', async function (e) {
         // Проверяем, есть ли уже equipment    
         if (typeBody.innerHTML === '') {
             await loadEquipmentData(typeId, typeBody);
-            createAddEquipmentRow(typeBody, 2);
+            createAddEquipmentRow(typeBody, 2, typeId);
         }
 
     }
@@ -515,21 +515,25 @@ equipmentTree.addEventListener('click', function (e) {
     if (gridItem) {
         const equipmentId = parseInt(gridItem.dataset.equipmentId);
         const typeId = parseInt(gridItem.dataset.typeId);
+        select_type_id = typeId;
+        
+        
 
         for (const group of equipmentData) {
             // Ищем с приведением типов
             for (const type of group.types) {
-
                 if (type.id == typeId && type.equipment) {
-
                     equipment = type.equipment.find(e => parseInt(e.id) === equipmentId);
-
                     showEquipmentParams(equipment);
                 }
             }
         }
     }
     else if (gridItemAdd) {
+        console.log(gridItemAdd);
+        select_type_id = gridItemAdd.dataset.typeId;
+        console.log(select_type_id);
+        
         showEquipmentParams();
     }
 
@@ -561,6 +565,7 @@ function openTab(evt, tabName) {
 
 let select_equipment_id; //Переменная для сохранения выбранного оборудования
 
+
 // Функция для отображения данных оборудования в форме
 function showEquipmentParams(equipment = null) {
     if (equipment) {
@@ -572,8 +577,9 @@ function showEquipmentParams(equipment = null) {
         // Устанавливаем ID в dataset
         container.dataset.id = equipment.id;
 
-        // Устанавливаем ID в переменную
+        // Устанавливаем ID в переменные
         select_equipment_id = equipment.id;
+
         // Основные параметры
         document.getElementById('paramArt').value = equipment.art || '';
         document.getElementById('paramName').value = equipment.name || '';
@@ -613,8 +619,9 @@ function showEquipmentParams(equipment = null) {
         // Устанавливаем ID в dataset
         container.dataset.id = null;
 
-        // Устанавливаем ID в переменную
-        select_equipment_id = 0;
+        // Устанавливаем ID в переменные
+        select_equipment_id = 0;        
+
         // Основные параметры
         document.getElementById('paramArt').value = '';
         document.getElementById('paramName').value = '';
@@ -776,12 +783,14 @@ async function saveEquipment() {
     const art = document.getElementById('paramArt').value;
     const name = document.getElementById('paramName').value;
     const company = document.getElementById('paramCompany').value;
-    const unit = document.getElementById('paramUnit').value;
+    const unit = document.getElementById('paramUnit').value;    
+
+    payload.type_id = select_type_id;
 
     payload.art = art || null;
     payload.name = name || null;
     payload.company_id = parseInt(company) || null;
-    payload.unit_id = parseInt(unit) || null;
+    payload.unit_id = parseInt(unit) || null;    
 
     // Получаем характеристики
     const characteristics = collectCharacteristics();
@@ -797,6 +806,7 @@ async function saveEquipment() {
     try {
         // Добавляем новое оборудование
         if (select_equipment_id == 0) {
+            delete payload.id;
             const response = await fetch('/equipment/add_with_characteristic/', {
                 method: 'POST',
                 headers: {
@@ -804,6 +814,8 @@ async function saveEquipment() {
                 },
                 body: JSON.stringify(payload)
             });
+
+            console.log('Данные для нового оборудования', payload);
 
             if (!response.ok) {
                 throw new Error(`Ошибка добавления: ${response.status}`);
@@ -821,6 +833,7 @@ async function saveEquipment() {
                 },
                 body: JSON.stringify(payload)
             });
+            console.log('Данные для обновления', payload);           
 
             if (!response.ok) {
                 throw new Error(`Ошибка обновления: ${response.status}`);

@@ -10,7 +10,7 @@ class SEquipmentBase(BaseModel):
     name: str = Field(..., description="Название оборудования")
     company_id: int = Field(..., description="ID компаниипроизводителя")
     unit_id: int = Field(..., description="ID едениц измерения")
-    type_id: int = Field(..., description="ID типа")       
+    type_id: int = Field(..., description="ID типа")
 
 class SEquipmentBasicResponse(SEquipmentBase):
     id: int = Field(..., description="ID расчета")
