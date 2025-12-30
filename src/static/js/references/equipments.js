@@ -530,9 +530,9 @@ equipmentTree.addEventListener('click', function (e) {
         }
     }
     else if (gridItemAdd) {
-        console.log(gridItemAdd);
+
         select_type_id = gridItemAdd.dataset.typeId;
-        console.log(select_type_id);
+
         
         showEquipmentParams();
     }
@@ -783,9 +783,10 @@ async function saveEquipment() {
     const art = document.getElementById('paramArt').value;
     const name = document.getElementById('paramName').value;
     const company = document.getElementById('paramCompany').value;
-    const unit = document.getElementById('paramUnit').value;    
+    const unit = document.getElementById('paramUnit').value;
+    const typeId = select_type_id
 
-    payload.type_id = select_type_id;
+    payload.type_id = typeId;
 
     payload.art = art || null;
     payload.name = name || null;
@@ -842,33 +843,8 @@ async function saveEquipment() {
             const result = await response.json();
         }
 
-
-        // Обновляем отображаемые значения в таблице
-        row.querySelectorAll('.editable').forEach(cell => {
-            const text = cell.querySelector('.cell-text');
-            const input = cell.querySelector('.cell-input');
-            const select = cell.querySelector('.cell-select');
-
-            if (input) {
-                text.textContent = input.value || '';
-            } else if (select) {
-                const selectedOption = select.options[select.selectedIndex];
-                text.textContent = selectedOption.textContent || '';
-                select.dataset.originalValue = select.value;
-            }
-
-            text.style.display = 'block';
-            if (input) input.style.display = 'none';
-            if (select) select.style.display = 'none';
-        });
-
-        // Скрываем кнопки Сохранить/Отмена
-        row.querySelector('.btn-save').style.display = 'none';
-        row.querySelector('.btn-cancel').style.display = 'none';
-        row.querySelector('.btn-edit').style.display = 'block';
-
         // Обновляем локальные данные
-        await loadEquipmentData();
+        await loadGroupTypeData();
 
     } catch (error) {
         alert(`Ошибка при сохранении: ${error.message}`);
@@ -949,7 +925,7 @@ async function deleteEquipment(equipmentId) {
             throw new Error(`Ошибка удаления: ${response.status}`);
         }
 
-        await loadEquipmentData();
+        await loadEquipmentData(select_type_id);
 
     } catch (error) {
         alert(`Ошибка при удалении оборудования: ${error.message}`);
