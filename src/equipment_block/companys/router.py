@@ -47,9 +47,9 @@ async def update_company(data: SCompanyUpdate) -> dict:
 
 
 @router.delete("/delete/{company_id}", status_code=status.HTTP_204_NO_CONTENT)
-async def delete_company(company_id: int) -> dict:
+async def delete_company(company_id: int) -> None:
     check = await CompanysDAO.delete(id=company_id)
     if check:
         return
     else:
-        return {"message": "Ошибка при удалении!"}
+        return

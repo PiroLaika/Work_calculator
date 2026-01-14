@@ -45,12 +45,12 @@ async def update_type(data: STypeUpdate) -> dict:
         return {"message": "Ошибка при обновлении описания типа!"}
     
 @router.delete("/delete/{type_id}", status_code=status.HTTP_204_NO_CONTENT)
-async def delete_type(type_id: int) -> dict:
+async def delete_type(type_id: int) -> None:
     check = await TypesDAO.delete(id=type_id)
     if check:
        return
     else:
-        return {"message": "Ошибка при удалении!"}
+        return
 
 @router.get("/group/list/", summary="Получить все группы типов оборудования")
 async def get_all_groups() -> list[STypeGroupBasicResponse]:
@@ -91,12 +91,12 @@ async def update_group(data: STypeGroupUpdate) -> dict:
         return {"message": "Ошибка при обновлении описания группы!"}
     
 @router.delete("/group/delete/{group_id}", status_code=status.HTTP_204_NO_CONTENT)
-async def delete_group(group_id: int) -> dict:
+async def delete_group(group_id: int) -> None:
     check = await TypeGroupsDAO.delete(id=group_id)
     if check:
         return
     else:
-        return {"message": "Ошибка при удалении!"}
+        return
 
 
 @router.get("/type_property/list/", summary="Получить все связки тип - свойство")
@@ -155,9 +155,9 @@ async def update_property(data: SPropertyUpdate) -> dict:
         return {"message": "Ошибка при обновлении описания свойства!"}
     
 @router.delete("/property/delete/{property_id}", status_code=status.HTTP_204_NO_CONTENT)
-async def delete_property(property_id: int) -> dict:
+async def delete_property(property_id: int):
     check = await PropertysDAO.delete(id=property_id)
     if check:
-       return 
+        return 
     else:
-        return {"message": "Ошибка при удалении!"}
+        return

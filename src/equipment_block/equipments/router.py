@@ -123,9 +123,9 @@ async def update_equipment_with_characteristic(
 
 
 @router.delete("/delete/{equipment_id}", status_code=status.HTTP_204_NO_CONTENT)
-async def delete_equipment(equipment_id: int) -> dict:
+async def delete_equipment(equipment_id: int) -> None:
     check = await EquipmentsDAO.delete(id=equipment_id)
     if check:
         return
     else:
-        return {"message": "Ошибка при удалении!"}
+        return 

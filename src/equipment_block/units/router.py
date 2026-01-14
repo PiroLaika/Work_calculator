@@ -40,9 +40,9 @@ async def update_unit(data: SUnitUpdate) -> dict:
         return {"message": "Ошибка при обновлении описания ед. измерения!"}
     
 @router.delete("/delete/{unit_id}", status_code=status.HTTP_204_NO_CONTENT)
-async def delete_major(unit_id: int) -> dict:
+async def delete_major(unit_id: int) -> None:
     check = await UnitsDAO.delete(id=unit_id)
     if check:
         return
     else:
-        return {"message": "Ошибка при удалении!"}
+        return
