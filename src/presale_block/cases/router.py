@@ -1,11 +1,11 @@
-from fastapi import APIRouter, Depends
+from fastapi import APIRouter, status
 from src.presale_block.cases.dao import CasesDAO
 from src.presale_block.cases.schemas import SCaseAdd, SCaseUpdate
 
 router = APIRouter(prefix="/cases", tags=['Работа с "Перечнем шкафов"'])
 
 
-@router.post("/add/")
+@router.post("/add/", status_code=status.HTTP_201_CREATED)
 async def add_case(case: SCaseAdd) -> dict:
     check = await CasesDAO.add(**case.model_dump())
     if check:

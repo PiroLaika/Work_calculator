@@ -1,4 +1,4 @@
-from fastapi import APIRouter
+from fastapi import APIRouter, status
 from src.presale_block.presets.dao import PreSetsDAO, PresetEquipmentDAO
 from src.presale_block.presets.schemas import SPresetAdd, SPreSetBasicResponse, SPresetUpdate, SPresetEquipmentAdd, SPresetEquipmentReturn, SPresetEquipmentUpdate
 
@@ -39,7 +39,7 @@ async def update_preset(data: SPresetUpdate) -> dict:
 
 
 
-@router.post("/add_preset_equipment/")
+@router.post("/add_preset_equipment/", status_code=status.HTTP_201_CREATED)
 async def add_preset_equipment(preset_equipment: SPresetEquipmentAdd) -> dict:
     check = await PresetEquipmentDAO.add(**preset_equipment.model_dump())
     if check:

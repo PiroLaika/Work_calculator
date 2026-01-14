@@ -1,4 +1,4 @@
-from fastapi import APIRouter, Depends
+from fastapi import APIRouter, status
 
 from src.equipment_block.units.dao import UnitsDAO
 from src.equipment_block.units.schemas import SUnitAdd, SUnitResponse, SUnitUpdate
@@ -11,7 +11,7 @@ async def get_all_units() -> list[SUnitResponse]:
     equipments = await UnitsDAO.find_all()
     return equipments
 
-@router.post("/add/")
+@router.post("/add/", status_code=status.HTTP_201_CREATED)
 async def add_unit(unit: SUnitAdd) -> dict:
     check = await UnitsDAO.add(**unit.model_dump())
     if check:
@@ -39,10 +39,10 @@ async def update_unit(data: SUnitUpdate) -> dict:
     else:
         return {"message": "Ошибка при обновлении описания ед. измерения!"}
     
-@router.delete("/delete/{unit_id}")
+@router.delete("/delete/{unit_id}", status_code=status.HTTP_204_NO_CONTENT)
 async def delete_major(unit_id: int) -> dict:
     check = await UnitsDAO.delete(id=unit_id)
     if check:
-        return {"message": f"{unit_id} удален!"}
+        return
     else:
         return {"message": "Ошибка при удалении!"}

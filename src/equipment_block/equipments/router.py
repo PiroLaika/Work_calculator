@@ -1,4 +1,4 @@
-from fastapi import APIRouter, Depends
+from fastapi import APIRouter, status
 
 from src.equipment_block.equipments.dao import EquipmentsDAO, CharacteristicsDAO
 from src.equipment_block.equipments.schemas import (
@@ -57,7 +57,7 @@ async def get_all_basic_equipments(
     return equipments
 
 
-@router.post("/add/")
+@router.post("/add/", status_code=status.HTTP_201_CREATED)
 async def add_equipment(equipment: SEquipmentAdd) -> dict:
     check = await EquipmentsDAO.add(**equipment.model_dump())
     if check:
@@ -66,7 +66,7 @@ async def add_equipment(equipment: SEquipmentAdd) -> dict:
         return {"message": "Ошибка при добавлении оборудования!"}
 
 
-@router.post("/add_with_characteristic/")
+@router.post("/add_with_characteristic/", status_code=status.HTTP_201_CREATED)
 async def add_equipment_with_characteristic(
     equipment_with_characteristic: SEquipmentWithCharacteristicAdd,
 ) -> dict:
@@ -122,10 +122,10 @@ async def update_equipment_with_characteristic(
         return {"message": "Ошибка при обновлении описания оборудования!"}
 
 
-@router.delete("/delete/{equipment_id}")
+@router.delete("/delete/{equipment_id}", status_code=status.HTTP_204_NO_CONTENT)
 async def delete_equipment(equipment_id: int) -> dict:
     check = await EquipmentsDAO.delete(id=equipment_id)
     if check:
-        return {"message": f"Оборудование с ID {equipment_id} удалено!"}
+        return
     else:
         return {"message": "Ошибка при удалении!"}

@@ -1,4 +1,4 @@
-from fastapi import APIRouter, Depends
+from fastapi import APIRouter, status, HTTPException
 
 from src.presale_block.presales.dao import PreSalesDAO
 from src.presale_block.presales.schemas import SPreSaleAdd, SPreSaleUpdate, SPreSaleFullResponse, SPreSaleBasicResponse
@@ -13,10 +13,16 @@ async def get_all_basic_presales() -> list[SPreSaleBasicResponse]:
 
 @router.get("/get/{presale_id}/", summary="Получить полный расчет по id")
 async def get_presale(presale_id:int) -> SPreSaleFullResponse | None:
-    presale = await PreSalesDAO.find_full_data(presale_id=presale_id) 
-    return presale
+    check = await PreSalesDAO.find_full_data(presale_id=presale_id)
+    if check:
+        return check
+    else:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail=f"ID не найден"
+        )
 
-@router.post("/add/")
+@router.post("/add/", status_code=status.HTTP_201_CREATED)
 async def add_presale(presale: SPreSaleAdd) -> dict:
     check = await PreSalesDAO.add(**presale.model_dump())
     if check:
@@ -45,11 +51,3 @@ async def update_presale(data: SPreSaleUpdate) -> dict:
     else:
         return {"message": "Ошибка при обновлении описания расчета!"}
 
-
-#@router.delete("/delete/{major_id}")
-#async def delete_major(major_id: int) -> dict:
-#    check = await MajorsDAO.delete(id=major_id)
-#    if check:
-#        return {"message": f"Факультет с ID {major_id} удален!"}
-#    else:
-#        return {"message": "Ошибка при удалении факультета!"}

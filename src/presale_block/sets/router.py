@@ -1,11 +1,11 @@
-from fastapi import APIRouter
+from fastapi import APIRouter, status
 from src.presale_block.sets.dao import SetDAO, SetEquipmentDAO
 from src.presale_block.sets.schemas import SSetInCaseAdd, SSetInAreaAdd, SSetUpdate, SSetEquipmentAdd, SSetEquipmentUpdate
 
 router = APIRouter(prefix="/set", tags=["Работа с сборками оборудования"])
 
 
-@router.post("/add_set_in_case/")
+@router.post("/add_set_in_case/", status_code=status.HTTP_201_CREATED)
 async def add_set(set: SSetInCaseAdd) -> dict:
     check = await SetDAO.add(**set.model_dump())
     if check:
@@ -13,7 +13,7 @@ async def add_set(set: SSetInCaseAdd) -> dict:
     else:
         return {"message": "Ошибка при добавлении сборки!"}
 
-@router.post("/add_set_in_area/")
+@router.post("/add_set_in_area/", status_code=status.HTTP_201_CREATED)
 async def add_set(set: SSetInAreaAdd) -> dict:
     check = await SetDAO.add(**set.model_dump())
     if check:
@@ -43,7 +43,7 @@ async def update_set(data: SSetUpdate) -> dict:
     
 
 
-@router.post("/add_set_equipment/")
+@router.post("/add_set_equipment/", status_code=status.HTTP_201_CREATED)
 async def add_set_equipment(set_equipment: SSetEquipmentAdd) -> dict:
     check = await SetEquipmentDAO.add(set_equipment)
     if check:

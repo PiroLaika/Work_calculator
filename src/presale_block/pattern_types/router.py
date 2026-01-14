@@ -1,11 +1,11 @@
-from fastapi import APIRouter, Depends
+from fastapi import APIRouter, status
 from src.presale_block.pattern_types.dao import PatternTypeDAO
 from src.presale_block.pattern_types.schemas import SPatternTypeAdd, SPatternTypeUpdate
 
 router = APIRouter(prefix="/pattern_types", tags=["Работа с типами входящим в паттерн сборки"])
 
 
-@router.post("/add/")
+@router.post("/add/", status_code=status.HTTP_201_CREATED)
 async def add_pattern_type(pattern_type: SPatternTypeAdd) -> dict:
     check = await PatternTypeDAO.add(**pattern_type.model_dump())
     if check:

@@ -1,4 +1,4 @@
-from fastapi import APIRouter, Depends
+from fastapi import APIRouter, status
 
 from src.equipment_block.companys.dao import CompanysDAO
 from src.equipment_block.companys.schemas import SCompanyAdd, SCompanyBasicResponse, SCompanyUpdate
@@ -16,7 +16,7 @@ async def get_all_basic_companys() -> list[SCompanyBasicResponse]:
 #     presale = await PreSalesDAO.find_full_data(presale_id=presale_id)
 #     return presale
 
-@router.post("/add/")
+@router.post("/add/", status_code=status.HTTP_201_CREATED)
 async def add_company(company: SCompanyAdd) -> dict:
     check = await CompanysDAO.add(**company.model_dump())
     if check:
@@ -46,10 +46,10 @@ async def update_company(data: SCompanyUpdate) -> dict:
         return {"message": "Ошибка при обновлении описания компании!"}
 
 
-@router.delete("/delete/{company_id}")
+@router.delete("/delete/{company_id}", status_code=status.HTTP_204_NO_CONTENT)
 async def delete_company(company_id: int) -> dict:
     check = await CompanysDAO.delete(id=company_id)
     if check:
-        return {"message": f"Компания с ID {company_id} удалена!"}
+        return
     else:
         return {"message": "Ошибка при удалении!"}

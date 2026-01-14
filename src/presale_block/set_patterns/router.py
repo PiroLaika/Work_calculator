@@ -1,11 +1,11 @@
-from fastapi import APIRouter, Depends
+from fastapi import APIRouter, status
 from src.presale_block.set_patterns.dao import SetPatternDAO, SetPatternTypeDAO
 from src.presale_block.set_patterns.schemas import SSetPatternAdd, SSetPatternUpdate, SSetPatternTypeAdd, SSetPatternTypeReturn, SSetPatternTypeUpdate
 
 router = APIRouter(prefix="/set_pattern", tags=["Работа с шаблонами сборок"])
 
 
-@router.post("/add_pattern/")
+@router.post("/add_pattern/", status_code=status.HTTP_201_CREATED)
 async def add_pattern(set: SSetPatternAdd) -> dict:
     check = await SetPatternDAO.add(**set.model_dump())
     if check:
@@ -35,7 +35,7 @@ async def update_pattern(data: SSetPatternUpdate) -> dict:
     
 
 
-@router.post("/add_type/")
+@router.post("/add_type/", status_code=status.HTTP_201_CREATED)
 async def add_pattern_type(pattern_type: SSetPatternTypeAdd) -> dict:
     check = await SetPatternTypeDAO.add(**pattern_type.model_dump())
     if check:
