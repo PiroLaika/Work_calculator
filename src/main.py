@@ -18,6 +18,7 @@ from src.equipment_block.companys.router import router as router_companys
 from src.equipment_block.units.router import router as router_units
 from src.equipment_block.types.router import router as router_types
 
+from src.exeption_handlers import setup_exeption_handlers
 
 
 app = FastAPI()
@@ -32,6 +33,14 @@ app.add_middleware(
     allow_methods=["*"],  # Разрешенные методы (GET, POST и т.д.)
     allow_headers=["*"],  # Разрешенные заголовки
 )
+
+setup_exeption_handlers(app)
+
+@app.get("/test")
+async def test():
+    raise ValueError()  
+    return 1
+
 app.mount("/pages/site/static", StaticFiles(directory="Dsse-site2"), name="site-static")   # Для сайта Руслана
 
 app.include_router(router_users)
@@ -47,6 +56,9 @@ app.include_router(router_equipments)
 app.include_router(router_companys)
 app.include_router(router_units)
 app.include_router(router_types)
+
+
+
 
 
 
