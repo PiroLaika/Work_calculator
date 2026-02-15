@@ -12,16 +12,15 @@ from src.presale_block.areas.router import router as router_area
 from src.presale_block.sets.router import router as router_set
 from src.presale_block.set_patterns.router import router as router_set_patterns
 from src.presale_block.presets.router import router as router_presets
-
 from src.equipment_block.equipments.router import router as router_equipments
 from src.equipment_block.companys.router import router as router_companys
 from src.equipment_block.units.router import router as router_units
 from src.equipment_block.types.router import router as router_types
 
-from src.exeption_handlers import setup_exeption_handlers
+from src.exception_handlers import setup_exeption_handlers
 
 
-app = FastAPI()
+app = FastAPI(title="DSSE RnD")
 
 app.mount('/static', StaticFiles(directory='src/static'), 'static')
 
@@ -41,7 +40,7 @@ async def test():
     raise ValueError()  
     return 1
 
-app.mount("/pages/site/static", StaticFiles(directory="Dsse-site2"), name="site-static")   # Для сайта Руслана
+app.mount("/pages/site/static", StaticFiles(directory="Dsse-site2"), name="site-static")   # Сайта Руслана
 
 app.include_router(router_users)
 app.include_router(router_pages)

@@ -1,5 +1,6 @@
 from fastapi import APIRouter, Response, Depends
-from src.exceptions import UserAlreadyExistsException, IncorrectEmailOrPasswordException
+
+from src.exceptions import AlreadyExistsException, ValidationException
 from src.users.auth import get_password_hash, authenticate_user, create_access_token
 from src.users.dao import UsersDAO
 from src.users.dependencies import get_current_user, get_current_admin_user
@@ -13,7 +14,7 @@ router = APIRouter(prefix='/auth', tags=['Auth'])
 async def register_user(user_data: SUserRegister) -> dict:
     user = await UsersDAO.find_one_or_none(login=user_data.login)
     if user:
-        raise UserAlreadyExistsException
+        raise AlreadyExistsException()
     user_dict = user_data.model_dump()
     user_dict['password'] = get_password_hash(user_data.password)
     await UsersDAO.add(**user_dict)
@@ -25,7 +26,7 @@ async def auth_user(response: Response, user_data: SUserAuth):
     check = await authenticate_user(login=user_data.login, password=user_data.password)
     print(check)
     if check is None:
-        raise IncorrectEmailOrPasswordException
+        raise ValidationException()
     access_token = create_access_token({"sub": str(check.id)})
     response.set_cookie(key="users_access_token", value=access_token, httponly=True)
     return {'ok': True, 'access_token': access_token, 'refresh_token': None, 'message': 'Авторизация успешна!'}
