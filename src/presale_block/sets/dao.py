@@ -6,7 +6,7 @@ from src.dao.base import BaseDAO
 from src.database import async_session_maker
 from src.presale_block.sets.models import Set, SetEquipment
 from src.presale_block.sets.schemas import SSetEquipmentAdd, SSetReturn
-from src.equipment_block.equipments.dao import EquipmentsDAO
+from src.equipment_block.equipments.dao import EquipmentDAO
 from src.equipment_block.types.dao import TypesDAO
 from src.equipment_block.equipments.schemas import SEquipmentCharacteristicOnlyResponse
 
@@ -26,57 +26,57 @@ class SetDAO(BaseDAO):
                 selectinload(cls.model.set_equipments)
                 .joinedload(SetEquipmentDAO.model.equipment)
                 .load_only(
-                    EquipmentsDAO.model.id,
-                    EquipmentsDAO.model.art,
-                    EquipmentsDAO.model.name,
-                    EquipmentsDAO.model.company_id,
-                    EquipmentsDAO.model.unit_id,
-                    EquipmentsDAO.model.type_id,                    
-                    EquipmentsDAO.model.popularity
+                    EquipmentDAO.model.id,
+                    EquipmentDAO.model.art,
+                    EquipmentDAO.model.name,
+                    EquipmentDAO.model.company_id,
+                    EquipmentDAO.model.unit_id,
+                    EquipmentDAO.model.type_id,                    
+                    EquipmentDAO.model.popularity
                 )
-                .joinedload(EquipmentsDAO.model.company)
+                .joinedload(EquipmentDAO.model.company)
             )
             .options(
                 selectinload(cls.model.set_equipments)
                 .joinedload(SetEquipmentDAO.model.equipment)
                 .load_only(
-                    EquipmentsDAO.model.id,
-                    EquipmentsDAO.model.art,
-                    EquipmentsDAO.model.name,
-                    EquipmentsDAO.model.company_id,
-                    EquipmentsDAO.model.unit_id,
-                    EquipmentsDAO.model.type_id,                    
-                    EquipmentsDAO.model.popularity
+                    EquipmentDAO.model.id,
+                    EquipmentDAO.model.art,
+                    EquipmentDAO.model.name,
+                    EquipmentDAO.model.company_id,
+                    EquipmentDAO.model.unit_id,
+                    EquipmentDAO.model.type_id,                    
+                    EquipmentDAO.model.popularity
                 )
-                .joinedload(EquipmentsDAO.model.unit)
+                .joinedload(EquipmentDAO.model.unit)
             )
             .options(
                 selectinload(cls.model.set_equipments)
                 .joinedload(SetEquipmentDAO.model.equipment)
                 .load_only(
-                    EquipmentsDAO.model.id,
-                    EquipmentsDAO.model.art,
-                    EquipmentsDAO.model.name,
-                    EquipmentsDAO.model.company_id,
-                    EquipmentsDAO.model.unit_id,
-                    EquipmentsDAO.model.type_id,                    
-                    EquipmentsDAO.model.popularity
+                    EquipmentDAO.model.id,
+                    EquipmentDAO.model.art,
+                    EquipmentDAO.model.name,
+                    EquipmentDAO.model.company_id,
+                    EquipmentDAO.model.unit_id,
+                    EquipmentDAO.model.type_id,                    
+                    EquipmentDAO.model.popularity
                 )
-                .joinedload(EquipmentsDAO.model.characteristic)
+                .joinedload(EquipmentDAO.model.characteristic)
             )
             .options(
                 selectinload(cls.model.set_equipments)
                 .joinedload(SetEquipmentDAO.model.equipment)
                 .load_only(
-                    EquipmentsDAO.model.id,
-                    EquipmentsDAO.model.art,
-                    EquipmentsDAO.model.name,
-                    EquipmentsDAO.model.company_id,
-                    EquipmentsDAO.model.unit_id,
-                    EquipmentsDAO.model.type_id,                    
-                    EquipmentsDAO.model.popularity
+                    EquipmentDAO.model.id,
+                    EquipmentDAO.model.art,
+                    EquipmentDAO.model.name,
+                    EquipmentDAO.model.company_id,
+                    EquipmentDAO.model.unit_id,
+                    EquipmentDAO.model.type_id,                    
+                    EquipmentDAO.model.popularity
                 )
-                .joinedload(EquipmentsDAO.model.type)
+                .joinedload(EquipmentDAO.model.type)
                 .load_only(
                     TypesDAO.model.id, TypesDAO.model.description, TypesDAO.model.name, TypesDAO.model.group_id
                 )
@@ -106,9 +106,9 @@ class SetEquipmentDAO(BaseDAO):
         async with async_session_maker() as session:
             async with session.begin():
                 query = (
-                    select(EquipmentsDAO.model)
-                    .options(joinedload(EquipmentsDAO.model.characteristic))
-                    .filter(EquipmentsDAO.model.id == value.equipment_id)
+                    select(EquipmentDAO.model)
+                    .options(joinedload(EquipmentDAO.model.characteristic))
+                    .filter(EquipmentDAO.model.id == value.equipment_id)
                 )
 
                 result = await session.execute(query)
@@ -131,8 +131,8 @@ class SetEquipmentDAO(BaseDAO):
                 popularity = {"popularity": result_equipment.popularity + 1}
 
                 query_update_popularity = (
-                    update(EquipmentsDAO.model)
-                    .where(EquipmentsDAO.model.id == value.equipment_id)
+                    update(EquipmentDAO.model)
+                    .where(EquipmentDAO.model.id == value.equipment_id)
                     .values(popularity)
                     .execution_options(synchronize_session="fetch")
                 )

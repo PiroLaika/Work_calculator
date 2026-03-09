@@ -2,6 +2,7 @@ from sqlalchemy import select
 from sqlalchemy.orm import load_only, selectinload, joinedload
 from sqlalchemy.exc import SQLAlchemyError
 from sqlalchemy import update as sqlalchemy_update, delete as sqlalchemy_delete
+from sqlalchemy.ext.asyncio import AsyncSession
 
 from src.dao.base import BaseDAO
 from src.database import async_session_maker
@@ -13,70 +14,42 @@ from src.equipment_block.equipments.schemas import (
 )
 
 
-class EquipmentsDAO(BaseDAO):
+class EquipmentDAO(BaseDAO):
     model = Equipment
+ 
+    @classmethod
+    async def find_full_data(cls, session: AsyncSession) -> list[Equipment]:
+        query = (
+            select(cls.model)
+            .options(joinedload(cls.model.company))
+            .options(joinedload(cls.model.unit))
+            .options(joinedload(cls.model.characteristic))
+            .options(joinedload(cls.model.type).load_only(TypesDAO.model.id, TypesDAO.model.name, TypesDAO.model.description, TypesDAO.model.group_id))
+            
+        )
+        result = await session.execute(query)
+        result_dao = result.unique().scalars().all()
+
+        if not result_dao:
+            return []   
+        return result_dao
 
     @classmethod
-    async def find_basic_equipments(cls) -> list[SEquipmentBasicResponse]:
-        async with async_session_maker() as session:
-            query = select(cls.model).options(
-                load_only(
-                    cls.model.id,
-                    cls.model.name,
-                    cls.model.art,
-                    cls.model.popularity,
-                    cls.model.company_id,
-                    cls.model.type_id,
-                    cls.model.unit_id,
-                )
+    async def find_full_data_by_filter(cls, session: AsyncSession, **filter_by) -> list[Equipment]:        
+        query = (
+            select(cls.model)
+            .options(
+                joinedload(cls.model.company),
+                joinedload(cls.model.unit), 
+                joinedload(cls.model.type),
+                joinedload(cls.model.characteristic),
+                joinedload(cls.model.type).load_only(TypesDAO.model.id, TypesDAO.model.name, TypesDAO.model.description, TypesDAO.model.group_id)
             )
-            result = await session.execute(query)
-            result_dao = result.scalars().all()
-            result_s = [
-                SEquipmentBasicResponse.model_validate(row, from_attributes=True)
-                for row in result_dao
-            ]
-            return result_s
-
-    @classmethod
-    async def find_full_data(cls) -> list[SEquipmentFullResponse]:
-        async with async_session_maker() as session:
-            query = (
-                select(cls.model)
-                .options(joinedload(cls.model.company))
-                .options(joinedload(cls.model.unit))
-                .options(joinedload(cls.model.characteristic))
-                .options(joinedload(cls.model.type).load_only(TypesDAO.model.id, TypesDAO.model.name, TypesDAO.model.description, TypesDAO.model.group_id))
-                
-            )
-            result = await session.execute(query)
-            result_dao = result.scalars().all()
-
-            if not result_dao:
-                return []
-            result_s = [
-                SEquipmentFullResponse.model_validate(row, from_attributes=True)
-                for row in result_dao
-            ]
-            return result_s
-
-    @classmethod
-    async def find_full_data_by_filter(cls, **filter_by) -> list[SEquipmentFullResponse]:
-        async with async_session_maker() as session:
-            query = (
-                select(cls.model)
-                .options(
-                    joinedload(cls.model.company),
-                    joinedload(cls.model.unit), 
-                    joinedload(cls.model.type),
-                    joinedload(cls.model.characteristic),
-                    joinedload(cls.model.type).load_only(TypesDAO.model.id, TypesDAO.model.name, TypesDAO.model.description, TypesDAO.model.group_id)
-                )
-                .filter_by(**filter_by)
-            )
-            result = await session.execute(query)
-            result_dao = result.unique().scalars().all()
-            return result_dao
+            .filter_by(**filter_by)
+        )
+        result = await session.execute(query)
+        result_dao = result.unique().scalars().all()
+        return result_dao
 
         
     @classmethod
