@@ -56,12 +56,9 @@ async def get_all_basic_equipments(
 
 
 @router.post("/add/", status_code=status.HTTP_201_CREATED)
-async def add_equipment(equipment: SEquipmentAdd) -> dict:
-    check = await EquipmentDAO.add(**equipment.model_dump())
-    if check:
-        return {"message": f'Оборудование "{check.name}" успешно добавлено'}
-    else:
-        return {"message": "Ошибка при добавлении оборудования!"}
+async def add_equipment(equipment: SEquipmentAdd, session: AsyncSession = Depends(get_session)) -> SEquipmentBasicResponse:    
+    return await EquipmentService.create_equipment(session, equipment)
+
 
 """
 @router.post("/add_with_characteristic/", status_code=status.HTTP_201_CREATED)

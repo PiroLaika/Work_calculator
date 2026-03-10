@@ -1,3 +1,4 @@
+"""
 from fastapi import APIRouter, status
 from src.presale_block.pattern_type.dao import PatternTypeDAO
 from src.presale_block.pattern_type.schemas import SPatternTypeAdd, SPatternTypeUpdate
@@ -32,3 +33,4 @@ async def update_pattern_type(data: SPatternTypeUpdate) -> dict:
         return {"message": "Тип в паттерне успешно обновлен!", "data": data}
     else:
         return {"message": "Ошибка при обновлении типа в паттерне!"}
+        """

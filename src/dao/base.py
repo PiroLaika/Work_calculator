@@ -10,7 +10,7 @@ class BaseDAO:
 
     @classmethod
     async def find_one_or_none_by_id(
-        cls, data_id: int, session: AsyncSession, load_only_fields: list[str] = None
+        cls, session: AsyncSession, data_id: int, load_only_fields: list[str] = None
     ) -> any:
         """Найти запись по ID"""
         query = select(cls.model).filter_by(id=data_id)
@@ -42,17 +42,17 @@ class BaseDAO:
 
     @classmethod
     async def add(cls, session: AsyncSession, **values):
-        """Добавить новую запись"""
-        async with session.begin():
-            new_instance = cls.model(**values)
-            session.add(new_instance)
-            try:
-                await session.commit()
-                await session.refresh(new_instance)
-                return new_instance
-            except SQLAlchemyError as e:
-                await session.rollback()
-                raise e
+        """Добавить новую запись"""        
+
+        new_instance = cls.model(**values)
+        session.add(new_instance)
+        try:
+            await session.flush()               
+            await session.refresh(new_instance)
+            return new_instance
+        except SQLAlchemyError as e:
+            await session.rollback()
+            raise e
 
     @classmethod
     async def add_many(cls, instances: list[dict], session: AsyncSession) -> list[any]:

@@ -4,17 +4,14 @@ from sqlalchemy.exc import SQLAlchemyError
 from src.equipment_block.equipment.schemas import (
     SEquipmentBasicResponse,
     SEquipmentFullResponse,
-    SEquipmentAdd
+    SEquipmentAdd,
 )
-from src.exceptions import (
-    NotFoundException,
-    ValidationException,
-    BusinessException
-)
+from src.exceptions import NotFoundException, BusinessException
 from src.equipment_block.equipment.dao import EquipmentDAO
 from src.equipment_block.company.dao import CompanyDAO
 from src.equipment_block.unit.dao import UnitDAO
 from src.equipment_block.type.dao import TypeDAO
+
 
 class EquipmentService:
     """Сервис для работы с оборудованием"""
@@ -57,52 +54,42 @@ class EquipmentService:
         ]
 
     @classmethod
-    async def create_equipment(cls, session, data):
+    async def create_equipment(
+        cls, session: AsyncSession, data: SEquipmentAdd
+    ) -> SEquipmentFullResponse:
+        print(data)
+        #Бизнес-проверки
+        await cls._validate_foreign_keys(
+            session, data.company_id, data.unit_id, data.type_id
+        )
 
-        # Бизнес-правило: нельзя создать оборудование с company_id=0
-        if data.company_id == 0:
-            raise BusinessException(
-                message="Invalid company ID",
-                details={"field": "company_id", "value": data.company_id}
-            )
-        
         # Создание оборудования
         try:
-            new_equipment = await EquipmentDAO.add(session, **data.dict())
+            new_equipment = await EquipmentDAO.add(session, **data.model_dump())
             return new_equipment
         except SQLAlchemyError as e:
             raise BusinessException(
                 message=f"Database error while creating equipment",
-                details={"operation": "create"}
+                details={"operation": "create"},
             )
-        
-
 
     @classmethod
     async def _validate_foreign_keys(
-        cls,
-        session: AsyncSession,
-        company_id: int | None,
-        unit_id: int | None,
-        type_id: int | None
+        cls, session: AsyncSession, company_id: int, unit_id: int, type_id: int
     ) -> None:
         """Проверка существования связанных записей"""
 
-        
         # Проверка компании
-        if company_id is not None:
-            company = await CompanyDAO.find_one_or_none_by_id(session, company_id)
-            if not company:
-                raise NotFoundException("Company", company_id)
-        
+        company = await CompanyDAO.find_one_or_none_by_id(session, company_id)
+        if not company:
+            raise NotFoundException("Company", company_id)
+
         # Проверка единиц измерения
-        if unit_id is not None:
-            unit = await UnitDAO.find_one_or_none_by_id(session, unit_id)
-            if not unit:
-                raise NotFoundException("Unit", unit_id)
-        
+        unit = await UnitDAO.find_one_or_none_by_id(session, unit_id)
+        if not unit:
+            raise NotFoundException("Unit", unit_id)
+
         # Проверка типа
-        if type_id is not None:
-            type_obj = await TypeDAO.find_one_or_none_by_id(session, type_id)
-            if not type_obj:
-                raise NotFoundException("Type", type_id)
+        type_obj = await TypeDAO.find_one_or_none_by_id(session, type_id)
+        if not type_obj:
+            raise NotFoundException("Type", type_id)

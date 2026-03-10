@@ -7,8 +7,6 @@ async def get_session() -> AsyncGenerator[AsyncSession, None]:
     """
     Получение сессии БД
     """
-    async with async_session_maker() as session:
-        try:
+    async with async_session_maker() as session:  # ← session закроется автоматически
+        async with session.begin():  
             yield session
-        finally:
-            await session.close()
