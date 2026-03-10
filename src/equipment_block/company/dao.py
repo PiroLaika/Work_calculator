@@ -3,11 +3,11 @@ from sqlalchemy.orm import load_only, selectinload
 
 from src.dao.base import BaseDAO
 from src.database import async_session_maker
-from src.equipment_block.companys.models import Company
-from src.equipment_block.companys.schemas import SCompanyBasicResponse
+from src.equipment_block.company.models import Company
+from src.equipment_block.company.schemas import SCompanyBasicResponse
 
 
-class CompanysDAO(BaseDAO):
+class CompanyDAO(BaseDAO):
     model = Company
 
     @classmethod

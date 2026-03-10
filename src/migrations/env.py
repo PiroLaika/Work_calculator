@@ -19,10 +19,10 @@ from src.presale_block.set_patterns.models import SetPattern, SetPatternType
 
 
 
-from src.equipment_block.types.models import Type, TypeGroup, Property, TypeProperty, EquipmentProperty
-from src.equipment_block.equipments.models import Equipment, Characteristic
-from src.equipment_block.companys.models import Company
-from src.equipment_block.units.models import Unit
+from src.equipment_block.type.models import Type, TypeGroup, Property, TypeProperty, EquipmentProperty
+from src.equipment_block.equipment.models import Equipment, Characteristic
+from src.equipment_block.company.models import Company
+from src.equipment_block.unit.models import Unit
 
 
 

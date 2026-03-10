@@ -6,9 +6,9 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from src.dao.base import BaseDAO
 from src.database import async_session_maker
-from src.equipment_block.equipments.models import Equipment, Characteristic
-from src.equipment_block.types.dao import TypesDAO
-from src.equipment_block.equipments.schemas import (
+from src.equipment_block.equipment.models import Equipment, Characteristic
+from src.equipment_block.type.dao import TypeDAO
+from src.equipment_block.equipment.schemas import (
     SEquipmentBasicResponse,
     SEquipmentFullResponse,
 )
@@ -24,7 +24,7 @@ class EquipmentDAO(BaseDAO):
             .options(joinedload(cls.model.company))
             .options(joinedload(cls.model.unit))
             .options(joinedload(cls.model.characteristic))
-            .options(joinedload(cls.model.type).load_only(TypesDAO.model.id, TypesDAO.model.name, TypesDAO.model.description, TypesDAO.model.group_id))
+            .options(joinedload(cls.model.type).load_only(TypeDAO.model.id, TypeDAO.model.name, TypeDAO.model.description, TypeDAO.model.group_id))
             
         )
         result = await session.execute(query)
@@ -43,7 +43,7 @@ class EquipmentDAO(BaseDAO):
                 joinedload(cls.model.unit), 
                 joinedload(cls.model.type),
                 joinedload(cls.model.characteristic),
-                joinedload(cls.model.type).load_only(TypesDAO.model.id, TypesDAO.model.name, TypesDAO.model.description, TypesDAO.model.group_id)
+                joinedload(cls.model.type).load_only(TypeDAO.model.id, TypeDAO.model.name, TypeDAO.model.description, TypeDAO.model.group_id)
             )
             .filter_by(**filter_by)
         )
@@ -56,8 +56,7 @@ class EquipmentDAO(BaseDAO):
     async def add_equipments_with_characteristic(cls, equipment, characteristic):
         async with async_session_maker() as session:            
             async with session.begin():                
-                try:
-                    print('/n/n/n', equipment)
+                try:                    
                     new_equipment = cls.model(**equipment)
                     session.add(new_equipment)
                     await session.flush()  # Получаем ID без коммита

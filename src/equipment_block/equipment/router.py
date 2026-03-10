@@ -2,8 +2,8 @@ from fastapi import APIRouter, Depends, status
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from src.dependencies import get_session
-from src.equipment_block.equipments.service import EquipmentService
-from src.equipment_block.equipments.schemas import (
+from src.equipment_block.equipment.service import EquipmentService
+from src.equipment_block.equipment.schemas import (
     SEquipmentAdd,
     SEquipmentBasicResponse,
     SEquipmentFullResponse,
@@ -12,7 +12,7 @@ from src.equipment_block.equipments.schemas import (
     SEquipmentWithCharacteristicAdd,
     SEquipmentWithCharacteristicUpdate,
 )
-from src.equipment_block.equipments.dao import EquipmentDAO
+from src.equipment_block.equipment.dao import EquipmentDAO
 
 router = APIRouter(prefix="/equipment", tags=["Работа с оборудованием"])
 
@@ -54,7 +54,7 @@ async def get_all_basic_equipments(
     equipment = await EquipmentService.get_full_list_by_filter(session, **filter_by)
     return equipment
 
-"""
+
 @router.post("/add/", status_code=status.HTTP_201_CREATED)
 async def add_equipment(equipment: SEquipmentAdd) -> dict:
     check = await EquipmentDAO.add(**equipment.model_dump())
@@ -63,7 +63,7 @@ async def add_equipment(equipment: SEquipmentAdd) -> dict:
     else:
         return {"message": "Ошибка при добавлении оборудования!"}
 
-
+"""
 @router.post("/add_with_characteristic/", status_code=status.HTTP_201_CREATED)
 async def add_equipment_with_characteristic(
     equipment_with_characteristic: SEquipmentWithCharacteristicAdd,

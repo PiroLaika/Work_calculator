@@ -1,14 +1,14 @@
 from fastapi import APIRouter, status, HTTPException
 
-from src.equipment_block.types.dao import TypesDAO, TypeGroupsDAO, TypePropertyDAO, PropertysDAO
-from src.equipment_block.types.schemas import STypeAdd, STypeFullResponse, STypeUpdate, STypeGroupBasicResponse, STypeGroupFullResponse, STypeGroupAdd, STypeGroupUpdate, STypePropertyResponse, STypePropertyAdd, SPropertyBasicResponse, SPropertyAdd, SPropertyUpdate
+from src.equipment_block.type.dao import TypeDAO, TypeGroupsDAO, TypePropertyDAO, PropertysDAO
+from src.equipment_block.type.schemas import STypeAdd, STypeFullResponse, STypeUpdate, STypeGroupBasicResponse, STypeGroupFullResponse, STypeGroupAdd, STypeGroupUpdate, STypePropertyResponse, STypePropertyAdd, SPropertyBasicResponse, SPropertyAdd, SPropertyUpdate
 
 
 router = APIRouter(prefix='/type', tags=['Работа с типами оборудования'])
 
 @router.post("/add/", status_code=status.HTTP_201_CREATED)
 async def add_type(type: STypeAdd) -> dict:
-    check = await TypesDAO.add(**type.model_dump())
+    check = await TypeDAO.add(**type.model_dump())
     if check:
         return  {"message": F'Тип "{check.name}" успешно добавлен'}
     else:
@@ -16,7 +16,7 @@ async def add_type(type: STypeAdd) -> dict:
     
 @router.get("/get/{type_id}/", summary="Получить полный тип оборудования по id")
 async def get_one_full_type(type_id:int) -> STypeFullResponse | None:
-    presale = await TypesDAO.find_full_data(type_id=type_id)
+    presale = await TypeDAO.find_full_data(type_id=type_id)
     if presale:
         return presale
     else:
@@ -34,7 +34,7 @@ async def update_type(data: STypeUpdate) -> dict:
     if not update_values:
         return {"message": "Нет данных для обновления!"}
     
-    check = await TypesDAO.update(
+    check = await TypeDAO.update(
         filter_by={'id': data.id},
         **update_values
     )
@@ -46,7 +46,7 @@ async def update_type(data: STypeUpdate) -> dict:
     
 @router.delete("/delete/{type_id}", status_code=status.HTTP_204_NO_CONTENT)
 async def delete_type(type_id: int) -> None:
-    check = await TypesDAO.delete(id=type_id)
+    check = await TypeDAO.delete(id=type_id)
     if check:
        return
     else:

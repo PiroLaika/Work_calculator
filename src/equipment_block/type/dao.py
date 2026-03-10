@@ -3,12 +3,12 @@ from sqlalchemy.orm import load_only, selectinload, joinedload, join
 
 from src.dao.base import BaseDAO
 from src.database import async_session_maker
-from src.equipment_block.types.models import Type, TypeGroup, TypeProperty, Property
-from src.equipment_block.types.schemas import STypeFullResponse, STypeGroupBasicResponse, STypeGroupFullResponse, SPropertyBasicResponse
+from src.equipment_block.type.models import Type, TypeGroup, TypeProperty, Property
+from src.equipment_block.type.schemas import STypeFullResponse, STypeGroupBasicResponse, STypeGroupFullResponse, SPropertyBasicResponse
 
 
 
-class TypesDAO(BaseDAO):
+class TypeDAO(BaseDAO):
     model = Type
 
     @classmethod
@@ -51,7 +51,7 @@ class TypeGroupsDAO(BaseDAO):
     async def find_full_type_groups(cls) -> list[STypeGroupFullResponse]:
         async with async_session_maker() as session:
             query = (select(cls.model)
-            .options(selectinload(cls.model.types).load_only(TypesDAO.model.id, TypesDAO.model.name, TypesDAO.model.description, TypesDAO.model.group_id))
+            .options(selectinload(cls.model.types).load_only(TypeDAO.model.id, TypeDAO.model.name, TypeDAO.model.description, TypeDAO.model.group_id))
             )
             result = await session.execute(query)
             result_dao = result.scalars().all()

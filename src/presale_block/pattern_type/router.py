@@ -1,6 +1,6 @@
 from fastapi import APIRouter, status
-from src.presale_block.pattern_types.dao import PatternTypeDAO
-from src.presale_block.pattern_types.schemas import SPatternTypeAdd, SPatternTypeUpdate
+from src.presale_block.pattern_type.dao import PatternTypeDAO
+from src.presale_block.pattern_type.schemas import SPatternTypeAdd, SPatternTypeUpdate
 
 router = APIRouter(prefix="/pattern_types", tags=["Работа с типами входящим в паттерн сборки"])
 

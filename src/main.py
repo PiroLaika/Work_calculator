@@ -12,10 +12,10 @@ from src.presale_block.areas.router import router as router_area
 from src.presale_block.sets.router import router as router_set
 from src.presale_block.set_patterns.router import router as router_set_patterns
 from src.presale_block.presets.router import router as router_presets
-from src.equipment_block.equipments.router import router as router_equipments
-from src.equipment_block.companys.router import router as router_companys
-from src.equipment_block.units.router import router as router_units
-from src.equipment_block.types.router import router as router_types
+from src.equipment_block.equipment.router import router as router_equipment
+from src.equipment_block.company.router import router as router_company
+from src.equipment_block.unit.router import router as router_unit
+from src.equipment_block.type.router import router as router_type
 
 from src.exception_handlers import setup_exeption_handlers
 
@@ -51,10 +51,10 @@ app.include_router(router_set)
 app.include_router(router_set_patterns)
 app.include_router(router_presets)
 
-app.include_router(router_equipments)
-app.include_router(router_companys)
-app.include_router(router_units)
-app.include_router(router_types)
+app.include_router(router_equipment)
+app.include_router(router_company)
+app.include_router(router_unit)
+app.include_router(router_type)
 
 
 

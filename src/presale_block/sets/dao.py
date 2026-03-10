@@ -6,9 +6,9 @@ from src.dao.base import BaseDAO
 from src.database import async_session_maker
 from src.presale_block.sets.models import Set, SetEquipment
 from src.presale_block.sets.schemas import SSetEquipmentAdd, SSetReturn
-from src.equipment_block.equipments.dao import EquipmentDAO
-from src.equipment_block.types.dao import TypesDAO
-from src.equipment_block.equipments.schemas import SEquipmentCharacteristicOnlyResponse
+from src.equipment_block.equipment.dao import EquipmentDAO
+from src.equipment_block.type.dao import TypeDAO
+from src.equipment_block.equipment.schemas import SEquipmentCharacteristicOnlyResponse
 
 
 class SetDAO(BaseDAO):
@@ -78,7 +78,7 @@ class SetDAO(BaseDAO):
                 )
                 .joinedload(EquipmentDAO.model.type)
                 .load_only(
-                    TypesDAO.model.id, TypesDAO.model.description, TypesDAO.model.name, TypesDAO.model.group_id
+                    TypeDAO.model.id, TypeDAO.model.description, TypeDAO.model.name, TypeDAO.model.group_id
                 )
             )
             .filter(

@@ -1,6 +1,6 @@
 from pydantic import BaseModel, Field
 
-from src.equipment_block.equipments.schemas import SEquipmentFullResponse
+from src.equipment_block.equipment.schemas import SEquipmentFullResponse
 
 class SSetBase(BaseModel):
     name: str = Field(..., description="Название сборки оборудования")
