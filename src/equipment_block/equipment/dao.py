@@ -8,40 +8,19 @@ from src.dao.base import BaseDAO
 from src.database import async_session_maker
 from src.equipment_block.equipment.models import Equipment, Characteristic
 from src.equipment_block.type.dao import TypeDAO
-from src.equipment_block.equipment.schemas import (
-    SEquipmentBasicResponse,
-    SEquipmentFullResponse,
-)
+
 
 
 class EquipmentDAO(BaseDAO):
     model = Equipment
  
     @classmethod
-    async def find_full_data(cls, session: AsyncSession) -> list[Equipment]:
-        query = (
-            select(cls.model)
-            .options(joinedload(cls.model.company))
-            .options(joinedload(cls.model.unit))
-            .options(joinedload(cls.model.characteristic))
-            .options(joinedload(cls.model.type).load_only(TypeDAO.model.id, TypeDAO.model.name, TypeDAO.model.description, TypeDAO.model.group_id))
-            
-        )
-        result = await session.execute(query)
-        result_dao = result.unique().scalars().all()
-
-        if not result_dao:
-            return []   
-        return result_dao
-
-    @classmethod
     async def find_full_data_by_filter(cls, session: AsyncSession, **filter_by) -> list[Equipment]:        
         query = (
             select(cls.model)
             .options(
                 joinedload(cls.model.company),
-                joinedload(cls.model.unit), 
-                joinedload(cls.model.type),
+                joinedload(cls.model.unit),                 
                 joinedload(cls.model.characteristic),
                 joinedload(cls.model.type).load_only(TypeDAO.model.id, TypeDAO.model.name, TypeDAO.model.description, TypeDAO.model.group_id)
             )
@@ -65,7 +44,7 @@ class EquipmentDAO(BaseDAO):
                     if characteristic:
                         characteristic_data = characteristic.copy()
                         characteristic_data['equipment_id'] = new_equipment.id
-                        new_characteristic = CharacteristicsDAO.model(**characteristic_data)
+                        new_characteristic = CharacteristicDAO.model(**characteristic_data)
                         session.add(new_characteristic)
                     
 
@@ -86,7 +65,7 @@ class EquipmentDAO(BaseDAO):
         async with async_session_maker() as session:
             async with session.begin():
 
-                query_get_characteristic = select(CharacteristicsDAO.model).filter_by(equipment_id = filter_by['id'])
+                query_get_characteristic = select(CharacteristicDAO.model).filter_by(equipment_id = filter_by['id'])
                 result_get_characteristic = await session.execute(query_get_characteristic)
                 result_characteristic_data = result_get_characteristic.scalar_one_or_none()
 
@@ -101,15 +80,15 @@ class EquipmentDAO(BaseDAO):
                 new_characteristic = []
                 if not result_characteristic_data and characteristic:
                     new_characteristic_data = characteristic.copy()                    
-                    new_characteristic = CharacteristicsDAO.model(**new_characteristic_data.model_dump())
+                    new_characteristic = CharacteristicDAO.model(**new_characteristic_data.model_dump())
                     session.add(new_characteristic)
                 elif result_characteristic_data and not characteristic:
-                    query_delete_characteristic = sqlalchemy_delete(CharacteristicsDAO.model).filter_by(equipment_id = filter_by['id'])
+                    query_delete_characteristic = sqlalchemy_delete(CharacteristicDAO.model).filter_by(equipment_id = filter_by['id'])
                     new_characteristic = await session.execute(query_delete_characteristic)
                 elif result_characteristic_data and characteristic:
                     new_characteristic_data = characteristic.copy()                    
                     query_update_characteristic = (
-                    sqlalchemy_update(CharacteristicsDAO.model)
+                    sqlalchemy_update(CharacteristicDAO.model)
                     .filter_by(equipment_id = filter_by['id'])
                     .values(**new_characteristic_data.model_dump())
                     .execution_options(synchronize_session="fetch")
@@ -124,5 +103,5 @@ class EquipmentDAO(BaseDAO):
                 return [result_equipment.rowcount, new_characteristic]
 
 
-class CharacteristicsDAO(BaseDAO):
+class CharacteristicDAO(BaseDAO):
     model = Characteristic

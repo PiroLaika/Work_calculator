@@ -8,7 +8,7 @@ from src.equipment_block.equipment.schemas import (
     SEquipmentBasicResponse,
     SEquipmentFullResponse,
     SCharacteristicAdd,
-    SEquipmenUpdate,
+    SEquipmentPATCH,
     SEquipmentWithCharacteristicAdd,
     SEquipmentWithCharacteristicUpdate,
 )
@@ -18,13 +18,17 @@ router = APIRouter(prefix="/equipment", tags=["Работа с оборудов�
 
 
 @router.get("/list/", summary="Получить все оборудование без связанных таблиц")
-async def get_all_basic_equipments(session: AsyncSession = Depends(get_session)) -> list[SEquipmentBasicResponse]:
+async def get_all_basic_equipments(
+    session: AsyncSession = Depends(get_session),
+) -> list[SEquipmentBasicResponse]:
     equipment = await EquipmentService.get_basic_list(session)
     return equipment
 
 
 @router.get("/list_full/", summary="Получить все оборудование")
-async def get_all_full_equipments(session: AsyncSession = Depends(get_session)) -> list[SEquipmentFullResponse]:
+async def get_all_full_equipments(
+    session: AsyncSession = Depends(get_session),
+) -> list[SEquipmentFullResponse]:
     equipment = await EquipmentService.get_full_list(session)
     return equipment
 
@@ -36,7 +40,7 @@ async def get_all_basic_equipments(
     company_id: int | None = None,
     unit_id: int | None = None,
     type_id: int | None = None,
-    session: AsyncSession = Depends(get_session)
+    session: AsyncSession = Depends(get_session),
 ) -> list[SEquipmentFullResponse]:
 
     filter_by = {}
@@ -56,47 +60,31 @@ async def get_all_basic_equipments(
 
 
 @router.post("/add/", status_code=status.HTTP_201_CREATED)
-async def add_equipment(equipment: SEquipmentAdd, session: AsyncSession = Depends(get_session)) -> SEquipmentBasicResponse:    
+async def add_equipment(
+    equipment: SEquipmentAdd, session: AsyncSession = Depends(get_session)
+) -> SEquipmentBasicResponse:
     return await EquipmentService.create_equipment(session, equipment)
 
 
-"""
 @router.post("/add_with_characteristic/", status_code=status.HTTP_201_CREATED)
 async def add_equipment_with_characteristic(
     equipment_with_characteristic: SEquipmentWithCharacteristicAdd,
-) -> dict:
-    equipment = equipment_with_characteristic.model_dump(
-        include=set(SEquipmentAdd.model_fields)
+    session: AsyncSession = Depends(get_session),
+) -> SEquipmentFullResponse:
+    return await EquipmentService.create_equipment_with_characteristic(
+        session, equipment_with_characteristic
     )
-
-    characteristic = None
-    if equipment_with_characteristic.characteristic:
-        characteristic = equipment_with_characteristic.characteristic.model_dump()
-
-    check = await EquipmentDAO.add_equipments_with_characteristic(
-        equipment, characteristic
-    )
-    if check:
-        return {"message": f"Оборудование успешно добавлено"}
-    else:
-        return {"message": "Ошибка при добавлении оборудования!"}
 
 
 @router.put("/update/")
-async def update_equipment(data: SEquipmenUpdate) -> dict:
-    update_values = data.model_dump(exclude={"id"}, exclude_none=True)
+async def update_equipment(
+    data: SEquipmentPATCH, session: AsyncSession = Depends(get_session)
+) -> SEquipmentFullResponse:
 
-    if not update_values:
-        return {"message": "Нет данных для обновления!"}
-
-    check = await EquipmentDAO.update(filter_by={"id": data.id}, **update_values)
-
-    if check:
-        return {"message": "Описание оборудования успешно обновлено!", "data": data}
-    else:
-        return {"message": "Ошибка при обновлении описания оборудования!"}
+    return await EquipmentService.update_equipment(session, data)
 
 
+"""
 @router.put("/update_with_characteristic/")
 async def update_equipment_with_characteristic(
     data: SEquipmentWithCharacteristicUpdate

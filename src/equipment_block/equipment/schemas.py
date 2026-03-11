@@ -12,6 +12,17 @@ class SEquipmentBase(BaseModel):
     unit_id: int = Field(..., description="ID едениц измерения")
     type_id: int = Field(..., description="ID типа")
 
+class SEquipmentPATCH(BaseModel):
+    id: int = Field(..., description="ID расчета")
+    art: str | None = Field(None, description="Артикул оборудования")
+    name: str | None = Field(None, description="Название оборудования")
+    company_id: int | None = Field(None, description="ID компаниипроизводителя")
+    unit_id: int | None = Field(None, description="ID едениц измерения")
+    type_id: int | None = Field(None, description="ID типа")
+
+class SEquipmentPUT(SEquipmentBase):
+    id: int = Field(..., description="ID расчета")
+
 class SEquipmentBasicResponse(SEquipmentBase):
     id: int = Field(..., description="ID расчета")
  
@@ -19,11 +30,6 @@ class SEquipmentBasicResponse(SEquipmentBase):
 
 class SEquipmentAdd(SEquipmentBase):
     pass
-
-class SEquipmentUpdate(SEquipmentBase):
-    id: int = Field(..., description="ID расчета")
-        
-
 
 class SCharacteristicBase(BaseModel):   
     DI: int | None = Field(None, description="DI оборудования")
@@ -75,5 +81,5 @@ class SEquipmenUpdate(BaseModel):
 class SEquipmentWithCharacteristicAdd(SEquipmentAdd):
     characteristic: SCharacteristicBase | None = Field(description="Характеристики оборудования")
 
-class SEquipmentWithCharacteristicUpdate(SEquipmentUpdate):
+class SEquipmentWithCharacteristicUpdate(SEquipmentPATCH):
     characteristic: SCharacteristicUpdate | None = Field(description="Характеристики оборудования")

@@ -10,18 +10,20 @@ class BaseDAO:
 
     @classmethod
     async def find_one_or_none_by_id(
-        cls, session: AsyncSession, data_id: int, load_only_fields: list[str] = None
+        cls, session: AsyncSession, data_id: int, fields: list[str] = None
     ) -> any:
         """Найти запись по ID"""
         query = select(cls.model).filter_by(id=data_id)
-        if load_only_fields:
-            columns = [getattr(cls.model, field) for field in load_only_fields]
+        if fields:
+            columns = [getattr(cls.model, field) for field in fields]
             query = query.options(load_only(*columns))
         result = await session.execute(query)
         return result.scalar_one_or_none()
 
     @classmethod
-    async def find_one_or_none(cls, session: AsyncSession, load_only_fields: list[str] = None, **filter_by) -> any:
+    async def find_one_or_none(
+        cls, session: AsyncSession, load_only_fields: list[str] = None, **filter_by
+    ) -> any:
         """Найти одну запись по фильтру"""
         query = select(cls.model).filter_by(**filter_by)
         if load_only_fields:
@@ -31,7 +33,9 @@ class BaseDAO:
         return result.scalar_one_or_none()
 
     @classmethod
-    async def find_all(cls, session: AsyncSession, load_only_fields: list[str] = None, **filter_by) -> list[any]:
+    async def find_all(
+        cls, session: AsyncSession, load_only_fields: list[str] = None, **filter_by
+    ) -> list[any]:
         """Найти все записи по фильтру"""
         query = select(cls.model).filter_by(**filter_by)
         if load_only_fields:
@@ -42,12 +46,12 @@ class BaseDAO:
 
     @classmethod
     async def add(cls, session: AsyncSession, **values):
-        """Добавить новую запись"""        
+        """Добавить новую запись"""
 
         new_instance = cls.model(**values)
         session.add(new_instance)
         try:
-            await session.flush()               
+            await session.flush()
             await session.refresh(new_instance)
             return new_instance
         except SQLAlchemyError as e:
@@ -70,37 +74,23 @@ class BaseDAO:
                 raise e
 
     @classmethod
-    async def update(cls, filter_by, session: AsyncSession, **values) -> any:
+    async def update(
+        cls, session: AsyncSession, filter_by: dict[str, any], **values
+    ) -> int:
         """Обновить записи по фильтру"""
-        async with session.begin():
-            query_get = select(cls.model).filter_by(**filter_by)
-            result_get = await session.execute(query_get)
-            objects_to_update = result_get.scalars().all()
+        query = (
+            sqlalchemy_update(cls.model)
+            .where(*[getattr(cls.model, k) == v for k, v in filter_by.items()])
+            .values(**values)
+            .execution_options(synchronize_session="fetch")
+        )
+        result = await session.execute(query)
+        return result.rowcount
 
-            if not objects_to_update:
-                return None if len(list(filter_by.values())) == 1 else []
-
-            # Обновляем поля
-            for obj in objects_to_update:
-                for key, value in values.items():
-                    if hasattr(obj, key):
-                        setattr(obj, key, value)
-
-            try:
-                await session.commit()
-
-                # Обновляем объекты из БД
-                for obj in objects_to_update:
-                    await session.refresh(obj)
-
-                # Возвращаем в зависимости от количества
-                if len(objects_to_update) == 1:
-                    return objects_to_update[0]
-                return objects_to_update
-
-            except SQLAlchemyError as e:
-                await session.rollback()
-                raise e
+    @classmethod
+    async def update_by_id(cls, session: AsyncSession, record_id: int, **values) -> int:
+        """Обновить запись по ID"""
+        return await cls.update(session, {"id": record_id}, **values)
 
     @classmethod
     async def delete(
