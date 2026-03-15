@@ -3,9 +3,9 @@ from pydantic import BaseModel, Field
 
 
 class SCompanyBase(BaseModel):
-    short_name: str = Field(..., description="Сокращенное наименование компании")
-    full_name: str = Field(..., description="Полное наименование компании")
-    description: str | None = Field(None, description="Описание компании")
+    short_name: str = Field(..., description="Сокращенное наименование компании", min_length=1, max_length=10)
+    full_name: str = Field(..., description="Полное наименование компании", min_length=1, max_length=30)
+    description: str | None = Field(None, description="Описание компании", max_length=60)
     
 
 class SCompanyBasicResponse(SCompanyBase):
@@ -16,8 +16,11 @@ class SCompanyAdd(SCompanyBase):
     pass
 
 
-class SCompanyUpdate(BaseModel):
+class SCompanyPATCH(BaseModel):
     id: int = Field(..., description="ID компании")
-    short_name: str | None = Field(None, description="Сокращенное наименование компании")
-    full_name: str | None = Field(None, description="Полное наименование компании")
-    description: str | None = Field(None, description="Описание компании")
+    short_name: str | None = Field(None, description="Сокращенное наименование компании", min_length=1, max_length=10)
+    full_name: str | None = Field(None, description="Полное наименование компании", min_length=1, max_length=30)
+    description: str | None = Field(None, description="Описание компании", max_length=60)
+
+class SCompanyPUT(SCompanyBase):
+    id: int = Field(..., description="ID компании")

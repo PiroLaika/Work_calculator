@@ -1,10 +1,13 @@
-from fastapi import APIRouter, status
+from fastapi import APIRouter,Depends, status
+from sqlalchemy.ext.asyncio import AsyncSession
 
-from src.equipment_block.company.dao import CompanyDAO
+from src.dependencies import get_session
+from src.equipment_block.company.service import CompanyService
 from src.equipment_block.company.schemas import (
     SCompanyAdd,
     SCompanyBasicResponse,
-    SCompanyUpdate,
+    SCompanyPUT,
+    SCompanyPATCH,
 )
 
 
@@ -12,45 +15,20 @@ router = APIRouter(prefix="/company", tags=["Работа с компаниям�
 
 
 @router.get("/list/", summary="Получить все компании без связанных таблиц")
-async def get_all_basic_companys() -> list[SCompanyBasicResponse]:
-    equipments = await CompanyDAO.find_basic_companys()
-    return equipments
+async def get_all_basic_companys(session: AsyncSession = Depends(get_session)) -> list[SCompanyBasicResponse]:
+    return await CompanyService.get_basic_list(session)
 
 
-# @router.get("/get/{presale_id}/", summary="Получить полный расчет по id")
-# async def get_presale(presale_id:int) -> SPreSaleFullResponse | None:
-#     presale = await PreSalesDAO.find_full_data(presale_id=presale_id)
-#     return presale
+@router.post("/add/", status_code=status.HTTP_201_CREATED, summary="Добавить компанию")
+async def add_company(company: SCompanyAdd, session: AsyncSession = Depends(get_session)) -> SCompanyBasicResponse:
+    return await CompanyService.create_company(session, company)
 
 
-@router.post("/add/", status_code=status.HTTP_201_CREATED)
-async def add_company(company: SCompanyAdd) -> dict:
-    check = await CompanyDAO.add(**company.model_dump())
-    if check:
-        return {"message": f'Компания "{check.short_name}" успешно добавлена'}
-    else:
-        return {"message": "Ошибка при добавлении компании!"}
+@router.put("/update_PUT/", summary="Полное обновление компании")
+async def update_company(data: SCompanyPUT, session: AsyncSession = Depends(get_session)) -> SCompanyBasicResponse:
+    return CompanyService.update_company(session, data)
 
 
-@router.put("/update/")
-async def update_company(data: SCompanyUpdate) -> dict:
-    update_values = data.model_dump(exclude={"id"}, exclude_none=True)
-
-    if not update_values:
-        return {"message": "Нет данных для обновления!"}
-
-    check = await CompanyDAO.update(filter_by={"id": data.id}, **update_values)
-
-    if check:
-        return {"message": "Описание компании успешно обновлено!", "data": data}
-    else:
-        return {"message": "Ошибка при обновлении описания компании!"}
-
-
-@router.delete("/delete/{company_id}", status_code=status.HTTP_204_NO_CONTENT)
-async def delete_company(company_id: int) -> None:
-    check = await CompanyDAO.delete(id=company_id)
-    if check:
-        return
-    else:
-        return
+@router.put("/update_PATCH/", summary="Частичное обновление компании")
+async def update_company(data: SCompanyPATCH, session: AsyncSession = Depends(get_session)) -> SCompanyBasicResponse:
+    return CompanyService.update_company(session, data)

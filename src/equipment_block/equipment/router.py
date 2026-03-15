@@ -7,7 +7,7 @@ from src.equipment_block.equipment.schemas import (
     SEquipmentAdd,
     SEquipmentBasicResponse,
     SEquipmentFullResponse,
-    SCharacteristicAdd,
+    SEquipmentPUT,
     SEquipmentPATCH,
     SEquipmentWithCharacteristicAdd,
     SEquipmentWithCharacteristicUpdate,
@@ -21,96 +21,57 @@ router = APIRouter(prefix="/equipment", tags=["Работа с оборудов�
 async def get_all_basic_equipments(
     session: AsyncSession = Depends(get_session),
 ) -> list[SEquipmentBasicResponse]:
-    equipment = await EquipmentService.get_basic_list(session)
-    return equipment
+    return await EquipmentService.get_basic_list(session)
 
 
 @router.get("/list_full/", summary="Получить все оборудование")
 async def get_all_full_equipments(
     session: AsyncSession = Depends(get_session),
 ) -> list[SEquipmentFullResponse]:
-    equipment = await EquipmentService.get_full_list(session)
-    return equipment
+    return await EquipmentService.get_full_list(session)
 
 
-@router.get("/list_full_by_filter/", summary="Получить все оборудование по фильтру")
-async def get_all_basic_equipments(
-    art: str | None = None,
-    name: str | None = None,
-    company_id: int | None = None,
-    unit_id: int | None = None,
-    type_id: int | None = None,
-    session: AsyncSession = Depends(get_session),
-) -> list[SEquipmentFullResponse]:
-
-    filter_by = {}
-    if art:
-        filter_by["art"] = art
-    if name:
-        filter_by["name"] = name
-    if company_id:
-        filter_by["company_id"] = company_id
-    if unit_id:
-        filter_by["unit_id"] = unit_id
-    if type_id:
-        filter_by["type_id"] = type_id
-
-    equipment = await EquipmentService.get_full_list_by_filter(session, **filter_by)
-    return equipment
-
-
-@router.post("/add/", status_code=status.HTTP_201_CREATED)
+@router.post(
+    "/add/", status_code=status.HTTP_201_CREATED, summary="Добавить оборудование"
+)
 async def add_equipment(
     equipment: SEquipmentAdd, session: AsyncSession = Depends(get_session)
-) -> SEquipmentBasicResponse:
+) -> SEquipmentFullResponse:
     return await EquipmentService.create_equipment(session, equipment)
 
 
-@router.post("/add_with_characteristic/", status_code=status.HTTP_201_CREATED)
+@router.post(
+    "/add_with_characteristic/",
+    status_code=status.HTTP_201_CREATED,
+    summary="Добавить оборудование вместе с характеристиками",
+)
 async def add_equipment_with_characteristic(
-    equipment_with_characteristic: SEquipmentWithCharacteristicAdd,
+    data: SEquipmentWithCharacteristicAdd,
     session: AsyncSession = Depends(get_session),
 ) -> SEquipmentFullResponse:
-    return await EquipmentService.create_equipment_with_characteristic(
-        session, equipment_with_characteristic
-    )
+    return await EquipmentService.create_equipment_with_characteristic(session, data)
 
 
-@router.put("/update/")
+@router.put("/update_put/", summary="Полное обновление оборудования")
 async def update_equipment(
-    data: SEquipmentPATCH, session: AsyncSession = Depends(get_session)
+    data: SEquipmentPUT, session: AsyncSession = Depends(get_session)
 ) -> SEquipmentFullResponse:
-
     return await EquipmentService.update_equipment(session, data)
 
 
-"""
-@router.put("/update_with_characteristic/")
+@router.put("/update_patch/", summary="Частичное обновление оборудования")
+async def update_equipment(
+    data: SEquipmentPATCH, session: AsyncSession = Depends(get_session)
+) -> SEquipmentFullResponse:
+    return await EquipmentService.update_equipment(session, data)
+
+
+@router.put(
+    "/update_put_with_characteristic/",
+    summary="Полное обновление оборудования вместе с характеристиками",
+)
 async def update_equipment_with_characteristic(
-    data: SEquipmentWithCharacteristicUpdate
-) -> dict:
-
-    update_values = data.model_dump(exclude={"id", "characteristic"}, exclude_none=True)
-
-    if not update_values:
-        return {"message": "Нет данных для обновления!"}
-
-    check = await EquipmentDAO.update_equipments_with_characteristic(
-        filter_by={"id": data.id}, characteristic=data.characteristic, **update_values
-    )
-
-    if check:
-        return {"message": "Описание оборудования успешно обновлено!", "data": data}
-    else:
-        return {"message": "Ошибка при обновлении описания оборудования!"}
-
-
-@router.delete("/delete/{equipment_id}", status_code=status.HTTP_204_NO_CONTENT)
-async def delete_equipment(equipment_id: int) -> None:
-    check = await EquipmentDAO.delete(id=equipment_id)
-    if check:
-        return
-    else:
-        return 
-
-"""
+    data: SEquipmentWithCharacteristicUpdate,
+    session: AsyncSession = Depends(get_session),
+) -> SEquipmentFullResponse:
+    return await EquipmentService.update_equipment_with_characteristic(session, data)

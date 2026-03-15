@@ -97,17 +97,14 @@ class BaseDAO:
         cls, session: AsyncSession, delete_all: bool = False, **filter_by
     ) -> int:
         """Удалить записи по фильтру"""
-        if delete_all is False:
-            if not filter_by:
-                raise ValueError(
-                    "Необходимо указать хотя бы один параметр для удаления."
-                )
-        async with session.begin():
-            query = sqlalchemy_delete(cls.model).filter_by(**filter_by)
-            result = await session.execute(query)
-            try:
-                await session.commit()
-                return result.rowcount
-            except SQLAlchemyError as e:
-                await session.rollback()
-                raise e
+        if not delete_all and not filter_by:
+            raise ValueError("Необходимо указать хотя бы один параметр для удаления.")
+
+        query = sqlalchemy_delete(cls.model).filter_by(**filter_by)
+        result = await session.execute(query)
+        return result.rowcount
+
+    @classmethod
+    async def delete_by_id(cls, session: AsyncSession, id: int) -> int:
+        """Удалить по ID"""
+        return await cls.delete(session, id=id)
