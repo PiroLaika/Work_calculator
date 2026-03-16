@@ -15,7 +15,7 @@ from src.presale_block.presets.router import router as router_presets
 from src.equipment_block.equipment.router import router as router_equipment
 from src.equipment_block.company.router import router as router_company
 from src.equipment_block.unit.router import router as router_unit
-from src.equipment_block.type.router import router as router_type
+from src.equipment_block.type_management.type.router import router as router_type
 
 from src.exception_handlers import setup_exeption_handlers
 

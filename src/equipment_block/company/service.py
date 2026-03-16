@@ -1,4 +1,3 @@
-from typing import List, Optional, Dict, Any
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from src.equipment_block.company.dao import CompanyDAO
@@ -14,7 +13,7 @@ from src.exceptions import NotFoundException, ValidationException, BusinessExcep
 class CompanyService:
 
     @classmethod
-    async def get_basic_list(cls, session: AsyncSession) -> List[SCompanyBasicResponse]:
+    async def get_basic_list(cls, session: AsyncSession) -> list[SCompanyBasicResponse]:
         """Получить базовый список компаний"""
         companies = await CompanyDAO.find_all(session)
 
@@ -63,6 +62,7 @@ class CompanyService:
         cls, session: AsyncSession, data: SCompanyPUT | SCompanyPATCH
     ) -> SCompanyBasicResponse:
         """Обновить компанию"""
+
         # Проверка наличия данных для обновления
         update_values = data.model_dump(exclude={"id"}, exclude_none=True)
 
@@ -73,58 +73,57 @@ class CompanyService:
             )
 
         # Проверка существования компании
-        existing = await CompanyDAO.find_one_or_none_by_id(
-            session, data.id, fields=["id"]
-        )
+        existing = await CompanyDAO.find_one_or_none_by_id(session, data.id)
         if not existing:
             raise NotFoundException("Company", data.id)
 
         # Валидация данных
-        await cls._validate_company_data(session, update_values, data.id)
+        await cls._validate_unique_names(session, data.short_name, data.full_name, exclude_id=data.id)
 
-        # 4. Проверка уникальности short_name при обновлении
-        if "short_name" in update_values:
-            existing = await CompanyDAO.find_one_or_none(
-                session, fields=["id"], short_name=update_values["short_name"]
-            )
-            if existing and existing.id != data.id:
-                raise ValidationException(
-                    message=f"Company with short name '{update_values['short_name']}' already exists",
-                    errors={"short_name": "Already exists"},
+        # Выполняем обновление
+        try:
+            updated = await CompanyDAO.update_by_id(session, data.id, **update_values)
+
+            if not updated:
+                raise BusinessException(
+                    message=f"Database error while updating company",
+                    details={"operation": "update"},
                 )
 
-        # 5. Выполнение обновления
-        updated = await CompanyDAO.update_company(session, data.id, **update_values)
+            # Возвращаем полные данные
+            return await cls.get_by_id(session, data.id)
 
-        if updated == 0:
+        except Exception as e:
             raise BusinessException(
-                message="Failed to update company", details={"company_id": data.id}
+                message=f"Database error while updating company",
+                details={"operation": "update"},
             )
-
-        return {"message": "Описание компании успешно обновлено!", "data": data}
-
 
     @classmethod
     async def _validate_unique_names(
-        cls, session: AsyncSession, short_name: str, full_name: str
+        cls, session: AsyncSession, short_name: str | None, full_name: str | None, exclude_id : int | None = None
     ) -> None:
         """Валидации данных компании"""
+        existing_short_name = None
+        existing_full_name = None
 
-        existing_short_name = await CompanyDAO.find_one_or_none(
-            session, short_name=short_name
-        )
+        if short_name:
+            existing_short_name = await CompanyDAO.find_one_or_none(
+                session, short_name=short_name
+            )
 
-        if existing_short_name:
+        if existing_short_name and (exclude_id is None or existing_short_name.id != exclude_id):
             raise ValidationException(
                 message=f"Company with short name '{short_name}' already exists",
                 errors={"short_name": "Already exists"},
             )
 
-        existing_full_name = await CompanyDAO.find_one_or_none(
-            session, full_name=full_name
-        )
+        if full_name:
+            existing_full_name = await CompanyDAO.find_one_or_none(
+                session, full_name=full_name
+            )
 
-        if existing_full_name:
+        if existing_full_name and (exclude_id is None or existing_short_name.id != exclude_id):
             raise ValidationException(
                 message=f"Company with full name '{full_name}' already exists",
                 errors={"full_name": "Already exists"},

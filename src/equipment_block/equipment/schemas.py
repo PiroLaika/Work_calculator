@@ -2,7 +2,7 @@ from pydantic import BaseModel, Field
 
 from src.equipment_block.company.schemas import SCompanyBasicResponse
 from src.equipment_block.unit.schemas import SUnitResponse
-from src.equipment_block.type.schemas import STypeBasicResponse
+from src.equipment_block.type_management.type.schemas import STypeBasicResponse
 
 
 class SEquipmentBase(BaseModel):

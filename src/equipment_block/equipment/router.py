@@ -17,7 +17,7 @@ from src.equipment_block.equipment.dao import EquipmentDAO
 router = APIRouter(prefix="/equipment", tags=["Работа с оборудованием"])
 
 
-@router.get("/list/", summary="Получить все оборудование без связанных таблиц")
+@router.get("/list_basic/", summary="Получить все оборудование без связанных таблиц")
 async def get_all_basic_equipments(
     session: AsyncSession = Depends(get_session),
 ) -> list[SEquipmentBasicResponse]:
@@ -53,14 +53,14 @@ async def add_equipment_with_characteristic(
 
 
 @router.put("/update_put/", summary="Полное обновление оборудования")
-async def update_equipment(
+async def update_put_equipment(
     data: SEquipmentPUT, session: AsyncSession = Depends(get_session)
 ) -> SEquipmentFullResponse:
     return await EquipmentService.update_equipment(session, data)
 
 
 @router.put("/update_patch/", summary="Частичное обновление оборудования")
-async def update_equipment(
+async def update_patch_equipment(
     data: SEquipmentPATCH, session: AsyncSession = Depends(get_session)
 ) -> SEquipmentFullResponse:
     return await EquipmentService.update_equipment(session, data)

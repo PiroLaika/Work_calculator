@@ -14,7 +14,7 @@ from src.equipment_block.company.schemas import (
 router = APIRouter(prefix="/company", tags=["Работа с компаниями"])
 
 
-@router.get("/list/", summary="Получить все компании без связанных таблиц")
+@router.get("/list_basic/", summary="Получить все компании без связанных таблиц")
 async def get_all_basic_companys(session: AsyncSession = Depends(get_session)) -> list[SCompanyBasicResponse]:
     return await CompanyService.get_basic_list(session)
 
@@ -26,9 +26,9 @@ async def add_company(company: SCompanyAdd, session: AsyncSession = Depends(get_
 
 @router.put("/update_PUT/", summary="Полное обновление компании")
 async def update_company(data: SCompanyPUT, session: AsyncSession = Depends(get_session)) -> SCompanyBasicResponse:
-    return CompanyService.update_company(session, data)
+    return await CompanyService.update_company(session, data)
 
 
 @router.put("/update_PATCH/", summary="Частичное обновление компании")
 async def update_company(data: SCompanyPATCH, session: AsyncSession = Depends(get_session)) -> SCompanyBasicResponse:
-    return CompanyService.update_company(session, data)
+    return await CompanyService.update_company(session, data)

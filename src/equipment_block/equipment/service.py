@@ -15,7 +15,7 @@ from src.exceptions import NotFoundException, BusinessException, ValidationExcep
 from src.equipment_block.equipment.dao import EquipmentDAO, CharacteristicDAO
 from src.equipment_block.company.dao import CompanyDAO
 from src.equipment_block.unit.dao import UnitDAO
-from src.equipment_block.type.dao import TypeDAO
+from src.equipment_block.type_management.type.dao import TypeDAO
 
 
 class EquipmentService:
@@ -129,7 +129,14 @@ class EquipmentService:
     ) -> SEquipmentFullResponse:
         """Обновить оборудование"""
 
+        # Проверка наличия данных для обновления
         update_values = data.model_dump(exclude={"id"}, exclude_none=True)
+
+        if not update_values:
+            raise ValidationException(
+                message="No data to update",
+                errors={"data": "At least one field must be provided"},
+            )
 
         # Проверяем существование оборудования
         existing = await EquipmentDAO.find_one_or_none_by_id(session, data.id)
