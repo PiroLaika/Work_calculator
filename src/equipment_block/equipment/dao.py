@@ -4,7 +4,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from src.dao.base import BaseDAO
 from src.equipment_block.equipment.models import Equipment, Characteristic
-from src.equipment_block.type_management.type.dao import TypeDAO
+from src.equipment_block.type.dao import TypeDAO
 
 
 

@@ -2,7 +2,7 @@ from pydantic import BaseModel, Field
 
 from src.equipment_block.company.schemas import SCompanyBasicResponse
 from src.equipment_block.unit.schemas import SUnitBasicResponse
-from src.equipment_block.type_management.type.schemas import STypeBasicResponse
+from src.equipment_block.type.schemas import STypeBasicResponse
 
 
 class SEquipmentBase(BaseModel):
@@ -26,7 +26,7 @@ class SEquipmentPUT(SEquipmentBase):
 class SEquipmentBasicResponse(SEquipmentBase):
     id: int = Field(..., description="ID расчета", ge=1)
  
-    popularity: int = Field(..., description="Количество использований", ge=1)
+    popularity: int = Field(..., description="Количество использований")
 
 class SEquipmentAdd(SEquipmentBase):
     pass

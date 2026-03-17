@@ -15,7 +15,7 @@ from src.exceptions import NotFoundException, BusinessException, ValidationExcep
 from src.equipment_block.equipment.dao import EquipmentDAO, CharacteristicDAO
 from src.equipment_block.company.dao import CompanyDAO
 from src.equipment_block.unit.dao import UnitDAO
-from src.equipment_block.type_management.type.dao import TypeDAO
+from src.equipment_block.type.dao import TypeDAO
 
 
 class EquipmentService:

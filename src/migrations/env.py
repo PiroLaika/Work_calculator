@@ -17,11 +17,7 @@ from src.presale_block.sets.models import Set, SetEquipment
 from src.presale_block.presets.models import Preset, PresetEquipment
 from src.presale_block.set_patterns.models import SetPattern, SetPatternType
 
-from equipment_block.type_management.equipment_property.models import EquipmentProperty
-from src.equipment_block.type_management.type_property.models import  TypeProperty
-from src.equipment_block.type_management.property.models import  Property
-from src.equipment_block.type_management.group.models import TypeGroup
-from src.equipment_block.type_management.type.models import Type
+from src.equipment_block.type.models import Type, TypeGroup, Property, TypeProperty, EquipmentProperty
 from src.equipment_block.equipment.models import Equipment, Characteristic
 from src.equipment_block.company.models import Company
 from src.equipment_block.unit.models import Unit
