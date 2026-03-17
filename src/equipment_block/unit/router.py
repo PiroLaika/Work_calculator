@@ -1,46 +1,29 @@
-from fastapi import APIRouter, status
+from fastapi import APIRouter,Depends, status
+from sqlalchemy.ext.asyncio import AsyncSession
 
-from src.equipment_block.unit.dao import UnitDAO
-from src.equipment_block.unit.schemas import SUnitAdd, SUnitResponse, SUnitUpdate
+from src.dependencies import get_session
+from src.equipment_block.unit.service import UnitService
+from src.equipment_block.unit.schemas import SUnitAdd, SUnitBasicResponse, SUnitPUT, SUnitPATCH
 
 
 router = APIRouter(prefix="/unit", tags=["Работа с еденицами измерения"])
 
 
-@router.get("/list/", summary="Получить все еденицы измерения")
-async def get_all_units() -> list[SUnitResponse]:
-    equipments = await UnitDAO.find_all()
-    return equipments
+@router.get("/list_basic/", summary="Получить все единицы измерения без связанных таблиц")
+async def get_all_basic_unit(session: AsyncSession = Depends(get_session)) -> list[SUnitBasicResponse]:
+    return await UnitService.get_basic_list(session)
 
 
-@router.post("/add/", status_code=status.HTTP_201_CREATED)
-async def add_unit(unit: SUnitAdd) -> dict:
-    check = await UnitDAO.add(**unit.model_dump())
-    if check:
-        return {"message": f'Еденица измерения "{check.short_name}" успешно добавлена'}
-    else:
-        return {"message": "Ошибка при добавлении еденицы измерения!"}
+@router.post("/add/", status_code=status.HTTP_201_CREATED, summary="Добавить единицы измерения")
+async def add_unit(data: SUnitAdd, session: AsyncSession = Depends(get_session)) -> SUnitBasicResponse:
+    return await UnitService.create_unit(session, data)
 
 
-@router.put("/update/")
-async def update_unit(data: SUnitUpdate) -> dict:
-    update_values = data.model_dump(exclude={"id"}, exclude_none=True)
-
-    if not update_values:
-        return {"message": "Нет данных для обновления!"}
-
-    check = await UnitDAO.update(filter_by={"id": data.id}, **update_values)
-
-    if check:
-        return {"message": "Описание ед. измерения успешно обновлено!", "data": data}
-    else:
-        return {"message": "Ошибка при обновлении описания ед. измерения!"}
+@router.put("/update_PUT/", summary="Полное обновление единиц измерения")
+async def update_put_unit(data: SUnitPUT, session: AsyncSession = Depends(get_session)) -> SUnitBasicResponse:
+    return await UnitService.update_unit(session, data)
 
 
-@router.delete("/delete/{unit_id}", status_code=status.HTTP_204_NO_CONTENT)
-async def delete_major(unit_id: int) -> None:
-    check = await UnitDAO.delete(id=unit_id)
-    if check:
-        return
-    else:
-        return
+@router.put("/update_PATCH/", summary="Частичное обновление единиц измерения")
+async def update_patch_unit(data: SUnitPATCH, session: AsyncSession = Depends(get_session)) -> SUnitBasicResponse:
+    return await UnitService.update_unit(session, data)

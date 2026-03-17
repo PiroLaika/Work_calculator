@@ -1,7 +1,7 @@
 from pydantic import BaseModel, Field
 
 from src.equipment_block.company.schemas import SCompanyBasicResponse
-from src.equipment_block.unit.schemas import SUnitResponse
+from src.equipment_block.unit.schemas import SUnitBasicResponse
 from src.equipment_block.type_management.type.schemas import STypeBasicResponse
 
 
@@ -65,7 +65,7 @@ class SEquipmentCharacteristicOnlyResponse(SEquipmentBasicResponse):
 
 class SEquipmentFullResponse(SEquipmentBasicResponse):
     company: SCompanyBasicResponse = Field(..., description="Производитель оборудования")
-    unit: SUnitResponse = Field(..., description="Еденицы измерения")
+    unit: SUnitBasicResponse = Field(..., description="Еденицы измерения")
     type: STypeBasicResponse = Field(..., description="Тип оборудования")  # type: ignore
     characteristic: SCharacteristicResponse | None = Field(None, description="Характеристики оборудования")
 

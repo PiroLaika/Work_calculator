@@ -2,9 +2,8 @@ from __future__ import annotations
 
 from sqlalchemy import ForeignKey
 from sqlalchemy.orm import Mapped, relationship, mapped_column
+
 from src.database import Base, int_pk, str_null_true, int_null_true
-
-
 
 class Equipment(Base):
     __table_args__ = {'extend_existing': True}
