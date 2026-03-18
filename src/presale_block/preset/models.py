@@ -24,7 +24,7 @@ class PresetEquipment(Base):
     __table_args__ = {'extend_existing': True}
 
     id: Mapped[int_pk]
-    preset_id: Mapped[int] = mapped_column(ForeignKey("presets.id"))    
+    preset_id: Mapped[int] = mapped_column(ForeignKey("presets.id"))
     type_property_id: Mapped[int] = mapped_column(ForeignKey("typepropertys.id"))
 
     equipment_id: Mapped[int] = mapped_column(ForeignKey("equipments.id"))

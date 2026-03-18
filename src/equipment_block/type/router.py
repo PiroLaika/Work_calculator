@@ -12,7 +12,7 @@ from src.equipment_block.type.schemas import (
     STypeGroupBasicResponse,
     STypeGroupFullResponse,
     STypeGroupPUT,
-    STypeGroupPATCH
+    STypeGroupPATCH,
 )
 
 
@@ -20,6 +20,7 @@ router = APIRouter(prefix="/type", tags=["Работа с типами обор�
 
 
 #   Типы
+
 
 @router.get(
     "/list_basic/", summary="Получить все типы оборудования без связанных таблиц"
@@ -56,14 +57,14 @@ async def update_patch_type(
 
 @router.get("/group/list/", summary="Получить все группы оборудования без типов")
 async def get_all_basic_group_type(
-    session: AsyncSession = Depends(get_session)
+    session: AsyncSession = Depends(get_session),
 ) -> list[STypeGroupBasicResponse]:
     return await TypeGroupService.get_basic_list(session)
 
 
 @router.get("/group/list_full/", summary="Получить все группы c типами оборудования")
 async def get_all_full_group_type(
-    session: AsyncSession = Depends(get_session)
+    session: AsyncSession = Depends(get_session),
 ) -> list[STypeGroupFullResponse]:
     return await TypeGroupService.get_full_list(session)
 
@@ -76,9 +77,14 @@ async def add_group(
 
 
 @router.put("/group/update_put/")
-async def update_group_put(data: STypeGroupPUT, session: AsyncSession = Depends(get_session)) -> STypeGroupBasicResponse:
+async def update_group_put(
+    data: STypeGroupPUT, session: AsyncSession = Depends(get_session)
+) -> STypeGroupBasicResponse:
     return await TypeGroupService.update_group(session, data)
 
+
 @router.put("/group/update_patch/")
-async def update_group_patch(data: STypeGroupPATCH, session: AsyncSession = Depends(get_session)) -> STypeGroupBasicResponse:
+async def update_group_patch(
+    data: STypeGroupPATCH, session: AsyncSession = Depends(get_session)
+) -> STypeGroupBasicResponse:
     return await TypeGroupService.update_group(session, data)
