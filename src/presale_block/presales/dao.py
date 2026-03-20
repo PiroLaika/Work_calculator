@@ -1,5 +1,6 @@
 from sqlalchemy import select
 from sqlalchemy.orm import load_only, selectinload, joinedload
+from sqlalchemy.ext.asyncio import AsyncSession
 
 from src.dao.base import BaseDAO
 from src.database import async_session_maker
@@ -15,6 +16,7 @@ from src.presale_block.sets.dao import SetDAO
 
 class PreSalesDAO(BaseDAO):
     model = PreSale
+
 
     @classmethod
     async def find_basic_presales(cls) -> list[SPreSaleBasicResponse]:

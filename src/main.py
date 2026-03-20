@@ -35,11 +35,6 @@ app.add_middleware(
 
 setup_exeption_handlers(app)
 
-@app.get("/test")
-async def test():
-    raise ValueError()  
-    return 1
-
 app.mount("/pages/site/static", StaticFiles(directory="Dsse-site2"), name="site-static")   # Сайта Руслана
 
 app.include_router(router_user)
