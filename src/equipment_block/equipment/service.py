@@ -211,24 +211,27 @@ class EquipmentService:
 
     @classmethod
     async def _validate_foreign_keys(
-        cls, session: AsyncSession, company_id: int, unit_id: int, type_id: int
+        cls, session: AsyncSession, company_id: int | None, unit_id: int | None, type_id: int | None
     ) -> None:
         """Проверка существования связанных записей"""
 
         # Проверка компании
-        company = await CompanyDAO.find_one_or_none_by_id(session, company_id)
-        if not company:
-            raise NotFoundException("Company", company_id)
+        if company_id:
+            company = await CompanyDAO.find_one_or_none_by_id(session, company_id)
+            if not company:
+                raise NotFoundException("Company", company_id)
 
         # Проверка единиц измерения
-        unit = await UnitDAO.find_one_or_none_by_id(session, unit_id)
-        if not unit:
-            raise NotFoundException("Unit", unit_id)
+        if unit_id:
+            unit = await UnitDAO.find_one_or_none_by_id(session, unit_id)
+            if not unit:
+                raise NotFoundException("Unit", unit_id)
 
         # Проверка типа
-        type_obj = await TypeDAO.find_one_or_none_by_id(session, type_id)
-        if not type_obj:
-            raise NotFoundException("Type", type_id)
+        if type_id:
+            type_obj = await TypeDAO.find_one_or_none_by_id(session, type_id)
+            if not type_obj:
+                raise NotFoundException("Type", type_id)
 
     @classmethod
     def _split_data(

@@ -6,7 +6,6 @@ from src.equipment_block.type.service import TypeService, TypeGroupService
 from src.equipment_block.type.schemas import (
     STypeAdd,
     STypeBasicResponse,
-    STypePUT,
     STypePATCH,
     STypeGroupAdd,
     STypeGroupBasicResponse,
@@ -36,14 +35,6 @@ async def add_type(
     data: STypeAdd, session: AsyncSession = Depends(get_session)
 ) -> STypeBasicResponse:
     return await TypeService.create_type(session, data)
-
-
-@router.put("/update_PUT/", summary="Полное обновление типа")
-async def update_put_type(
-    data: STypePUT, session: AsyncSession = Depends(get_session)
-) -> STypeBasicResponse:
-    return await TypeService.update_type(session, data)
-
 
 @router.put("/update_PATCH/", summary="Частичное обновление типа")
 async def update_patch_type(

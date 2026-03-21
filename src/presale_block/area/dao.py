@@ -5,15 +5,15 @@ from sqlalchemy.exc import SQLAlchemyError
 from src.database import async_session_maker
 
 from src.dao.base import BaseDAO
-from src.presale_block.areas.models import Area
-from src.presale_block.sets.dao import SetDAO
-from src.presale_block.areas.schemas import SAreaBasicReturn, SAreaWithSetReturn, SAreaReturn
-from src.presale_block.sets.schemas import SSetReturn
+from src.presale_block.area.models import Area
+from src.presale_block.set.dao import SetDAO
+from src.presale_block.area.schemas import SAreaBasicReturn, SAreaWithSetReturn, SAreaReturn
+from src.presale_block.set.schemas import SSetReturn
 
 
 
 
-class AreasDAO(BaseDAO):
+class AreaDAO(BaseDAO):
     model = Area
 
     @classmethod
@@ -114,73 +114,4 @@ class AreasDAO(BaseDAO):
 
         return areas_validate
 
-    @classmethod
-    def _build_tree(
-        cls, areas: list[SAreaWithSetReturn]
-    ) -> list[SAreaReturn]:
-        if not areas:
-            return []
-
-        # Группируем по parent_id
-        children_by_parent = {}
-        for area in areas:
-            if area.parent_id not in children_by_parent:
-                children_by_parent[area.parent_id] = []
-            children_by_parent[area.parent_id].append(area)
-
-        # Находим корневые элементы (те, у которых parent_id is None или нет в словаре)
-        root_areas = [area for area in areas if area.parent_id is None]
-
-        # Строим дерево
-        tree = []
-        for root in root_areas:
-            tree.append(cls._build_tree_with_dict(root, children_by_parent))
-
-        return tree
-
-    @classmethod
-    def _build_tree_with_dict(
-        cls, area: SAreaWithSetReturn, children_by_parent: dict
-    ) -> SAreaReturn:
-        """Строим дерево"""
-        area_dict = area.model_dump()
-        area_dict["children"] = []
-
-        # Добавляем детей если они есть
-        if area.id in children_by_parent:
-            for child in children_by_parent[area.id]:
-                area_dict["children"].append(
-                    cls._build_tree_with_dict(child, children_by_parent)
-                )
-
-        # Приобразуем Area в Pydantic модель
-        areas_validate = SAreaReturn.model_validate(area_dict, from_attributes=True)
-
-        return areas_validate
-
-    @classmethod
-    def _insert_sets_in_areas(
-        cls, areas: list[SAreaBasicReturn], sets: list[SSetReturn]
-    ) -> list[SAreaReturn]:
-        
-        if not areas:
-            return []
-
-        result_areas = []
-        for area in areas:            
-            area_dict = area.model_dump()
-            area_dict["sets"] = []
-            # Добавляем sets из переданного списка
-            for set in sets:
-                if set.area_id and set.area_id == area_dict["id"]:
-                    area_dict["sets"].append(set)
-            result_areas.append(area_dict)
-
-        # Приобразуем Area в Pydantic модель
-        areas_validate = []
-        for area in result_areas:
-            areas_validate.append(
-                SAreaWithSetReturn.model_validate(area, from_attributes=True)
-            )
-
-        return areas_validate
+    

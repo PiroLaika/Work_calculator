@@ -1,5 +1,5 @@
 from pydantic import BaseModel, Field
-from src.presale_block.sets.schemas import SSetEquipmentReturnForPresale
+from src.presale_block.set.schemas import SSetEquipmentReturnForPresale
 
 class SSetPatternBase(BaseModel):
     name: str = Field(..., description="Название шаблона сборки")

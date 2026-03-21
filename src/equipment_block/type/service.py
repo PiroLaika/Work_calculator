@@ -45,6 +45,11 @@ class TypeService:
         cls, session: AsyncSession, data: STypeAdd
     ) -> STypeBasicResponse:
 
+        # Бизнес-проверки
+        await cls._validate_foreign_keys(
+            session, data.group_id
+        )
+
         # Проверка name
         await cls._validate_unique_name(session, data.name)
 
@@ -64,6 +69,11 @@ class TypeService:
         cls, session: AsyncSession, data: STypePUT | STypePATCH
     ) -> STypeBasicResponse:
         """Обновить тип"""
+
+        # Бизнес-проверки
+        await cls._validate_foreign_keys(
+            session, data.group_id
+        )
 
         # Проверка наличия данных для обновления
         update_values = data.model_dump(exclude={"id"}, exclude_none=True)
@@ -100,6 +110,18 @@ class TypeService:
                 message=f"Database error while updating type",
                 details={"operation": "update"},
             )
+
+    @classmethod
+    async def _validate_foreign_keys(
+        cls, session: AsyncSession, group_id: int | None
+    ) -> None:
+        """Проверка существования связанных записей"""
+
+        # Проверка группы типа
+        if group_id:
+            group = await TypeGroupsDAO.find_one_or_none_by_id(session, group_id)
+            if not group:
+                raise NotFoundException("Group", group_id)
 
     @classmethod
     async def _validate_unique_name(

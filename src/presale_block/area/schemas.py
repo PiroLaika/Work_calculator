@@ -1,6 +1,6 @@
 from pydantic import BaseModel, Field
 
-from src.presale_block.sets.schemas import SSetReturn, SSetBasicReturn
+from src.presale_block.set.schemas import SSetReturn, SSetBasicReturn
 
 from typing_extensions import Self
 

@@ -13,9 +13,6 @@ class STypeBasicResponse(STypeBase):
 class STypeAdd(STypeBase):
     pass
 
-class STypePUT(STypeBase):
-    id: int = Field(..., description="ID типа", ge=1)
-
 class STypePATCH(BaseModel):
     id: int = Field(..., description="ID типа", ge=1)
     name: str | None = Field(None, description="Наименование типа", min_length=1, max_length=30)

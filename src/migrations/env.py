@@ -10,11 +10,11 @@ from alembic import context
 
 from src.database import Base, DATABASE_URL
 from src.users.models import User
-from src.presale_block.presales.models import PreSale
-from src.presale_block.cases.models import Case
-from src.presale_block.areas.models import Area
-from src.presale_block.sets.models import Set, SetEquipment
-from src.presale_block.presets.models import Preset, PresetEquipment
+from src.presale_block.presale.models import PreSale
+from src.presale_block.case.models import Case
+from src.presale_block.area.models import Area
+from src.presale_block.set.models import Set, SetEquipment
+from src.presale_block.preset.models import Preset, PresetEquipment
 from src.presale_block.set_patterns.models import SetPattern, SetPatternType
 
 from src.equipment_block.type.models import Type, TypeGroup, Property, TypeProperty, EquipmentProperty

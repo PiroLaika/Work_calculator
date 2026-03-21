@@ -4,8 +4,8 @@ from sqlalchemy.exc import SQLAlchemyError
 
 from src.dao.base import BaseDAO
 from src.database import async_session_maker
-from src.presale_block.sets.models import Set, SetEquipment
-from src.presale_block.sets.schemas import SSetEquipmentAdd, SSetReturn
+from src.presale_block.set.models import Set, SetEquipment
+from src.presale_block.set.schemas import SSetEquipmentAdd, SSetReturn
 from src.equipment_block.equipment.dao import EquipmentDAO
 from src.equipment_block.type.dao import TypeDAO
 from src.equipment_block.equipment.schemas import SEquipmentCharacteristicOnlyResponse

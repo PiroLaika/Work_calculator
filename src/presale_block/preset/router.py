@@ -42,7 +42,7 @@ async def update_put_preset(
 async def update_patch_preset(
     data: SPresetPATCH, session: AsyncSession = Depends(get_session)
 ) -> SPresetBasicResponse:
-    return await PresetEquipmentService.update_preset(session, data)
+    return await PresetService.update_preset(session, data)
 
 
 

@@ -1,6 +1,6 @@
 from fastapi import APIRouter, status
-from src.presale_block.sets.dao import SetDAO, SetEquipmentDAO
-from src.presale_block.sets.schemas import SSetInCaseAdd, SSetInAreaAdd, SSetUpdate, SSetEquipmentAdd, SSetEquipmentUpdate
+from src.presale_block.set.dao import SetDAO, SetEquipmentDAO
+from src.presale_block.set.schemas import SSetInCaseAdd, SSetInAreaAdd, SSetUpdate, SSetEquipmentAdd, SSetEquipmentUpdate
 
 router = APIRouter(prefix="/set", tags=["Работа с сборками оборудования"])
 

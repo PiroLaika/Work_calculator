@@ -6,10 +6,10 @@ from fastapi.middleware.cors import CORSMiddleware
 
 from src.users.router import router as router_user
 from src.pages.router import router as router_page
-from src.presale_block.cases.router import router as router_case
-from src.presale_block.presales.router import router as router_presale
-from src.presale_block.areas.router import router as router_area
-from src.presale_block.sets.router import router as router_set
+from src.presale_block.case.router import router as router_case
+from src.presale_block.presale.router import router as router_presale
+from src.presale_block.area.router import router as router_area
+from src.presale_block.set.router import router as router_set
 from src.presale_block.set_patterns.router import router as router_set_pattern
 from src.presale_block.preset.router import router as router_preset
 from src.equipment_block.equipment.router import router as router_equipment

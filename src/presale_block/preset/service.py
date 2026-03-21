@@ -1,6 +1,8 @@
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from src.presale_block.preset.dao import PresetDAO, PresetEquipmentDAO
+from src.equipment_block.equipment.dao import EquipmentDAO
+from src.equipment_block.type.dao import TypePropertyDAO
 from src.presale_block.preset.schemas import (
     SPresetAdd,
     SPresetPUT,
@@ -147,6 +149,11 @@ class PresetEquipmentService:
         cls, session: AsyncSession, data: SPresetEquipmentAdd
     ) -> SPresetEquipmentBasicReturn:
 
+        # Бизнес-проверки
+        await cls._validate_foreign_keys(
+            session, data.preset_id, data.type_property_id, data.equipment_id
+        )
+
         # Создание preset equipment
         new_data = await PresetEquipmentDAO.add(session, **data.model_dump())
 
@@ -173,6 +180,11 @@ class PresetEquipmentService:
                 errors={"data": "At least one field must be provided"},
             )
 
+        # Бизнес-проверки
+        await cls._validate_foreign_keys(
+            session, data.preset_id, data.type_property_id, data.equipment_id
+        )
+
         # Проверка существования preset equipment
         existing = await PresetEquipmentDAO.find_one_or_none_by_id(session, data.id)
         if not existing:
@@ -196,3 +208,27 @@ class PresetEquipmentService:
                 message=f"Database error while updating preset equipment",
                 details={"operation": "update"},
             )
+    
+    @classmethod
+    async def _validate_foreign_keys(
+        cls, session: AsyncSession, preset_id: int | None, type_property_id: int | None, equipment_id: int | None
+    ) -> None:
+        """Проверка существования связанных записей"""
+
+        # Проверка preset
+        if preset_id:
+            preset = await PresetDAO.find_one_or_none_by_id(session, preset_id)
+            if not preset:
+                raise NotFoundException("Preset", preset_id)
+
+        # Проверка type_property
+        if type_property_id:
+            type_property = await TypePropertyDAO.find_one_or_none_by_id(session, type_property_id)
+            if not type_property:
+                raise NotFoundException("TypePropertys", type_property_id)
+
+        # Проверка equipment
+        if equipment_id:
+            equipment = await EquipmentDAO.find_one_or_none_by_id(session, equipment_id)
+            if not equipment:
+                raise NotFoundException("Equipment", equipment_id)
