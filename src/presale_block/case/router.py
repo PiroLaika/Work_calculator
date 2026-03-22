@@ -1,29 +1,32 @@
-from fastapi import APIRouter, status
-from src.presale_block.case.dao import CaseDAO
-from src.presale_block.case.schemas import SCaseAdd, SCaseUpdate
+from fastapi import APIRouter, Depends, status
+from sqlalchemy.ext.asyncio import AsyncSession
 
-router = APIRouter(prefix="/cases", tags=['Работа с "Перечнем шкафов"'])
+from src.dependencies import get_session
+from src.presale_block.case.service import CaseService
+from src.presale_block.case.schemas import SCaseAdd, SCasePUT, SCasePATCH, SCaseBasicResponse
+
+router = APIRouter(prefix="/cases", tags=['Работа с шкафами'])
+
+@router.get("/get_basic/{presale_id}/", summary="Получить шкаф по id без связанных таблиц")
+async def get_case(case_id:int, session: AsyncSession = Depends(get_session)) -> SCaseBasicResponse | None:
+    return await CaseService.get_by_id(session, case_id)
+
+@router.post("/add/", status_code=status.HTTP_201_CREATED, summary="Добавить шкаф")
+async def add_case(
+    data: SCaseAdd, session: AsyncSession = Depends(get_session)
+) -> SCaseBasicResponse:
+    return await CaseService.create_case(session, data)
 
 
-@router.post("/add/", status_code=status.HTTP_201_CREATED)
-async def add_case(case: SCaseAdd) -> dict:
-    check = await CaseDAO.add(**case.model_dump())
-    if check:
-        return {"message": f"Шкаф {check.short_name} успешно добавлен!"}
-    else:
-        return {"message": "Ошибка при добавлении шкафа!"}
+@router.put("/update_PUT/", summary="Полное обновление шкафа")
+async def update_put_case(
+    data: SCasePUT, session: AsyncSession = Depends(get_session)
+) -> SCaseBasicResponse:
+    return await CaseService.update_case(session, data)
 
 
-@router.put("/update/")
-async def update_case(data: SCaseUpdate) -> dict:
-    update_values = data.model_dump(exclude={"id"}, exclude_none=True)
-
-    if not update_values:
-        return {"message": "Нет данных для обновления!"}
-
-    check = await CaseDAO.update(filter_by={"id": data.id}, **update_values)
-
-    if check:
-        return {"message": "Описание шкафа успешно обновлено!", "data": data}
-    else:
-        return {"message": "Ошибка при обновлении описания шкафа!"}
+@router.put("/update_PATCH/", summary="Частичное обновление шкафа")
+async def update_patch_case(
+    data: SCasePATCH, session: AsyncSession = Depends(get_session)
+) -> SCaseBasicResponse:
+    return await CaseService.update_case(session, data)

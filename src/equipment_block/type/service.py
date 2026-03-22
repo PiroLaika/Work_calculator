@@ -70,11 +70,6 @@ class TypeService:
     ) -> STypeBasicResponse:
         """Обновить тип"""
 
-        # Бизнес-проверки
-        await cls._validate_foreign_keys(
-            session, data.group_id
-        )
-
         # Проверка наличия данных для обновления
         update_values = data.model_dump(exclude={"id"}, exclude_none=True)
 

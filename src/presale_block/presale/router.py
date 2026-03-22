@@ -13,7 +13,7 @@ async def get_all_basic_presales(session: AsyncSession = Depends(get_session)) -
     return await PresaleService.get_basic_list(session)
 
 
-@router.get("/get/{presale_id}/", summary="Получить полный расчет по id")
+@router.get("/get_full/{presale_id}/", summary="Получить полный расчет по id")
 async def get_presale(presale_id:int, session: AsyncSession = Depends(get_session)) -> SPresaleFullResponse | None:
     return await PresaleService.get_full_presale_by_id(session, presale_id)
 

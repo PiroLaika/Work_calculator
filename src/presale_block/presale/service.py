@@ -4,7 +4,7 @@ from src.presale_block.presale.dao import PresaleDAO
 from src.presale_block.preset.dao import PresetDAO
 from src.presale_block.area.dao import AreaDAO
 from src.presale_block.set.dao import SetDAO
-from src.presale_block.set.schemas import SSetReturn
+from src.presale_block.set.schemas import SSetFullResponse
 from src.presale_block.presale.schemas import (
     SPresaleAdd,
     SPresalePUT,
@@ -16,8 +16,8 @@ from src.presale_block.presale.schemas import (
 )
 from src.presale_block.area.schemas import (
     SAreaWithSetReturn,
-    SAreaReturn,
-    SAreaBasicReturn,
+    SAreaFullResponse,
+    SAreaBasicResponse,
 )
 
 
@@ -202,7 +202,7 @@ class PresaleService:
                 raise NotFoundException("Preset", preset_id)
 
     @classmethod
-    def _build_tree(cls, areas: list[SAreaWithSetReturn]) -> list[SAreaReturn]:
+    def _build_tree(cls, areas: list[SAreaWithSetReturn]) -> list[SAreaFullResponse]:
         if not areas:
             return []
 
@@ -224,46 +224,44 @@ class PresaleService:
         return tree
 
     @classmethod
-    def _build_tree(cls, areas: list[SAreaWithSetReturn]) -> list[SAreaReturn]:
+    def _build_tree(cls, areas: list[SAreaWithSetReturn]) -> list[SAreaFullResponse]:
         """Строит иерархическое дерево зон"""
         if not areas:
             return []
-        
+
         # Группируем по parent_id
         children_by_parent = {}
         for area in areas:
             children_by_parent.setdefault(area.parent_id, []).append(area)
-        
+
         # Находим корневые элементы
         root_areas = [area for area in areas if area.parent_id is None]
-        
+
         # Строим дерево
         return [
-            cls._build_tree_with_dict(root, children_by_parent)
-            for root in root_areas
+            cls._build_tree_with_dict(root, children_by_parent) for root in root_areas
         ]
 
     @classmethod
     def _build_tree_with_dict(
-        cls, 
-        area: SAreaWithSetReturn, 
-        children_by_parent: dict[int, list[SAreaWithSetReturn]]
-    ) -> SAreaReturn:
+        cls,
+        area: SAreaWithSetReturn,
+        children_by_parent: dict[int, list[SAreaWithSetReturn]],
+    ) -> SAreaFullResponse:
         """Рекурсивно строит дерево зон"""
         area_dict = area.model_dump()
-        
+
         # Рекурсивно добавляем детей
         children = children_by_parent.get(area.id, [])
         area_dict["children"] = [
-            cls._build_tree_with_dict(child, children_by_parent)
-            for child in children
+            cls._build_tree_with_dict(child, children_by_parent) for child in children
         ]
-        
-        return SAreaReturn.model_validate(area_dict, from_attributes=True)
+
+        return SAreaFullResponse.model_validate(area_dict, from_attributes=True)
 
     @classmethod
     def _insert_sets_in_areas(
-        cls, areas: list[SAreaBasicReturn], sets: list[SSetReturn]
+        cls, areas: list[SAreaBasicResponse], sets: list[SSetFullResponse]
     ) -> list[SAreaWithSetReturn]:
         """Вставляет сеты в зоны с использованием индекса"""
         if not areas:
@@ -288,7 +286,7 @@ class PresaleService:
 
     @classmethod
     def _insert_sets_in_cases(
-        cls, presale: SPresaleWithRootAreaResponse, sets: list[SSetReturn]
+        cls, presale: SPresaleWithRootAreaResponse, sets: list[SSetFullResponse]
     ) -> SPresaleWithCaseSetAndRootAreaResponse:
         """Вставляет сеты в кейсы"""
 
@@ -309,21 +307,21 @@ class PresaleService:
 
     @classmethod
     def _insert_area_tree_in_root_area(
-        cls, 
-        presale: SPresaleWithCaseSetAndRootAreaResponse, 
-        area_tree: list[SAreaReturn]
+        cls,
+        presale: SPresaleWithCaseSetAndRootAreaResponse,
+        area_tree: list[SAreaFullResponse],
     ) -> SPresaleFullResponse:
         """Вставляет дерево зон в кейсы"""
-        
+
         # Создаем индекс зон по case_id
         areas_by_case = {}
         for area in area_tree:
             if area.case_id:
                 areas_by_case.setdefault(area.case_id, []).append(area)
-        
+
         # Обновляем пресейл
         presale_dict = presale.model_dump()
         for case in presale_dict["cases"]:
             case["areas"] = areas_by_case.get(case["id"], [])
-        
+
         return SPresaleFullResponse.model_validate(presale_dict, from_attributes=True)
