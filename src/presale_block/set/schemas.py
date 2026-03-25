@@ -4,56 +4,81 @@ from src.equipment_block.equipment.schemas import SEquipmentFullResponse
 
 
 class SSetBase(BaseModel):
-    name: str = Field(..., description="Название сборки оборудования")
-    pos_name: str = Field(..., description="Позиционное обозначение оборудования")
+    name: str = Field(
+        ..., description="Название сборки оборудования", min_length=1, max_length=30
+    )
+    pos_name: str = Field(
+        ..., description="Позиционное обозначение оборудования", max_length=10
+    )
     quantity: int = Field(1, description="Количество сборок")
     area_id: int | None = Field(
-        None, description="ID зоны, в которую входит сборка оборудование"
+        None, description="ID зоны, в которую входит сборка оборудование", ge=1
     )
     case_id: int | None = Field(
-        None, description="ID шкафа, в которую входит сборка оборудование"
+        None, description="ID шкафа, в которую входит сборка оборудование", ge=1
     )
 
 
 class SSetInCaseAdd(BaseModel):
-    name: str = Field(..., description="Название сборки оборудования")
-    pos_name: str = Field(..., description="Позиционное обозначение оборудования")
+    name: str = Field(
+        ..., description="Название сборки оборудования", min_length=1, max_length=30
+    )
+    pos_name: str = Field(
+        ..., description="Позиционное обозначение оборудования", max_length=10
+    )
     quantity: int = Field(1, description="Количество сборок")
     case_id: int | None = Field(
-        None, description="ID шкафа, в которую входит сборка оборудование"
+        None, description="ID шкафа, в которую входит сборка оборудование", ge=1
     )
 
 
 class SSetInAreaAdd(BaseModel):
-    name: str = Field(..., description="Название сборки оборудования")
-    pos_name: str = Field(..., description="Позиционное обозначение оборудования")
+    name: str = Field(
+        ..., description="Название сборки оборудования", min_length=1, max_length=30
+    )
+    pos_name: str = Field(
+        ..., description="Позиционное обозначение оборудования", max_length=10
+    )
     quantity: int = Field(1, description="Количество сборок")
     area_id: int | None = Field(
-        None, description="ID зоны, в которую входит сборка оборудование"
+        None, description="ID зоны, в которую входит сборка оборудование", ge=1
     )
 
 
-class SSetUpdate(BaseModel):
-    id: int = Field(..., description="ID сборки оборудования")
-    name: str | None = Field(None, description="Название сборки оборудования")
+class SSetPUT(BaseModel):
+    id: int = Field(..., description="ID сборки оборудования", ge=1)
+    name: str = Field(
+        ..., description="Название сборки оборудования", min_length=1, max_length=30
+    )
+    pos_name: str = Field(
+        ..., description="Позиционное обозначение оборудования", max_length=10
+    )
+    quantity: int = Field(..., description="Количество сборок")
+
+
+class SSetPATCH(BaseModel):
+    id: int = Field(..., description="ID сборки оборудования", ge=1)
+    name: str | None = Field(
+        None, description="Название сборки оборудования", min_length=1, max_length=30
+    )
     pos_name: str | None = Field(
-        None, description="Позиционное обозначение оборудования"
+        None, description="Позиционное обозначение оборудования", max_length=10
     )
     quantity: int | None = Field(None, description="Количество сборок")
-    area_id: int | None = Field(
-        None, description="ID зоны, в которую входит сборка оборудование"
-    )
-    case_id: int | None = Field(
-        None, description="ID шкафа, в которую входит сборка оборудование"
-    )
+
+
+class SSetBasicResponse(SSetBase):
+    id: int = Field(..., description="ID сборки оборудования", ge=1)
 
 
 class SSetEquipmentBase(BaseModel):
 
-    set_id: int = Field(..., description="ID сборки")
-    equipment_id: int = Field(..., description="ID оборудования")
+    set_id: int = Field(..., description="ID сборки", ge=1)
+    equipment_id: int = Field(..., description="ID оборудования", ge=1)
     quantity: int = Field(1, description="Количество оборудования")
-    description: str | None = Field(None, description="Описание строки оборудования")
+    description: str | None = Field(
+        None, description="Описание строки оборудования", max_length=80
+    )
 
     DI: int | None = Field(None, description="DI оборудования")
     DO: int | None = Field(None, description="DO оборудования")
@@ -72,33 +97,33 @@ class SSetEquipmentBase(BaseModel):
 
 
 class SSetEquipmentAdd(BaseModel):
-    set_id: int = Field(..., description="ID сборки")
-    equipment_id: int = Field(..., description="ID оборудования")
+    set_id: int = Field(..., description="ID сборки", ge=1)
+    equipment_id: int = Field(..., description="ID оборудования", ge=1)
     quantity: int = Field(1, description="Количество оборудования")
-    description: str | None = Field(None, description="Описание строки оборудования")
+    description: str | None = Field(
+        None, description="Описание строки оборудования", max_length=80
+    )
 
 
-class SSetEquipmentBasicReturn(SSetEquipmentBase):
-    id: int = Field(..., description="ID")
+class SSetEquipmentBasicResponse(SSetEquipmentBase):
+    id: int = Field(..., description="ID", ge=1)
 
 
-class SSetEquipmentReturnForPresale(SSetEquipmentBase):
-    id: int = Field(..., description="ID")
+class SSetEquipmentForPresaleResponse(SSetEquipmentBase):
+    id: int = Field(..., description="ID", ge=1)
     equipment: SEquipmentFullResponse = Field(..., description="Оборудование")
 
 
 class SSetEquipmentUpdate(BaseModel):
-    id: int = Field(..., description="ID")
-    equipment_id: int | None = Field(None, description="ID оборудования")
+    id: int = Field(..., description="ID", ge=1)
+    equipment_id: int | None = Field(None, description="ID оборудования", ge=1)
     quantity: int | None = Field(None, description="Количество оборудования")
 
 
 class SSetFullResponse(SSetBase):
-    id: int = Field(..., description="ID сборки оборудования")
-    set_equipments: list[SSetEquipmentReturnForPresale] = Field(
+    id: int = Field(..., description="ID сборки оборудования", ge=1)
+    set_equipments: list[SSetEquipmentForPresaleResponse] = Field(
         ..., description="Оборудование сборки"
     )
 
 
-class SSetBasicReturn(SSetBase):
-    id: int = Field(..., description="ID сборки оборудования")

@@ -1,51 +1,47 @@
-from fastapi import APIRouter, status
-from src.presale_block.set.dao import SetDAO, SetEquipmentDAO
-from src.presale_block.set.schemas import SSetInCaseAdd, SSetInAreaAdd, SSetUpdate, SSetEquipmentAdd, SSetEquipmentUpdate
+from fastapi import APIRouter, Depends, status
+from sqlalchemy.ext.asyncio import AsyncSession
+
+from src.dependencies import get_session
+from src.presale_block.set.service import SetService, SetEquipmentService
+from src.presale_block.set.schemas import SSetInCaseAdd, SSetInAreaAdd, SSetPUT, SSetPATCH, SSetBasicResponse, SSetEquipmentAdd, SSetEquipmentUpdate
 
 router = APIRouter(prefix="/set", tags=["Работа с сборками оборудования"])
 
 
-@router.post("/add_set_in_case/", status_code=status.HTTP_201_CREATED)
-async def add_set(set: SSetInCaseAdd) -> dict:
-    check = await SetDAO.add(**set.model_dump())
-    if check:
-        return {"message": f'Сборка оборудования {check.name} {check.pos_name} успешно добавлена!'}
-    else:
-        return {"message": "Ошибка при добавлении сборки!"}
+@router.get("/get_basic/{set_id}/", summary="Получить сборку по id без связанных таблиц")
+async def get_set(set_id:int, session: AsyncSession = Depends(get_session)) -> SSetBasicResponse | None:
+    return await SetService.get_by_id(session, set_id)
 
-@router.post("/add_set_in_area/", status_code=status.HTTP_201_CREATED)
-async def add_set(set: SSetInAreaAdd) -> dict:
-    check = await SetDAO.add(**set.model_dump())
-    if check:
-        return {"message": f'Сборка оборудования {check.name} {check.pos_name} успешно добавлена!'}
-    else:
-        return {"message": "Ошибка при добавлении сборки!"}
+@router.post("/add_in_case/", status_code=status.HTTP_201_CREATED, summary="Добавить сборку в шкаф")
+async def add_set_in_case(
+    data: SSetInCaseAdd, session: AsyncSession = Depends(get_session)
+) -> SSetBasicResponse:
+    return await SetService.create_set(session, data)
 
-@router.put("/update_set/")
-async def update_set(data: SSetUpdate) -> dict:
-    update_values = data.model_dump(
-        exclude={'id'}, 
-        exclude_none=True
-    )
-    
-    if not update_values:
-        return {"message": "Нет данных для обновления!"}
-    
-    check = await SetDAO.update(
-        filter_by={'id': data.id},
-        **update_values
-    )
+@router.post("/add_in_area/", status_code=status.HTTP_201_CREATED, summary="Добавить сборку в другую зону")
+async def add_set_in_area(
+    data: SSetInAreaAdd, session: AsyncSession = Depends(get_session)
+) -> SSetBasicResponse:
+    return await SetService.create_set(session, data)
 
-    if check:
-        return {"message": "Описание сборки успешно обновлено!", "data": data}
-    else:
-        return {"message": "Ошибка при обновлении описания сборки!"}
+@router.put("/update_PUT/", summary="Полное обновление сборки")
+async def update_put_set(
+    data: SSetPUT, session: AsyncSession = Depends(get_session)
+) -> SSetBasicResponse:
+    return await SetService.update_set(session, data)
+
+
+@router.put("/update_PATCH/", summary="Частичное обновление сборки")
+async def update_patch_set(
+    data: SSetPATCH, session: AsyncSession = Depends(get_session)
+) -> SSetBasicResponse:
+    return await SetService.update_set(session, data)
     
 
 
 @router.post("/add_set_equipment/", status_code=status.HTTP_201_CREATED)
 async def add_set_equipment(set_equipment: SSetEquipmentAdd) -> dict:
-    check = await SetEquipmentDAO.add(set_equipment)
+    check = await SetEquipmentService.add(set_equipment)
     if check:
         return {"message": f'Ооборудованияе в сборку успешно добавлено!'}
     else:
@@ -61,7 +57,7 @@ async def update_set_equipment(data: SSetEquipmentUpdate) -> dict:
     if not update_values:
         return {"message": "Нет данных для обновления!"}
     
-    check = await SetEquipmentDAO.update(
+    check = await SetEquipmentService.update(
         filter_by={'id': data.id},
         **update_values
     )

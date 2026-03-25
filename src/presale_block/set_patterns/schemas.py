@@ -1,5 +1,5 @@
 from pydantic import BaseModel, Field
-from src.presale_block.set.schemas import SSetEquipmentReturnForPresale
+from src.presale_block.set.schemas import SSetEquipmentForPresaleResponse
 
 class SSetPatternBase(BaseModel):
     name: str = Field(..., description="Название шаблона сборки")
@@ -12,7 +12,7 @@ class SSetPatternAdd(SSetPatternBase):
 
 class SSetReturn(SSetPatternBase):
     id: int = Field(..., description="ID шаблона сборки")
-    set_pattern_types: list[SSetEquipmentReturnForPresale] = Field(..., description="Типы оборудования, которые входят в шаблон сборки")
+    set_pattern_types: list[SSetEquipmentForPresaleResponse] = Field(..., description="Типы оборудования, которые входят в шаблон сборки")
 
 class SSetPatternUpdate(BaseModel):
     id: int = Field(..., description="ID шаблона сборки")    
