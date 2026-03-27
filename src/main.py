@@ -10,7 +10,6 @@ from src.presale_block.case.router import router as router_case
 from src.presale_block.presale.router import router as router_presale
 from src.presale_block.area.router import router as router_area
 from src.presale_block.set.router import router as router_set
-from src.presale_block.set_patterns.router import router as router_set_pattern
 from src.presale_block.preset.router import router as router_preset
 from src.equipment_block.equipment.router import router as router_equipment
 from src.equipment_block.company.router import router as router_company
@@ -43,7 +42,6 @@ app.include_router(router_case)
 app.include_router(router_presale)
 app.include_router(router_area)
 app.include_router(router_set)
-app.include_router(router_set_pattern)
 app.include_router(router_preset)
 
 app.include_router(router_equipment)

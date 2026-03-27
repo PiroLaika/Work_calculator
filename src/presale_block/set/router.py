@@ -3,7 +3,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from src.dependencies import get_session
 from src.presale_block.set.service import SetService, SetEquipmentService
-from src.presale_block.set.schemas import SSetInCaseAdd, SSetInAreaAdd, SSetPUT, SSetPATCH, SSetBasicResponse, SSetEquipmentAdd, SSetEquipmentUpdate
+from src.presale_block.set.schemas import SSetInCaseAdd, SSetInAreaAdd, SSetPUT, SSetPATCH, SSetBasicResponse, SSetEquipmentAdd, SSetEquipmentPUT, SSetEquipmentPATCH, SSetEquipmentBasicResponse
 
 router = APIRouter(prefix="/set", tags=["Работа с сборками оборудования"])
 
@@ -38,31 +38,18 @@ async def update_patch_set(
     return await SetService.update_set(session, data)
     
 
+@router.post("/set_equipment/add/", status_code=status.HTTP_201_CREATED, summary="Добавить строку в сборку")
+async def add_set_equipment(data: SSetEquipmentAdd, session: AsyncSession = Depends(get_session)) -> SSetEquipmentBasicResponse | None:
+    return await SetEquipmentService.create_set_equipment(session, data)
+    
+@router.put("/set_equipment/update_PUT/", summary="Полное обновление строки в сборке")
+async def update_put_set_equipment(
+    data: SSetEquipmentPUT, session: AsyncSession = Depends(get_session)
+) -> SSetEquipmentBasicResponse:
+    return await SetEquipmentService.update_set_equipment(session, data)
 
-@router.post("/add_set_equipment/", status_code=status.HTTP_201_CREATED)
-async def add_set_equipment(set_equipment: SSetEquipmentAdd) -> dict:
-    check = await SetEquipmentService.add(set_equipment)
-    if check:
-        return {"message": f'Ооборудованияе в сборку успешно добавлено!'}
-    else:
-        return {"message": "Ошибка при добавлении оборудования в сборку!"}
-    
-@router.put("/update_set_equipment/")
-async def update_set_equipment(data: SSetEquipmentUpdate) -> dict:
-    update_values = data.model_dump(
-        exclude={'id'}, 
-        exclude_none=True
-    )
-    
-    if not update_values:
-        return {"message": "Нет данных для обновления!"}
-    
-    check = await SetEquipmentService.update(
-        filter_by={'id': data.id},
-        **update_values
-    )
-
-    if check:
-        return {"message": "Описание сбори оборудования успешно обновлено!", "data": data}
-    else:
-        return {"message": "Ошибка при обновлении описания сбори оборудования!"}
+@router.put("/set_equipment/update_PATCH/", summary="Частичное обновление строки в сборке")
+async def update_patch_set_equipment(
+    data: SSetEquipmentPATCH, session: AsyncSession = Depends(get_session)
+) -> SSetEquipmentBasicResponse:
+    return await SetEquipmentService.update_set_equipment(session, data)

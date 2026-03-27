@@ -368,7 +368,7 @@ document.addEventListener('DOMContentLoaded', function () {
         try {
             let response;
             if (currentCaseId) {
-                response = await fetch('/set/add_set_in_case/', {
+                response = await fetch('/set/add_in_case/', {
                     method: 'POST',
                     headers: {
                         'Content-Type': 'application/json',
@@ -381,7 +381,7 @@ document.addEventListener('DOMContentLoaded', function () {
                 });
             }
             else if (currentAreaId) {
-                response = await fetch('/set/add_set_in_area/', {
+                response = await fetch('/set/add_in_area/', {
                     method: 'POST',
                     headers: {
                         'Content-Type': 'application/json',
@@ -531,7 +531,7 @@ document.addEventListener('DOMContentLoaded', function () {
                 throw new Error('Не указана текущая сборка');
             }
 
-            const response = await fetch('/set/add_set_equipment/', {
+            const response = await fetch('/set/set_equipment/add/', {
                 method: 'POST',
                 headers: {
                     'Content-Type': 'application/json',
@@ -644,7 +644,7 @@ document.addEventListener('DOMContentLoaded', function () {
     async function loadPresalesList() {
         try {
 
-            const response = await fetch('/presales/list/');
+            const response = await fetch('/presales/list_basic/');
 
             if (!response.ok) {
                 throw new Error(`Ошибка HTTP: ${response.status}`);
@@ -706,7 +706,7 @@ document.addEventListener('DOMContentLoaded', function () {
 
             detailsContainer.style.display = 'block';
             // Загружаем детали расчета через новый эндпоинт
-            const response = await fetch(`/presales/get/${selectedId}/`);
+            const response = await fetch(`/presales/get_full/${selectedId}/`);
 
             if (!response.ok) {
                 throw new Error(`Ошибка HTTP: ${response.status}`);

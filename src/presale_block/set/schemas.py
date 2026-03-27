@@ -114,10 +114,51 @@ class SSetEquipmentForPresaleResponse(SSetEquipmentBase):
     equipment: SEquipmentFullResponse = Field(..., description="Оборудование")
 
 
-class SSetEquipmentUpdate(BaseModel):
+class SSetEquipmentPUT(BaseModel):
+    id: int = Field(..., description="ID", ge=1)
+    equipment_id: int = Field(..., description="ID оборудования", ge=1)
+    quantity: int = Field(1, description="Количество оборудования")
+    description: str | None = Field(
+        None, description="Описание строки оборудования", max_length=80
+    )
+
+    DI: int | None = Field(None, description="DI оборудования")
+    DO: int | None = Field(None, description="DO оборудования")
+    AI: int | None = Field(None, description="AI оборудования")
+    AO: int | None = Field(None, description="AO оборудования")
+    RTD: int | None = Field(None, description="RTD оборудования")
+    AIR: int | None = Field(None, description="AIR оборудования")
+    WT: int | None = Field(None, description="WT оборудования")
+    protocol: str | None = Field(None, description="Протокол оборудования")
+
+    PS: str | None = Field(None, description="Протокол оборудования")
+    U: int | None = Field(None, description="DI оборудования")
+    I: int | None = Field(None, description="DI оборудования")
+    P: int | None = Field(None, description="DI оборудования")
+    type: str | None = Field(None, description="Звезда, треугольник")
+
+class SSetEquipmentPATCH(BaseModel):
     id: int = Field(..., description="ID", ge=1)
     equipment_id: int | None = Field(None, description="ID оборудования", ge=1)
-    quantity: int | None = Field(None, description="Количество оборудования")
+    quantity: int | None = Field(1, description="Количество оборудования")
+    description: str | None = Field(
+        None, description="Описание строки оборудования", max_length=80
+    )
+
+    DI: int | None = Field(None, description="DI оборудования")
+    DO: int | None = Field(None, description="DO оборудования")
+    AI: int | None = Field(None, description="AI оборудования")
+    AO: int | None = Field(None, description="AO оборудования")
+    RTD: int | None = Field(None, description="RTD оборудования")
+    AIR: int | None = Field(None, description="AIR оборудования")
+    WT: int | None = Field(None, description="WT оборудования")
+    protocol: str | None = Field(None, description="Протокол оборудования")
+
+    PS: str | None = Field(None, description="Протокол оборудования")
+    U: int | None = Field(None, description="DI оборудования")
+    I: int | None = Field(None, description="DI оборудования")
+    P: int | None = Field(None, description="DI оборудования")
+    type: str | None = Field(None, description="Звезда, треугольник")
 
 
 class SSetFullResponse(SSetBase):
