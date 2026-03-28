@@ -4,8 +4,10 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from src.dependencies import get_session
 from src.presale_block.set.service import SetService, SetEquipmentService
 from src.presale_block.set.schemas import SSetInCaseAdd, SSetInAreaAdd, SSetPUT, SSetPATCH, SSetBasicResponse, SSetEquipmentAdd, SSetEquipmentPUT, SSetEquipmentPATCH, SSetEquipmentBasicResponse
+from src.users.dependencies import get_current_user
 
-router = APIRouter(prefix="/set", tags=["Работа с сборками оборудования"])
+
+router = APIRouter(prefix="/set", tags=["Работа с сборками оборудования"], dependencies=[Depends(get_current_user)])
 
 
 @router.get("/get_basic/{set_id}/", summary="Получить сборку по id без связанных таблиц")

@@ -1,49 +1,67 @@
-from fastapi import APIRouter, Response, Depends
+from fastapi import APIRouter, Response, Depends, status
+from sqlalchemy.ext.asyncio import AsyncSession
 
-from src.exceptions import AlreadyExistsException, ValidationException
-from src.users.auth import get_password_hash, authenticate_user, create_access_token
-from src.users.dao import UsersDAO
+from src.dependencies import get_session
+from src.users.service import AuthService
+from src.users.schemas import SUserRegister, SUserAuth, SUserResponse, SLoginResponse
 from src.users.dependencies import get_current_user, get_current_admin_user
+
+
+
 from src.users.models import User
-from src.users.schemas import SUserRegister, SUserAuth
-
-router = APIRouter(prefix='/auth', tags=['Auth'])
 
 
-@router.post("/register/")
-async def register_user(user_data: SUserRegister) -> dict:
-    user = await UsersDAO.find_one_or_none(login=user_data.login)
-    if user:
-        raise AlreadyExistsException()
-    user_dict = user_data.model_dump()
-    user_dict['password'] = get_password_hash(user_data.password)
-    await UsersDAO.add(**user_dict)
-    return {'message': f'Вы успешно зарегистрированы!'}
+router = APIRouter(prefix="/auth", tags=["Auth"])
 
 
-@router.post("/login/")
-async def auth_user(response: Response, user_data: SUserAuth):
-    check = await authenticate_user(login=user_data.login, password=user_data.password)
-    print(check)
-    if check is None:
-        raise ValidationException()
-    access_token = create_access_token({"sub": str(check.id)})
-    response.set_cookie(key="users_access_token", value=access_token, httponly=True)
-    return {'ok': True, 'access_token': access_token, 'refresh_token': None, 'message': 'Авторизация успешна!'}
-    
+@router.post("/register/", status_code=status.HTTP_201_CREATED, summary="Регистрация пользователя")
+async def register_user(
+    user_data: SUserRegister, session: AsyncSession = Depends(get_session)
+) -> SUserResponse:
+    """Регистрация нового пользователя"""
+    return await AuthService.register_user(session, user_data)
 
-@router.post("/logout/")
-async def logout_user(response: Response):
+
+@router.post("/login/", summary="Вход в систему")
+async def login_user(response: Response, user_data: SUserAuth, session: AsyncSession = Depends(get_session)) -> SLoginResponse:
+    """Аутентификация пользователя"""
+    result = await AuthService.login_user(session, user_data)
+
+    # Устанавливаем cookie
+    response.set_cookie(
+        key="users_access_token",
+        value=result.access_token,
+        httponly=True,
+        max_age=30*24*60*60,  # 30 дней
+        samesite="lax"
+    )
+
+    return result
+
+@router.post("/logout/", status_code=status.HTTP_204_NO_CONTENT, summary="Выход из системы")
+async def logout_user(
+    response: Response, current_user: User = Depends(get_current_user)
+) -> None:
+    """Выход пользователя"""    
     response.delete_cookie(key="users_access_token")
-    return {'message': 'Пользователь успешно вышел из системы'}
+    return None
 
 
-@router.get("/me/")
-async def get_me(user_data: User = Depends(get_current_user)):
-    return user_data
+@router.get("/me/", summary="Информация о текущем пользователе")
+async def get_me(current_user: User = Depends(get_current_user)) -> SUserResponse:
+    """Получить информацию о текущем пользователе"""
+    return SUserResponse.model_validate(current_user, from_attributes=True)
 
 
-
-@router.get("/all_users/")
-async def get_all_users(user_data: User = Depends(get_current_admin_user)):
-    return await UsersDAO.find_all()
+@router.get("/all_users/", summary="Получить всех пользователей")
+async def get_all_users(
+    current_user: User = Depends(get_current_admin_user),
+    session: AsyncSession = Depends(get_session),
+) -> list[SUserResponse]:
+    """#Получить всех пользователей (только для админов)
+"""
+    users = await AuthService.get_all_users(session, current_user)
+    return [
+        SUserResponse.model_validate(u, from_attributes=True)
+        for u in users
+    ]

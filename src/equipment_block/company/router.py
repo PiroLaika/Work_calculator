@@ -2,6 +2,7 @@ from fastapi import APIRouter,Depends, status
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from src.dependencies import get_session
+from src.users.dependencies import get_current_user
 from src.equipment_block.company.service import CompanyService
 from src.equipment_block.company.schemas import (
     SCompanyAdd,
@@ -11,7 +12,7 @@ from src.equipment_block.company.schemas import (
 )
 
 
-router = APIRouter(prefix="/company", tags=["Работа с компаниями"])
+router = APIRouter(prefix="/company", tags=["Работа с компаниями"], dependencies=[Depends(get_current_user)])
 
 
 @router.get("/list_basic/", summary="Получить все компании без связанных таблиц")

@@ -2,6 +2,7 @@ from fastapi import APIRouter, Depends, status
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from src.dependencies import get_session
+from src.users.dependencies import get_current_user
 from src.equipment_block.equipment.service import EquipmentService
 from src.equipment_block.equipment.schemas import (
     SEquipmentAdd,
@@ -12,9 +13,9 @@ from src.equipment_block.equipment.schemas import (
     SEquipmentWithCharacteristicAdd,
     SEquipmentWithCharacteristicUpdate,
 )
-from src.equipment_block.equipment.dao import EquipmentDAO
 
-router = APIRouter(prefix="/equipment", tags=["Работа с оборудованием"])
+
+router = APIRouter(prefix="/equipment", tags=["Работа с оборудованием"], dependencies=[Depends(get_current_user)])
 
 
 @router.get("/list_basic/", summary="Получить все оборудование без связанных таблиц")

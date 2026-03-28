@@ -4,15 +4,15 @@ import shutil
 from fastapi.responses import FileResponse, HTMLResponse
 from fastapi.staticfiles import StaticFiles
 import os
-from src.users.router import get_me
+#from src.users.router import get_me
 
 router = APIRouter(prefix='/pages', tags=['Фронтенд'])
 templates = Jinja2Templates(directory='src/templates')
 site = Jinja2Templates(directory='Dsse-site2')
 
 @router.get('/profile')
-async def get_profile_html(request: Request, profile=Depends(get_me)):
-    return templates.TemplateResponse(name='profile.html', context={'request': request, 'profile': profile})
+async def get_profile_html(request: Request):#, profile=Depends(get_me)):
+    return templates.TemplateResponse(name='profile.html', context={'request': request})#, 'profile': profile})
 
 @router.get('/register')
 async def get_register_html(request: Request):

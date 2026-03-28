@@ -10,3 +10,4 @@ async def get_session() -> AsyncGenerator[AsyncSession, None]:
     async with async_session_maker() as session:  # ← session закроется автоматически
         async with session.begin():  
             yield session
+

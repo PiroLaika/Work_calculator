@@ -3,6 +3,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from src.dependencies import get_session
 from src.presale_block.preset.service import PresetService, PresetEquipmentService
+from src.users.dependencies import get_current_user
 from src.presale_block.preset.schemas import (
     SPresetAdd,
     SPresetBasicResponse,
@@ -14,7 +15,7 @@ from src.presale_block.preset.schemas import (
     SPresetEquipmentPATCH,
 )
 
-router = APIRouter(prefix="/presets", tags=["Работа с пресетами"])
+router = APIRouter(prefix="/presets", tags=["Работа с пресетами"], dependencies=[Depends(get_current_user)])
 
 
 @router.get("/list_basic/", summary="Получить все preset без связанных таблиц")

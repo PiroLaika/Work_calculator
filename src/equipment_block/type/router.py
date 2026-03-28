@@ -2,6 +2,7 @@ from fastapi import APIRouter, Depends, status
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from src.dependencies import get_session
+from src.users.dependencies import get_current_user
 from src.equipment_block.type.service import TypeService, TypeGroupService
 from src.equipment_block.type.schemas import (
     STypeAdd,
@@ -16,7 +17,7 @@ from src.equipment_block.type.schemas import (
 )
 
 
-router = APIRouter(prefix="/type", tags=["Работа с типами оборудования"])
+router = APIRouter(prefix="/type", tags=["Работа с типами оборудования"], dependencies=[Depends(get_current_user)])
 
 
 #   Типы

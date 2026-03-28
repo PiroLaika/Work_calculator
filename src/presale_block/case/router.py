@@ -4,8 +4,9 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from src.dependencies import get_session
 from src.presale_block.case.service import CaseService
 from src.presale_block.case.schemas import SCaseAdd, SCasePUT, SCasePATCH, SCaseBasicResponse
+from src.users.dependencies import get_current_user
 
-router = APIRouter(prefix="/cases", tags=['Работа с шкафами'])
+router = APIRouter(prefix="/cases", tags=['Работа с шкафами'], dependencies=[Depends(get_current_user)])
 
 @router.get("/get_basic/{presale_id}/", summary="Получить шкаф по id без связанных таблиц")
 async def get_case(case_id:int, session: AsyncSession = Depends(get_session)) -> SCaseBasicResponse | None:

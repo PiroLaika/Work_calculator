@@ -1,27 +1,7 @@
 from fastapi import status, HTTPException
 
-#Old
-UserAlreadyExistsException = HTTPException(status_code=status.HTTP_409_CONFLICT,
-                                           detail='Пользователь уже существует')
 
-IncorrectEmailOrPasswordException = HTTPException(status_code=status.HTTP_401_UNAUTHORIZED,
-                                                  detail='Неверный логин или пароль')
 
-TokenExpiredException = HTTPException(status_code=status.HTTP_401_UNAUTHORIZED,
-                                      detail='Токен истек')
-
-TokenNoFound = HTTPException(status_code=status.HTTP_401_UNAUTHORIZED,
-                             detail='Токен истек')
-
-NoJwtException = HTTPException(status_code=status.HTTP_401_UNAUTHORIZED,
-                               detail='Токен не валидный!')
-
-NoUserIdException = HTTPException(status_code=status.HTTP_401_UNAUTHORIZED,
-                                  detail='Не найден ID пользователя')
-
-ForbiddenException = HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail='Недостаточно прав!')
-
-#New
 class BusinessException(Exception):
     """Базовое бизнес-исключение"""
     def __init__(
@@ -66,5 +46,55 @@ class InsufficientFundsException(BusinessException):
             details={
                 "current_balance": current_balance,
                 "required_amount": required_amount
+            }
+        )
+
+class UnauthorizedException(HTTPException):
+    """Ошибка аутентификации (401)"""
+    def __init__(self, message: str = "Unauthorized", details: dict | None = None):
+        super().__init__(
+            status_code=status.HTTP_401_UNAUTHORIZED,
+            detail={
+                "message": message,
+                "details": details or {}
+            }
+        )
+
+class TokenExpiredException(UnauthorizedException):
+    """Просроченный токен"""
+    def __init__(self, message: str = "Token expired", details: dict | None = None):
+        super().__init__(message, details)
+
+
+class NoJwtException(UnauthorizedException):
+    """Ошибка JWT"""
+    def __init__(self, message: str = "Invalid JWT token", details: dict | None = None):
+        super().__init__(message, details)
+
+
+class NoUserIdException(UnauthorizedException):
+    """Отсутствует user_id в токене"""
+    def __init__(self, message: str = "User ID not found in token", details: dict | None = None):
+        super().__init__(message, details)
+
+class TokenNoFound(HTTPException):
+    """Токен не найден в cookie"""
+    def __init__(self):
+        super().__init__(
+            status_code=status.HTTP_401_UNAUTHORIZED,
+            detail={
+                "message": "Authentication token not found",
+                "details": {"reason": "No token in cookies"}
+            }
+        )
+
+class ForbiddenException(HTTPException):
+    """Доступ запрещен"""
+    def __init__(self, message: str = "Access denied", details: dict | None = None):
+        super().__init__(
+            status_code=status.HTTP_403_FORBIDDEN,
+            detail={
+                "message": message,
+                "details": details or {}
             }
         )

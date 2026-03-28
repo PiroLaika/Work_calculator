@@ -4,9 +4,9 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from src.dependencies import get_session
 from src.presale_block.presale.service import PresaleService
 from src.presale_block.presale.schemas import SPresaleAdd, SPresalePUT, SPresalePATCH, SPresaleFullResponse, SPresaleBasicResponse
+from src.users.dependencies import get_current_user
 
-
-router = APIRouter(prefix='/presales', tags=['Работа с расчетами'])
+router = APIRouter(prefix='/presales', tags=['Работа с расчетами'], dependencies=[Depends(get_current_user)])
 
 @router.get("/list_basic/", summary="Получить все расчеты без связанных таблиц")
 async def get_all_basic_presales(session: AsyncSession = Depends(get_session)) -> list[SPresaleBasicResponse]:

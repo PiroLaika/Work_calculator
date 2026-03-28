@@ -4,9 +4,9 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from src.dependencies import get_session
 from src.equipment_block.unit.service import UnitService
 from src.equipment_block.unit.schemas import SUnitAdd, SUnitBasicResponse, SUnitPUT, SUnitPATCH
+from src.users.dependencies import get_current_user
 
-
-router = APIRouter(prefix="/unit", tags=["Работа с еденицами измерения"])
+router = APIRouter(prefix="/unit", tags=["Работа с еденицами измерения"], dependencies=[Depends(get_current_user)])
 
 
 @router.get("/list_basic/", summary="Получить все единицы измерения без связанных таблиц")
