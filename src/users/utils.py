@@ -2,6 +2,7 @@ from datetime import datetime, timezone, timedelta
 from passlib.context import CryptContext
 from jose import jwt
 
+
 from src.config import get_auth_data
 
 
@@ -23,7 +24,7 @@ def create_access_token(data: dict) -> str:
     """Создание JWT токена"""
     to_encode = data.copy()
     expire = datetime.now(timezone.utc) + timedelta(days=30)
-    to_encode.update({"exp": expire})
+    to_encode.update({"exp": expire, "type": "access"})
     auth_data = get_auth_data()
     encode_jwt = jwt.encode(
         to_encode, 
@@ -32,6 +33,17 @@ def create_access_token(data: dict) -> str:
     )
     return encode_jwt
 
+def create_refresh_token(data: dict) -> str:
+    """Создание refresh токена"""
+    to_encode = data.copy()   
+    expire = datetime.now(timezone.utc) + timedelta(days=30)    
+    to_encode.update({"exp": expire, "type": "refresh"})
+    auth_data = get_auth_data()
+    return jwt.encode(
+        to_encode,
+        auth_data['secret_key'],
+        algorithm=auth_data['algorithm']
+    )
 
 def decode_token(token: str) -> dict:
     """Декодирование JWT токена"""
@@ -41,3 +53,4 @@ def decode_token(token: str) -> dict:
         auth_data['secret_key'], 
         algorithms=[auth_data['algorithm']]
     )
+

@@ -1,6 +1,6 @@
 from sqlalchemy import text
 from sqlalchemy.orm import Mapped, mapped_column
-from src.database import Base, str_uniq, int_pk
+from src.database import Base, str_uniq, int_pk, str_null_true, datetime_null_true
 
 
 class User(Base):
@@ -8,8 +8,11 @@ class User(Base):
     login: Mapped[str_uniq]
     first_name: Mapped[str]
     last_name: Mapped[str]
-    password: Mapped[str]
+    password_hash: Mapped[str]    
     role: Mapped[str]
+    
+    refresh_token_hash: Mapped[str_null_true]
+    refresh_token_expires_at: Mapped[datetime_null_true]
 
     extend_existing = True
 
